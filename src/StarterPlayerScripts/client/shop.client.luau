@@ -31,6 +31,13 @@ if not shopFrame then
 end
 local scrollingFrame = shopFrame:WaitForChild("ScrollingFrame")
 
+-- Wait for shop item frames to load (prevents "background only" bug)
+scrollingFrame:WaitForChild("V1", 10)
+scrollingFrame:WaitForChild("V2", 10)
+scrollingFrame:WaitForChild("V3", 10)
+scrollingFrame:WaitForChild("V4", 10)
+scrollingFrame:WaitForChild("V5", 10)
+
 -- Track connected buttons to avoid duplicate connections
 local connectedButtons = {}
 
