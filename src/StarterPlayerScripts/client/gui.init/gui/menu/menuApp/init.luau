@@ -853,6 +853,10 @@ function PopupButton(props: {
 					React.createElement('UICorner', {
 						CornerRadius = UDim.new(1, 0),
 					}),
+					React.createElement('UIStroke', {
+						Color = Color3.new(0, 0, 0),
+						Thickness = 2,
+					}),
 					-- Progress fill
 					React.createElement('Frame', {
 						Size = UDim2.fromScale(timerProgress, 1),

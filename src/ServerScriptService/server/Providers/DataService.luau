@@ -34,6 +34,7 @@ local PROFILE_TEMPLATE = {
 	-- Per-world progress
 	world_progress = {
 		hill_climb = { stage = 0, checkpoint_node = 0 },
+		snow = { stage = 0, checkpoint_node = 0 },
 		spiral = { stage = 0, checkpoint_node = 0 },
 	},
 
