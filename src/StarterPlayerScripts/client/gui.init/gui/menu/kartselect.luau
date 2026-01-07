@@ -485,7 +485,7 @@ local function KartCard(props: {
 				value = kart.speed,
 				maxValue = MAX_DISPLAY_SPEED,
 				color = Color3.fromRGB(50, 200, 255),
-				icon = "S",
+				icon = "Speed",
 			}),
 
 			-- Nitro stat
@@ -494,7 +494,7 @@ local function KartCard(props: {
 				value = kart.nitroSpeed,
 				maxValue = MAX_DISPLAY_NITRO,
 				color = Color3.fromRGB(0, 180, 255),
-				icon = "N",
+				icon = "Nitro",
 			}),
 		}),
 
@@ -836,19 +836,19 @@ local function KartDetailPanel(props: {
 				}),
 
 				speedBar = React.createElement(DetailStatBar, {
-					label = "SPEED",
+					label = "",
 					value = kart.speed,
 					maxValue = MAX_DISPLAY_SPEED,
 					color = Color3.fromRGB(50, 200, 255),
-					icon = "S",
+					icon = "Speed",
 				}),
 
 				nitroBar = React.createElement(DetailStatBar, {
-					label = "NITRO",
+					label = "",
 					value = kart.nitroSpeed,
 					maxValue = MAX_DISPLAY_NITRO,
 					color = Color3.fromRGB(0, 180, 255),
-					icon = "N",
+					icon = "Nitro",
 				}),
 			}),
 

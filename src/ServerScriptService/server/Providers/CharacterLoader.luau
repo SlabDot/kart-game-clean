@@ -220,13 +220,13 @@ local CHECKPOINT_TO_NODE = {
 	},
 	snow = {
 		[1] = 8,
-		[2] = 13,
-		[3] = 21,
-		[4] = 31,
+		[2] = 16,
+		[3] = 23,
+		[4] = 30,
 		[5] = 39,
-		[6] = 58,
-		[7] = 69,
-		[8] = 83,
+		[6] = 50,
+		[7] = 56,
+		[8] = 69,
 	},
 	spiral = {
 		[1] = 9,
@@ -398,6 +398,14 @@ function Provider:AxisPrepare()
 
 			local char = player.Character or player.CharacterAdded:Wait()
 			char:PivotTo(spawnCFrame) -- Immediate teleport, no delay
+
+			-- If player is at or past the final checkpoint, open worlds menu
+			local currentWorld = worldsConfig.getCurrentWorld()
+			if currentWorld and savedStage >= currentWorld.checkpointCount then
+				task.delay(1.5, function() -- Small delay to let UI initialize
+					network.open_worlds_menu:FireClient(player)
+				end)
+			end
 		end)
 	end)
 

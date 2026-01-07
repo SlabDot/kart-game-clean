@@ -40,7 +40,7 @@ local worlds: {[string]: WorldConfig} = {
 		order = 2,
 
 		-- Snow altitude settings
-		baseAltitude = 100,      -- Starting point (shows as 0)
+		baseAltitude = 500,      -- Starting point (shows as 0)
 		maxAltitude = 4000,      -- Ending point
 		checkpointCount = 8,     -- Final checkpoint triggers win
 	},

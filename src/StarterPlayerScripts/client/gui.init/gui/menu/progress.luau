@@ -40,13 +40,13 @@ local CHECKPOINT_POSITIONS_BY_WORLD = {
 		[7] = 0.869,
 	},
 	snow = {
-		[1] = 0.215,
-		[2] = 0.321,
-		[3] = 0.424,
-		[4] = 0.512,
-		[5] = 0.615,
-		[6] = 0.702,
-		[7] = 0.945,
+		[1] = 0.126,
+		[2] = 0.243,
+		[3] = 0.358,
+		[4] = 0.456,
+		[5] = 0.571,
+		[6] = 0.668,
+		[7] = 0.938,
 	},
 	spiral = {
 		[1] = 0.115,
@@ -315,7 +315,7 @@ local function ProgressApp()
 		local UPDATE_INTERVAL = 0.15 -- 6.6x per second (was 10x)
 
 		-- Debug logging for checkpoint/node position setup
-		local DEBUG_LOG_ENABLED = true -- Set to false to disable logging
+		local DEBUG_LOG_ENABLED = false -- Set to true to enable logging
 		local lastLogTime = 0
 		local LOG_INTERVAL = 2 -- Log every 2 seconds
 
