@@ -960,22 +960,17 @@ local function playerAdded(player: Player)
 				end
 			end)
 
-			-- On rejoin: show worlds menu if player has multiple worlds unlocked
+			-- On rejoin: show worlds menu only if player is at the final checkpoint
 			-- (No auto-teleport - let player choose where to go)
 			task.defer(function()
 				task.wait(1.5) -- Wait for UI to initialize
 
-				-- Check if player has any world unlocked beyond hill_climb
-				local hasMultipleWorlds = false
-				for _, world in worldsConfig.getWorldsList() do
-					if world.id ~= "hill_climb" and Provider.isWorldUnlocked(player, world.id) then
-						hasMultipleWorlds = true
-						break
-					end
-				end
+				local currentWorld = worldsConfig.getCurrentWorld()
+				local currentStage = worldProgress.stage
 
-				-- Show worlds menu if player can choose between worlds
-				if hasMultipleWorlds then
+				-- Only show worlds menu if player is at/past the final checkpoint
+				-- Each world has its own checkpointCount (e.g., hill_climb=8, spiral=9)
+				if currentWorld and currentStage >= currentWorld.checkpointCount then
 					net.open_worlds_menu:FireClient(player)
 				end
 			end)
