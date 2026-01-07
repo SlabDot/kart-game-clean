@@ -35,7 +35,7 @@ local worlds: {[string]: WorldConfig} = {
 		id = "snow",
 		name = "Snow World",
 		placeId = 111276893401324,
-		image = "rbxassetid://129592653420597",  -- Snow background (placeholder)
+		image = "rbxassetid://139123775611614",  -- Snow background
 		description = "Race through the frozen peaks!",
 		order = 2,
 

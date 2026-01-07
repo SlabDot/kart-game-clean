@@ -336,22 +336,14 @@ function World(props: {worldId: string, name: string, image: string?, isCurrent:
 					})
 				}),
 
-				-- Arrow indicator pointing left (only for non-current worlds)
-				arrow = (not isCurrent) and React.createElement('Frame', {
-					Size = UDim2.new(1, 0, 1, 0),
-					Position = UDim2.new(0.4, 0, 0.5, 0),
-					AnchorPoint = Vector2.new(0, .5),
-					BackgroundTransparency = 1,
+				-- Arrow indicator pointing to button (only for non-current worlds)
+				arrow = (not isCurrent) and React.createElement(StyledText, {
+					Text = '👈',
+					Size = UDim2.fromScale(.12, .25),
+					Position = UDim2.fromScale(.44, .7),
+					AnchorPoint = Vector2.new(.5, .5),
 					ZIndex = 5,
-				}, {
-					React.createElement(StyledText, {
-						Text = '←',
-						Size = UDim2.fromScale(1, 1),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.5),
-					}),
+					Thickness = UDim.new(.4),
 				}) or nil,
 			})
 		})
@@ -503,7 +495,7 @@ function WorldsApp(props: {onExit: () -> ()})
 		key = 'root',
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
 		AnchorPoint = Vector2.new(.5, .5),
-		Size = UDim2.fromScale(.55, .65),
+		Size = UDim2.fromScale(.62, .75),
 		Position = UDim2.fromScale(.5, .5),
 		BackgroundTransparency = 1,
 	}, {
