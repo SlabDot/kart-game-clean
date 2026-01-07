@@ -1,0 +1,14 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "BottomSurface": "Smooth",
+    "CFrame": [-3622.7349, 1083.9506, -136.1073, 0.9955, 0, -0.0946, 0, 1, 0, 0.0946, 0, 0.9955],
+    "CanCollide": false,
+    "Color": [4, 175, 236],
+    "Material": "Neon",
+    "Size": [11.8939, 0.1307, 20.6509],
+    "TopSurface": "Smooth",
+    "Transparency": 0.8
+  }
+}

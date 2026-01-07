@@ -1,0 +1,12 @@
+{
+  "name": "kartgame",
+  "version": "1.0.0",
+  "description": "KartGame Roblox Project",
+  "scripts": {
+    "serve": "argon serve --port 8000",
+    "build": "argon build -o build.rbxl"
+  },
+  "keywords": ["roblox", "argon"],
+  "author": "",
+  "license": "ISC"
+}

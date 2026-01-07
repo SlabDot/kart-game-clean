@@ -1,0 +1,14 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "BottomSurface": "Smooth",
+    "CFrame": [179.6555, 115.2527, -32.0114, 0.2474, -0.0, 0.9689, 0.0, 1, 0.0, -0.9689, 0.0, 0.2474],
+    "CanCollide": false,
+    "EnableFluidForces": false,
+    "Size": [2.0778, 0.5914, 2],
+    "Tags": ["Seat"],
+    "TopSurface": "Smooth",
+    "Transparency": 1
+  }
+}

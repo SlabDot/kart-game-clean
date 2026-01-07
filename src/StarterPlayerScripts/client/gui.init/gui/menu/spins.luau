@@ -1,0 +1,763 @@
+local rs = game:GetService('ReplicatedStorage').shared
+local ps = game:GetService('Players')
+local mps = game:GetService('MarketplaceService')
+
+local React = require(rs.dependencies.ReactLua.React)
+local net = require(rs.network)
+local globals = require(rs.globals)
+local img = require(rs.img)
+local shopConfig = require(rs.shopConfig)
+
+local useMotion = require('../react-hooks/useMotion')
+local useDead = require('../react-hooks/useDead')
+
+local UIStrokeScale = require('../components/uistrokescale')
+local StyledButton = require('../components/styled-button')
+local StyledFrame = require('../components/styled-frame')
+local StyledText = require('../components/styled-text')
+
+type FetchResult = {
+	success: boolean,
+	reward: string?
+}
+
+local rewards = {'none','spin','revive','savepoint'}
+
+-- Reward display info
+local rewardInfo = {
+	none = { text = "Nothing!", icon = img.shock, color = Color3.new(0.5, 0.5, 0.5) },
+	spin = { text = "+1 Spin!", icon = img.spins, color = Color3.new(0.3, 0.8, 1) },
+	revive = { text = "+1 Revive!", icon = img.heart, color = Color3.new(1, 0.3, 0.4) },
+	savepoint = { text = "+1 SavePoint!", icon = img.point, color = Color3.new(0.3, 1, 0.5) },
+}
+
+-- Flashy reward popup component with animations
+function RewardPopup(props: {reward: string?, onClose: () -> ()})
+	if not props.reward then return nil end
+
+	local info = rewardInfo[props.reward] or rewardInfo.none
+	local isWin = props.reward ~= 'none'
+
+	-- Animation states
+	local scale, scaleMotion = useMotion(0)
+	local iconScale, iconScaleMotion = useMotion(0)
+	local glowSize, glowSizeMotion = useMotion(1)
+	local iconRotation, iconRotationMotion = useMotion(0)
+	local bgTransparency, bgTransparencyMotion = useMotion(1)
+	local claimButtonScale, claimButtonScaleMotion = useMotion(0)
+	local claimButtonGlow, claimButtonGlowMotion = useMotion(0)
+
+	-- Close with animation helper
+	local function closeWithAnimation()
+		scaleMotion:tween(0, { time = 0.15, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.In })
+		bgTransparencyMotion:tween(1, { time = 0.2 })
+		task.delay(0.2, props.onClose)
+	end
+
+	React.useEffect(function()
+		-- Play sound
+		globals.editorSafe(nil, function()
+			local sound = game:GetService("SoundService"):FindFirstChild(isWin and "reward_win" or "reward_lose")
+			if sound then sound:Play() end
+		end)
+
+		-- Animate in sequence
+		bgTransparencyMotion:tween(0.4, { time = 0.2, style = Enum.EasingStyle.Quad })
+
+		task.delay(0.1, function()
+			-- Pop in the main frame with bounce
+			scaleMotion:tween(1.1, { time = 0.3, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
+			task.delay(0.3, function()
+				scaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Quad })
+			end)
+		end)
+
+		task.delay(0.35, function()
+			-- Pop in the icon with extra bounce
+			iconScaleMotion:tween(1.3, { time = 0.25, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
+			task.delay(0.25, function()
+				iconScaleMotion:tween(1, { time = 0.1, style = Enum.EasingStyle.Quad })
+			end)
+
+			-- Spin icon if won
+			if isWin then
+				iconRotationMotion:tween(360, { time = 0.5, style = Enum.EasingStyle.Quad, direction = Enum.EasingDirection.Out })
+			end
+		end)
+
+		-- Pop in claim button after icon
+		task.delay(0.6, function()
+			claimButtonScaleMotion:tween(1.1, { time = 0.2, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
+			task.delay(0.2, function()
+				claimButtonScaleMotion:tween(1, { time = 0.1, style = Enum.EasingStyle.Quad })
+			end)
+		end)
+
+		-- Pulsing glow effect
+		local glowLoop
+		task.delay(0.5, function()
+			local pulseUp = true
+			glowLoop = task.spawn(function()
+				while true do
+					if pulseUp then
+						glowSizeMotion:tween(1.25, { time = 0.6, style = Enum.EasingStyle.Sine })
+						claimButtonGlowMotion:tween(1, { time = 0.6, style = Enum.EasingStyle.Sine })
+					else
+						glowSizeMotion:tween(1.05, { time = 0.6, style = Enum.EasingStyle.Sine })
+						claimButtonGlowMotion:tween(0, { time = 0.6, style = Enum.EasingStyle.Sine })
+					end
+					pulseUp = not pulseUp
+					task.wait(0.6)
+				end
+			end)
+		end)
+
+		return function()
+			if glowLoop then task.cancel(glowLoop) end
+		end
+	end, {props.reward})
+
+	-- Create sparkle/star decorations for wins
+	local sparkles = {}
+	if isWin then
+		for i = 1, 8 do
+			local angle = (i - 1) * 45
+			local radius = 0.55
+			local x = 0.5 + math.cos(math.rad(angle)) * radius
+			local y = 0.5 + math.sin(math.rad(angle)) * radius
+			sparkles["sparkle" .. i] = React.createElement('TextLabel', {
+				Text = '✦',
+				Size = UDim2.fromScale(0.08, 0.08),
+				Position = UDim2.fromScale(x, y),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				TextColor3 = Color3.new(1, 1, 0.7),
+				TextScaled = true,
+				Font = Enum.Font.GothamBold,
+				ZIndex = 106,
+				Rotation = angle + 45,
+			})
+		end
+	end
+
+	-- Get screen size to make truly fullscreen overlay
+	local camera = workspace.CurrentCamera
+	local viewportSize = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+
+	-- Full screen overlay using absolute pixel sizing
+	return React.createElement('Frame', {
+		Size = UDim2.fromOffset(viewportSize.X, viewportSize.Y),
+		Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = bgTransparency,
+		ZIndex = 100,
+	}, {
+		-- Click background to close
+		clickCatcher = React.createElement('TextButton', {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = '',
+			ZIndex = 101,
+			[React.Event.MouseButton1Click] = closeWithAnimation,
+		}),
+
+		-- Main popup container with scale animation
+		popup = React.createElement('Frame', {
+			Size = UDim2.fromScale(0.4, 0.35),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			ZIndex = 102,
+		}, {
+			React.createElement('UIScale', {
+				Scale = scale,
+			}),
+			React.createElement('UIAspectRatioConstraint', {
+				AspectRatio = 1.3,
+			}),
+
+			-- Outer glow pulse
+			outerGlow = React.createElement('Frame', {
+				Size = UDim2.fromScale(glowSize, glowSize),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = info.color,
+				BackgroundTransparency = 0.7,
+				ZIndex = 102,
+			}, {
+				React.createElement('UICorner', {
+					CornerRadius = UDim.new(0.2),
+				}),
+			}),
+
+			-- Main colored frame
+			mainFrame = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 1),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = info.color,
+				ZIndex = 103,
+			}, {
+				React.createElement('UICorner', {
+					CornerRadius = UDim.new(0.12),
+				}),
+				React.createElement('UIGradient', {
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.7, 0.7)),
+					}),
+					Rotation = 90,
+				}),
+				React.createElement('UIStroke', {
+					Thickness = 4,
+					Color = Color3.new(1, 1, 1),
+					Transparency = 0.3,
+				}),
+
+				-- Inner darker frame
+				innerFrame = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.94, 0.92),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Color3.new(
+						info.color.R * 0.5,
+						info.color.G * 0.5,
+						info.color.B * 0.5
+					),
+					ZIndex = 104,
+				}, {
+					React.createElement('UICorner', {
+						CornerRadius = UDim.new(0.1),
+					}),
+					React.createElement('UIGradient', {
+						Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+							ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.7, 0.7)),
+						}),
+						Rotation = 90,
+					}),
+
+					-- Header with glow
+					header = React.createElement('TextLabel', {
+						Text = isWin and '🎉 YOU WON! 🎉' or '😢 OH NO!',
+						Size = UDim2.fromScale(1, 0.22),
+						Position = UDim2.fromScale(0.5, 0.13),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundTransparency = 1,
+						TextColor3 = isWin and Color3.new(1, 1, 0.3) or Color3.new(1, 1, 1),
+						TextScaled = true,
+						Font = Enum.Font.GothamBlack,
+						ZIndex = 105,
+					}, {
+						React.createElement('UIStroke', {
+							Thickness = 3,
+							Color = Color3.new(0, 0, 0),
+						}),
+					}),
+
+					-- Reward icon container with animation
+					iconContainer = React.createElement('Frame', {
+						Size = UDim2.fromScale(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundTransparency = 1,
+						ZIndex = 105,
+						SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					}, {
+						React.createElement('UIScale', {
+							Scale = iconScale,
+						}),
+						React.createElement('UIAspectRatioConstraint', {
+							AspectRatio = 1,
+						}),
+
+						icon = React.createElement('ImageLabel', {
+							Image = info.icon,
+							Size = UDim2.fromScale(1, 1),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							BackgroundTransparency = 1,
+							ZIndex = 105,
+							Rotation = iconRotation,
+							ScaleType = Enum.ScaleType.Fit,
+						}),
+					}),
+
+					-- Reward text
+					rewardText = React.createElement('TextLabel', {
+						Text = info.text,
+						Size = UDim2.fromScale(1, 0.18),
+						Position = UDim2.fromScale(0.5, 0.85),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundTransparency = 1,
+						TextColor3 = Color3.new(1, 1, 1),
+						TextScaled = true,
+						Font = Enum.Font.GothamBlack,
+						ZIndex = 105,
+					}, {
+						React.createElement('UIStroke', {
+							Thickness = 2,
+							Color = Color3.new(0, 0, 0),
+						}),
+					}),
+
+					-- Sparkles for wins
+					table.unpack((function()
+						local arr = {}
+						for k, v in sparkles do
+							table.insert(arr, v)
+						end
+						return arr
+					end)()),
+				}),
+			}),
+
+			-- Green CLAIM button below the popup
+			claimButton = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.5, 0.18),
+				Position = UDim2.fromScale(0.5, 1.15),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				ZIndex = 106,
+			}, {
+				React.createElement('UIScale', {
+					Scale = claimButtonScale,
+				}),
+
+				-- Outer glow
+				glow = React.createElement('Frame', {
+					Size = UDim2.fromScale(1.15, 1.4),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Color3.new(0.2, 1, 0.4),
+					BackgroundTransparency = claimButtonGlow:map(function(v) return 0.5 + (v * 0.3) end),
+					ZIndex = 106,
+				}, {
+					React.createElement('UICorner', {
+						CornerRadius = UDim.new(0.4),
+					}),
+				}),
+
+				-- Main button
+				button = React.createElement('TextButton', {
+					Size = UDim2.fromScale(1, 1),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Color3.new(0.15, 0.85, 0.3),
+					Text = '',
+					ZIndex = 107,
+					[React.Event.MouseButton1Click] = closeWithAnimation,
+				}, {
+					React.createElement('UICorner', {
+						CornerRadius = UDim.new(0.3),
+					}),
+					React.createElement('UIGradient', {
+						Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+							ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 0.95, 0.95)),
+							ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.7, 0.7)),
+						}),
+						Rotation = 90,
+					}),
+					React.createElement('UIStroke', {
+						Thickness = 3,
+						Color = Color3.new(0.1, 0.5, 0.15),
+					}),
+
+					-- Inner darker frame
+					inner = React.createElement('Frame', {
+						Size = UDim2.fromScale(0.94, 0.8),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundColor3 = Color3.new(0.1, 0.65, 0.2),
+						ZIndex = 108,
+					}, {
+						React.createElement('UICorner', {
+							CornerRadius = UDim.new(0.25),
+						}),
+						React.createElement('UIGradient', {
+							Color = ColorSequence.new({
+								ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+								ColorSequenceKeypoint.new(1, Color3.new(0.85, 0.85, 0.85)),
+							}),
+							Rotation = 90,
+						}),
+
+						-- CLAIM text
+						text = React.createElement('TextLabel', {
+							Text = 'CLAIM',
+							Size = UDim2.fromScale(1, 1),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							BackgroundTransparency = 1,
+							TextColor3 = Color3.new(1, 1, 1),
+							TextScaled = true,
+							Font = Enum.Font.GothamBlack,
+							ZIndex = 109,
+						}, {
+							React.createElement('UIStroke', {
+								Thickness = 2,
+								Color = Color3.new(0, 0.3, 0.1),
+							}),
+						}),
+					}),
+				}),
+			}),
+		}),
+	})
+end
+
+local slice = function(i: number) return (i-1)*90 end
+local interval_spins = function(i: number, spins: number)
+	local j = i%4 + 1 --[[next slice]]
+	local from, to = slice(i)+1, slice(j)-1
+	local interval = math.random(from, to + if from<to then 0 else 360)
+	
+	--[[
+	print(rewards[i])
+	print(from, to)
+	print((360*spins + interval)%360)
+	--]]
+	
+	return 360*spins + interval
+end
+
+function SpinsApp(props: {onExit: () -> ()})
+	local spinsNum, setSpinsNum = React.useState(0)
+	local rotation, rotatioMotion = useMotion(0)
+	local clean: (() -> ())? = nil
+	local showReward, setShowReward = React.useState(nil :: string?)
+
+	-- Button hover/pulse animation
+	local buttonScale, buttonScaleMotion = useMotion(1)
+	local buttonGlow, buttonGlowMotion = useMotion(0)
+
+	React.useEffect(function()
+		local cnc: RBXScriptConnection?
+
+		globals.editorSafe(nil, function()
+			cnc = ps.LocalPlayer:GetAttributeChangedSignal('spins'):Connect(function()
+				setSpinsNum(ps.LocalPlayer:GetAttribute('spins') or 0)
+			end)
+
+			setSpinsNum(ps.LocalPlayer:GetAttribute('spins') or 0)
+		end)
+
+		-- Subtle pulse animation for button
+		local running = true
+		task.spawn(function()
+			while running do
+				buttonGlowMotion:tween(0.5, { time = 0.8, style = Enum.EasingStyle.Sine })
+				task.wait(0.8)
+				buttonGlowMotion:tween(0, { time = 0.8, style = Enum.EasingStyle.Sine })
+				task.wait(0.8)
+			end
+		end)
+
+		return function()
+			running = false
+			if clean then clean() end
+			if cnc then cnc:Disconnect() end
+		end
+	end, {})
+
+	-- Full screen container
+	return React.createElement('Frame', {
+		key = 'root',
+		AnchorPoint = Vector2.new(.5,.5),
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromScale(.5,.5),
+		BackgroundTransparency = 1,
+	}, {
+		-- Close button - red diamond close to wheel for mobile accessibility
+		exit = React.createElement(StyledButton, {
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			Size = UDim2.fromScale(.09, .09),
+			Position = UDim2.fromScale(0.67, 0.1),
+			AnchorPoint = Vector2.new(.5, .5),
+			Rotation = 45,
+			ZIndex = 50,
+			onClick = props.onExit
+		}, {
+			React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.new(0.85, 0.15, 0.15),
+				ZIndex = 50,
+			}, {
+				React.createElement('UICorner', {
+					CornerRadius = UDim.new(0.2),
+				}),
+				React.createElement('UIStroke', {
+					Thickness = 3,
+					Color = Color3.new(0.5, 0.1, 0.1),
+				}),
+				React.createElement('UIGradient', {
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.7, 0.7)),
+					}),
+					Rotation = 90,
+				}),
+				-- X using simple letter
+				React.createElement('TextLabel', {
+					Size = UDim2.fromScale(0.8, 0.8),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					Text = 'X',
+					TextColor3 = Color3.new(1, 1, 1),
+					TextScaled = true,
+					Font = Enum.Font.GothamBlack,
+					Rotation = -45,
+					ZIndex = 51,
+				}, {
+					React.createElement('UIStroke', {
+						Thickness = 2,
+						Color = Color3.new(0.4, 0, 0),
+					}),
+				}),
+			})
+		}),
+
+		-- Wheel container - centered and large
+		wheelContainer = React.createElement('Frame', {
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			AnchorPoint = Vector2.new(.5,.5),
+			Size = UDim2.fromScale(.95, .95),
+			Position = UDim2.fromScale(.5,.48),
+			BackgroundTransparency = 1,
+			ZIndex = 10,
+		}, {
+			arrow = React.createElement('ImageLabel', {
+				Image = img.arrow,
+				Size = UDim2.fromScale(.12,.12),
+				AnchorPoint = Vector2.new(.5,.3),
+				Position = UDim2.fromScale(.5, 0.02),
+				BackgroundTransparency = 1,
+				Rotation = 180,
+				ZIndex = 15,
+			}),
+
+			wheel = React.createElement('Frame', {
+				Size = UDim2.fromScale(.88,.88),
+				AnchorPoint = Vector2.new(.5,.5),
+				Position = UDim2.fromScale(.5, .45),
+				BackgroundTransparency = 1,
+			}, {
+				React.createElement('ImageLabel', {
+					Size = UDim2.fromScale(1,1),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.5,.5),
+					Image = img.spinner,
+					BackgroundTransparency = 1,
+					Rotation = rotation,
+				}, {
+				none = React.createElement(StyledText, {
+					Text = 'Nothing!',
+					Size = UDim2.fromScale(.34,.064),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.25, .25),
+					Rotation = -45,
+				}),
+				React.createElement('ImageLabel', {
+					Image = img.shock,
+					Size = UDim2.fromScale(.15,.15),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.5*.7,.5*.7),-- -x -y
+					BackgroundTransparency = 1,
+					Rotation = -45,
+				}),
+				
+				spin = React.createElement(StyledText, {
+					Text = '+1 Spin!',
+					Size = UDim2.fromScale(.34,.064),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.25, .25*3),-- -x +y
+					Rotation = -45*3,
+				}),
+				React.createElement('ImageLabel', {
+					Image = img.spins,
+					Size = UDim2.fromScale(.15,.15),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.5*.7,.5*1.3),
+					BackgroundTransparency = 1,
+					Rotation = -45*3,
+				}),
+				
+				revive = React.createElement(StyledText, {
+					Text = '+1 Revive!',
+					Size = UDim2.fromScale(.34,.064),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.25*3, .25*3),-- +x -y
+					Rotation = 45*3,
+				}),
+				React.createElement('ImageLabel', {
+					Image = img.heart,
+					Size = UDim2.fromScale(.15,.15),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.5*1.3,.5*1.3),
+					BackgroundTransparency = 1,
+					Rotation = 45*3,
+				}),
+				
+				savepoint = React.createElement(StyledText, {
+					Text = '+1 SavePoint!',
+					Size = UDim2.fromScale(.34,.064),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.25*3, .25),-- +x +y
+					Rotation = 45,
+				}),
+				
+				React.createElement('ImageLabel', {
+					Image = img.point,
+					Size = UDim2.fromScale(.15,.15),
+					AnchorPoint = Vector2.new(.5,.5),
+					Position = UDim2.fromScale(.5*1.3,.5*.7),
+					BackgroundTransparency = 1,
+					Rotation = 45,
+				}),
+			}),
+		}),
+
+			-- Center SPIN button only
+			spinBtn = React.createElement('Frame', {
+				Size = UDim2.fromScale(.4, .12),
+				AnchorPoint = Vector2.new(.5, 1),
+				Position = UDim2.fromScale(.5, 1),
+				BackgroundTransparency = 1,
+				ZIndex = 30,
+			}, {
+				React.createElement('UIScale', {
+					Scale = buttonScale,
+				}),
+
+				-- Main spin button - styled like reference image
+				mainButton = React.createElement(StyledButton, {
+					Size = UDim2.fromScale(1, 1),
+					AnchorPoint = Vector2.new(.5, .5),
+					Position = UDim2.fromScale(.5, .5),
+					ZIndex = 31,
+					onClick = function()
+						if not rotatioMotion:isComplete() then return end
+						if clean then clean() end
+
+						-- Button press animation
+						buttonScaleMotion:tween(0.9, { time = 0.1, style = Enum.EasingStyle.Quad })
+						task.delay(0.1, function()
+							buttonScaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
+						end)
+
+						if spinsNum <= 0 then
+							if globals.editorSafe(false, function()
+									mps:PromptProductPurchase(ps.LocalPlayer, shopConfig.getItem("spin_1x").productId)
+									return true
+								end)
+							then
+								return
+							end
+						end
+
+						local result: FetchResult = globals.editorSafe(
+							{success = true, reward = rewards[math.random(1,#rewards)]},
+							function()
+								return net.request_spin:InvokeServer() :: FetchResult
+							end
+						)
+
+						if not result.success or not result.reward then return end
+
+						local wonReward = result.reward
+
+						local rewardpos = (function()
+							for i, r in rewards do
+								if r == wonReward then
+									return i
+								end
+							end
+						end)()
+
+						rotatioMotion:tween(
+							interval_spins(rewardpos, math.random(8, 10)), {
+								time = 5,
+								style = Enum.EasingStyle.Quart,
+								direction = Enum.EasingDirection.Out
+							})
+
+						clean = rotatioMotion:onComplete(function(rot)
+							rotatioMotion:immediate(rot%360)
+							-- Show the reward popup after spin completes
+							setShowReward(wonReward)
+						end)
+					end,
+				}, {
+					-- Outer frame (darker green border)
+					React.createElement('Frame', {
+						Size = UDim2.fromScale(1, 1),
+						BackgroundColor3 = Color3.new(0.15, 0.5, 0.15),
+						ZIndex = 31,
+					}, {
+						React.createElement('UICorner', {
+							CornerRadius = UDim.new(0.3),
+						}),
+						React.createElement('UIStroke', {
+							Thickness = 4,
+							Color = Color3.new(0.08, 0.35, 0.08),
+						}),
+
+						-- Inner bright green frame
+						inner = React.createElement('Frame', {
+							Size = UDim2.fromScale(0.94, 0.82),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							BackgroundColor3 = Color3.new(0.3, 0.85, 0.3),
+							ZIndex = 32,
+						}, {
+							React.createElement('UICorner', {
+								CornerRadius = UDim.new(0.25),
+							}),
+							React.createElement('UIGradient', {
+								Color = ColorSequence.new({
+									ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+									ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 1, 0.95)),
+									ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.85, 0.7)),
+								}),
+								Rotation = 90,
+							}),
+
+							-- Spin text with count or Buy prompt
+							text = React.createElement('TextLabel', {
+								Size = UDim2.fromScale(0.9, 0.8),
+								Position = UDim2.fromScale(0.5, 0.5),
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								BackgroundTransparency = 1,
+								Text = spinsNum > 0 and `Spin ({spinsNum}x)` or 'Buy Spin!',
+								TextColor3 = Color3.new(1, 1, 1),
+								TextScaled = true,
+								Font = Enum.Font.GothamBlack,
+								ZIndex = 33,
+							}, {
+								React.createElement('UIStroke', {
+									Thickness = 2,
+									Color = Color3.new(0.1, 0.4, 0.1),
+								}),
+							}),
+						}),
+					}),
+				}),
+			}),
+		}),
+
+		-- Reward popup
+		rewardPopup = React.createElement(RewardPopup, {
+			reward = showReward,
+			onClose = function()
+				setShowReward(nil)
+			end,
+		})
+	})
+end
+
+
+return SpinsApp

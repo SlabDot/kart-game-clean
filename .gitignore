@@ -1,0 +1,15 @@
+# Roblox build files
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Dependencies
+node_modules/
+
+# Argon
+.argon/
+
+# OS files
+.DS_Store
+Thumbs.db
