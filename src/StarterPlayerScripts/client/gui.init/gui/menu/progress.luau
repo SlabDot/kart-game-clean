@@ -39,6 +39,15 @@ local CHECKPOINT_POSITIONS_BY_WORLD = {
 		[6] = 0.724,
 		[7] = 0.869,
 	},
+	snow = {
+		[1] = 0.215,
+		[2] = 0.321,
+		[3] = 0.424,
+		[4] = 0.512,
+		[5] = 0.615,
+		[6] = 0.702,
+		[7] = 0.945,
+	},
 	spiral = {
 		[1] = 0.115,
 		[2] = 0.207,
@@ -305,6 +314,11 @@ local function ProgressApp()
 		local running = true
 		local UPDATE_INTERVAL = 0.15 -- 6.6x per second (was 10x)
 
+		-- Debug logging for checkpoint/node position setup
+		local DEBUG_LOG_ENABLED = true -- Set to false to disable logging
+		local lastLogTime = 0
+		local LOG_INTERVAL = 2 -- Log every 2 seconds
+
 		task.spawn(function()
 			while running do
 				task.wait(UPDATE_INTERVAL)
@@ -323,6 +337,28 @@ local function ProgressApp()
 							if math.abs(displayH - lastDisplayHeight.current) >= 1 then
 								lastDisplayHeight.current = displayH
 								setDisplayHeight(displayH)
+							end
+
+							-- DEBUG: Log position data for checkpoint setup
+							if DEBUG_LOG_ENABLED and (os.clock() - lastLogTime) >= LOG_INTERVAL then
+								lastLogTime = os.clock()
+								local cratio = calcRatio(height)
+								local stage = player:GetAttribute("stage") or 0
+								local node = player:GetAttribute("node") or 0
+								local char = player.Character
+								local pos = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
+
+								print("═══════════════════════════════════════")
+								print("[PROGRESS DEBUG] World:", currentWorldId)
+								print("[PROGRESS DEBUG] Raw Height (Y):", string.format("%.1f", height))
+								print("[PROGRESS DEBUG] Display Height:", displayH, "studs")
+								print("[PROGRESS DEBUG] Progress Ratio:", string.format("%.3f", cratio))
+								print("[PROGRESS DEBUG] Current Stage:", stage)
+								print("[PROGRESS DEBUG] Current Node:", node)
+								if pos then
+									print("[PROGRESS DEBUG] Position: X=" .. string.format("%.1f", pos.X) .. " Y=" .. string.format("%.1f", pos.Y) .. " Z=" .. string.format("%.1f", pos.Z))
+								end
+								print("═══════════════════════════════════════")
 							end
 
 							local cratio = calcRatio(height)
