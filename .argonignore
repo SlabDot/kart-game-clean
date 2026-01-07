@@ -1,3 +1,5 @@
 # Don't sync Workspace from Studio
+**/Workspace
+**/Workspace/**
 src/Workspace
-Workspace
+src/Workspace/**

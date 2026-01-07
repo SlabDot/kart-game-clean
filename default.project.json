@@ -28,6 +28,10 @@
       "StarterPlayerScripts": {
         "$path": "src/StarterPlayerScripts"
       }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$ignoreUnknownInstances": true
     }
   },
   "host": "localhost",
