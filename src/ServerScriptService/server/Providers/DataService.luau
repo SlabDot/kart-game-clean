@@ -960,24 +960,19 @@ local function playerAdded(player: Player)
 				end
 			end)
 
-			-- On rejoin: if current world is completed, auto-teleport to next world
+			-- On rejoin: show worlds menu only if player is at the final checkpoint
+			-- (No auto-teleport - let player choose where to go)
 			task.defer(function()
-				task.wait(1) -- Wait for data to be ready
+				task.wait(1.5) -- Wait for UI to initialize
+
 				local currentWorld = worldsConfig.getCurrentWorld()
-				local nextWorld = Provider.getNextWorld()
+				local currentStage = worldProgress.stage
 
-				if currentWorld and Provider.isWorldCompleted(player, currentWorld.id) and nextWorld then
-					-- Teleport to next world
-					local TeleportService = game:GetService("TeleportService")
-					local RunService = game:GetService("RunService")
-
-					if not RunService:IsStudio() then
-						pcall(function()
-							TeleportService:TeleportAsync(nextWorld.placeId, {player})
-						end)
-					end
+				-- Only show worlds menu if player is at/past the final checkpoint
+				-- Each world has its own checkpointCount (e.g., hill_climb=8, spiral=9)
+				if currentWorld and currentStage >= currentWorld.checkpointCount then
+					net.open_worlds_menu:FireClient(player)
 				end
-				-- Otherwise: spawn normally at current checkpoint (do nothing)
 			end)
 		end
 
