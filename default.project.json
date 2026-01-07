@@ -28,9 +28,6 @@
       "StarterPlayerScripts": {
         "$path": "src/StarterPlayerScripts"
       }
-    },
-    "Workspace": {
-      "$path": "src/Workspace"
     }
   },
   "host": "localhost",
