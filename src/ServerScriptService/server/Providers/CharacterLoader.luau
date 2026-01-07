@@ -399,13 +399,8 @@ function Provider:AxisPrepare()
 			local char = player.Character or player.CharacterAdded:Wait()
 			char:PivotTo(spawnCFrame) -- Immediate teleport, no delay
 
-			-- If player is at or past the final checkpoint, open worlds menu
-			local currentWorld = worldsConfig.getCurrentWorld()
-			if currentWorld and savedStage >= currentWorld.checkpointCount then
-				task.delay(1.5, function() -- Small delay to let UI initialize
-					network.open_worlds_menu:FireClient(player)
-				end)
-			end
+			-- Note: Worlds menu is now handled by DataService on player join
+			-- if they have multiple worlds unlocked
 		end)
 	end)
 

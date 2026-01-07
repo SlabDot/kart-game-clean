@@ -960,24 +960,24 @@ local function playerAdded(player: Player)
 				end
 			end)
 
-			-- On rejoin: if current world is completed, auto-teleport to next world
+			-- On rejoin: show worlds menu if player has multiple worlds unlocked
+			-- (No auto-teleport - let player choose where to go)
 			task.defer(function()
-				task.wait(1) -- Wait for data to be ready
-				local currentWorld = worldsConfig.getCurrentWorld()
-				local nextWorld = Provider.getNextWorld()
+				task.wait(1.5) -- Wait for UI to initialize
 
-				if currentWorld and Provider.isWorldCompleted(player, currentWorld.id) and nextWorld then
-					-- Teleport to next world
-					local TeleportService = game:GetService("TeleportService")
-					local RunService = game:GetService("RunService")
-
-					if not RunService:IsStudio() then
-						pcall(function()
-							TeleportService:TeleportAsync(nextWorld.placeId, {player})
-						end)
+				-- Check if player has any world unlocked beyond hill_climb
+				local hasMultipleWorlds = false
+				for _, world in worldsConfig.getWorldsList() do
+					if world.id ~= "hill_climb" and Provider.isWorldUnlocked(player, world.id) then
+						hasMultipleWorlds = true
+						break
 					end
 				end
-				-- Otherwise: spawn normally at current checkpoint (do nothing)
+
+				-- Show worlds menu if player can choose between worlds
+				if hasMultipleWorlds then
+					net.open_worlds_menu:FireClient(player)
+				end
 			end)
 		end
 
