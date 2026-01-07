@@ -23,8 +23,8 @@ local rs = ReplicatedStorage:WaitForChild("shared")
 local net = require(rs:WaitForChild("network"))
 local isDead = require(rs.utils:WaitForChild("isPlayerDead"))
 
-local CHECKPOINT_RADIUS = 20 -- Default radius
 local DETECTION_INTERVAL = 0.2 -- Check 5 times per second
+local TRIGGER_DISTANCE = 50 -- How close player needs to be to trigger checkpoint
 local checkpointsFolder: Folder? = nil
 local currentCheckpoint: BasePart? = nil
 local currentCheckpointNum: number? = nil
@@ -61,23 +61,26 @@ local function waitForCheckpoints(): boolean
 	return true
 end
 
--- Get checkpoint part and radius from a checkpoint instance
-local function getCheckpointPart(checkpoint: Instance): (BasePart?, number)
-	local part: BasePart? = nil
-	local radius = CHECKPOINT_RADIUS
-
+-- Get checkpoint part from a checkpoint instance
+local function getCheckpointPart(checkpoint: Instance): BasePart?
 	if checkpoint:IsA("BasePart") then
-		part = checkpoint
-		radius = math.max(checkpoint.Size.X, checkpoint.Size.Z) / 2
+		return checkpoint
 	elseif checkpoint:IsA("Model") then
 		local touchPart = checkpoint:FindFirstChild("CheckpointOnTouch")
 		if touchPart and touchPart:IsA("BasePart") then
-			part = touchPart
-			radius = math.max(touchPart.Size.X, touchPart.Size.Z) / 2
+			return touchPart
+		end
+		-- Fallback to PrimaryPart or first BasePart
+		if checkpoint.PrimaryPart then
+			return checkpoint.PrimaryPart
+		end
+		for _, child in checkpoint:GetChildren() do
+			if child:IsA("BasePart") then
+				return child
+			end
 		end
 	end
-
-	return part, radius
+	return nil
 end
 
 -- Get the closest checkpoint to a position (only checks next one based on stage)
@@ -85,7 +88,6 @@ local function getClosestCheckpoint(position: Vector3): (BasePart?, number?)
 	if not checkpointsFolder then return nil, nil end
 
 	local currentStage = player:GetAttribute("stage") or 0
-	local nextStage = currentStage + 1
 
 	local closestPart: BasePart? = nil
 	local closestDist = math.huge
@@ -98,15 +100,14 @@ local function getClosestCheckpoint(position: Vector3): (BasePart?, number?)
 		-- Only check checkpoints we haven't passed yet
 		if checkpointNum <= currentStage then continue end
 
-		local part, radius = getCheckpointPart(checkpoint)
+		local part = getCheckpointPart(checkpoint)
 		if not part then continue end
 
-		-- 2D distance (ignore Y)
-		local dx = part.Position.X - position.X
-		local dz = part.Position.Z - position.Z
-		local dist = math.sqrt(dx * dx + dz * dz)
+		-- 3D distance to checkpoint
+		local dist = (part.Position - position).Magnitude
 
-		if dist <= radius and dist < closestDist then
+		-- Just find the closest one within trigger distance
+		if dist < TRIGGER_DISTANCE and dist < closestDist then
 			closestDist = dist
 			closestPart = part
 			closestNum = checkpointNum

@@ -332,17 +332,13 @@ local function validateCheckpointReport(player: Player, checkpointNum: number, c
 	local hrp = character:FindFirstChild("HumanoidRootPart")
 	if not hrp or not hrp:IsA("BasePart") then return false end
 
+	-- Just verify the checkpoint exists (no distance check)
 	local checkpointPos = getCheckpointPosition(checkpointsFolder, checkpointNum)
 	if not checkpointPos then
 		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "NOT FOUND in Checkpoints folder!")
 		return false
 	end
 
-	local dist = (checkpointPos - hrp.Position).Magnitude
-	if dist > CONFIG.CHECKPOINT_VALIDATION_RADIUS then
-		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "TOO FAR: dist=", math.floor(dist), "max=", CONFIG.CHECKPOINT_VALIDATION_RADIUS)
-		return false
-	end
 	return true
 end
 

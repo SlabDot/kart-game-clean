@@ -3,7 +3,7 @@ local runs = game:GetService('RunService')
 local module = {
 	isEditor = not runs:IsRunning(),
 	isStudio = runs:IsStudio(),
-	isDebug = true,
+	isDebug = false,
 
 	-- Admin UserIds for [ADMIN] chat tag
 	admins = {
