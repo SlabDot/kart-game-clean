@@ -191,12 +191,12 @@ function SideBarButton(
 			DominantAxis = Enum.DominantAxis.Width
 		}),
 
-		-- Hover background overlay
+		-- Hover background overlay (snow theme)
 		hoverBg = React.createElement('Frame', {
 			AnchorPoint = Vector2.new(.5, .5),
 			Size = UDim2.fromScale(1, 1),
 			Position = UDim2.fromScale(.5, .5),
-			BackgroundColor3 = Color3.new(0.3, 0.3, 0.3),
+			BackgroundColor3 = Color3.fromRGB(220, 240, 255),
 			BackgroundTransparency = bgTransparency,
 			ZIndex = 0,
 		}, {
@@ -757,7 +757,7 @@ function PopupButton(props: {
 				Scale = buttonScale,
 			}),
 
-			-- Rotating rainbow sunburst background
+			-- Rotating icy sunburst background (snow theme)
 			React.createElement('ImageLabel', {
 				Size = UDim2.fromScale(1.05, 1.05),
 				Position = UDim2.fromScale(0.5, 0.5),
@@ -770,12 +770,12 @@ function PopupButton(props: {
 			}, {
 				React.createElement('UIGradient', {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 100)),
-						ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 150, 0)),
-						ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 255, 0)),
-						ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 255, 100)),
-						ColorSequenceKeypoint.new(0.8, Color3.fromRGB(0, 150, 255)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 0, 255)),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 230, 255)),
+						ColorSequenceKeypoint.new(0.2, Color3.fromRGB(150, 200, 240)),
+						ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 255, 255)),
+						ColorSequenceKeypoint.new(0.6, Color3.fromRGB(180, 220, 255)),
+						ColorSequenceKeypoint.new(0.8, Color3.fromRGB(100, 180, 230)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 240, 255)),
 					}),
 					Rotation = 45,
 				}),
@@ -853,7 +853,7 @@ function PopupButton(props: {
 					React.createElement('UICorner', {
 						CornerRadius = UDim.new(1, 0),
 					}),
-					-- Progress fill
+					-- Progress fill (snow theme - icy gradient)
 					React.createElement('Frame', {
 						Size = UDim2.fromScale(timerProgress, 1),
 						Position = UDim2.fromScale(0, 0),
@@ -865,13 +865,11 @@ function PopupButton(props: {
 						}),
 						React.createElement('UIGradient', {
 							Color = ColorSequence.new({
-								ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
-								ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 165, 0)),
-								ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 255, 0)),
-								ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 0)),
-								ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 150, 255)),
-								ColorSequenceKeypoint.new(0.83, Color3.fromRGB(130, 0, 255)),
-								ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 150)),
+								ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 200, 255)),
+								ColorSequenceKeypoint.new(0.25, Color3.fromRGB(200, 230, 255)),
+								ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+								ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 220, 250)),
+								ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 180, 230)),
 							}),
 						}),
 					}),
@@ -920,18 +918,18 @@ function LSideBar(
 		}),
 
 		React.createElement(SideBarButton, {
-			color1 = Color3.new(1,.4),
-			color2 = Color3.new(1,.8),
+			color1 = Color3.fromRGB(100, 180, 220),
+			color2 = Color3.fromRGB(180, 220, 245),
 			image = img.store,
 			title = 'SHOP',
 			onClick = openShop,
 		}, {
-			-- NEW badge
+			-- NEW badge (snow theme - icy blue)
 			React.createElement('Frame', {
 				Size = UDim2.fromScale(0.5, 0.22),
 				Position = UDim2.fromScale(1, 0),
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = Color3.new(1, 0.1, 0.1),
+				BackgroundColor3 = Color3.fromRGB(100, 180, 255),
 				ZIndex = 10,
 			}, {
 				React.createElement('UICorner', {
@@ -939,7 +937,7 @@ function LSideBar(
 				}),
 				React.createElement('UIStroke', {
 					Thickness = 1.5,
-					Color = Color3.new(0.7, 0, 0),
+					Color = Color3.fromRGB(60, 130, 200),
 				}),
 				React.createElement('TextLabel', {
 					Size = UDim2.fromScale(0.9, 0.9),
@@ -956,8 +954,8 @@ function LSideBar(
 		}),
 
 		React.createElement(SideBarButton, {
-			color1 = Color3.new(0, .6, 1),
-			color2 = Color3.new(0,.8,1),
+			color1 = Color3.fromRGB(70, 140, 200),
+			color2 = Color3.fromRGB(150, 200, 235),
 			image = img.globe,
 			title = 'WORLDS',
 			onClick = onWorldsClick
@@ -969,8 +967,8 @@ function LSideBar(
 		}),
 
 		React.createElement(SideBarButton, {
-			color1 = Color3.new(0, .6, 1),
-			color2 = Color3.new(0,.8,1),
+			color1 = Color3.fromRGB(200, 230, 255),
+			color2 = Color3.fromRGB(240, 248, 255),
 			image = img.spins,
 			title = 'SPINS',
 			onClick = props.spins_func
@@ -1211,8 +1209,8 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			}),
 
 			React.createElement(SideBarButton, {
-				color1 = Color3.new(0.5, 0, 1),
-				color2 = Color3.new(0.85, 0, 1),
+				color1 = Color3.fromRGB(100, 150, 200),
+				color2 = Color3.fromRGB(180, 210, 240),
 				image = img.troll,
 				title = 'Trolls',
 				size = UDim2.fromScale(1, .4),
@@ -1309,8 +1307,8 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			onClick = props.rewards_func,
 		}, {
 			React.createElement(StyledFrame, {
-				color1 = Color3.new(1, 0.5, 0),
-				color2 = Color3.new(1, 0.7, 0.2),
+				color1 = Color3.fromRGB(130, 180, 220),
+				color2 = Color3.fromRGB(190, 220, 250),
 				Size = UDim2.fromScale(1, 1),
 				innerScale = .94,
 				lerpAlpha = .1,
@@ -1447,8 +1445,8 @@ function MoneyBar()
 	end, {})
 
 	return React.createElement(StyledFrame, {
-		color1 = Color3.new(0, 0.43, 1),
-		color2 = Color3.new(0, 0.56, 1),
+		color1 = Color3.fromRGB(100, 160, 210),
+		color2 = Color3.fromRGB(170, 210, 245),
 		Size = UDim2.fromScale(.84, .14),
 		Position = UDim2.fromScale(0.5, -0.05),
 		AnchorPoint = Vector2.new(0.5, 0),

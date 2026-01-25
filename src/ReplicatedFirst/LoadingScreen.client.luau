@@ -81,19 +81,19 @@ local REWARD_IMAGES = {
 	"rbxassetid://129592653420597", -- day 7
 }
 
--- Colors (matching React version)
+-- Colors (Snow/Winter theme - clean and modern)
 local COLORS = {
-	background = Color3.fromRGB(15, 15, 20),
-	backgroundLight = Color3.fromRGB(25, 25, 35),
-	progressBg = Color3.fromRGB(40, 40, 50),
-	progressFill = Color3.fromRGB(80, 200, 120),
-	progressFillLight = Color3.fromRGB(100, 220, 150),
-	progressFillDark = Color3.fromRGB(60, 180, 100),
-	text = Color3.fromRGB(255, 255, 255),
-	textMuted = Color3.fromRGB(150, 150, 160),
-	buttonBg = Color3.fromRGB(60, 60, 70),
-	buttonText = Color3.fromRGB(200, 200, 210),
-	buttonStroke = Color3.fromRGB(100, 100, 120),
+	background = Color3.fromRGB(30, 60, 100),         -- Deep night blue
+	backgroundLight = Color3.fromRGB(60, 100, 150),   -- Mid blue
+	progressBg = Color3.fromRGB(255, 255, 255),       -- Clean white
+	progressFill = Color3.fromRGB(80, 180, 255),      -- Bright ice blue
+	progressFillLight = Color3.fromRGB(140, 210, 255), -- Light ice
+	progressFillDark = Color3.fromRGB(50, 150, 230),  -- Deep ice
+	text = Color3.fromRGB(255, 255, 255),             -- Pure white
+	textMuted = Color3.fromRGB(180, 210, 240),        -- Soft blue-white
+	buttonBg = Color3.fromRGB(60, 120, 180),          -- Button blue
+	buttonText = Color3.fromRGB(255, 255, 255),       -- White
+	buttonStroke = Color3.fromRGB(120, 180, 230),     -- Light border
 }
 
 -- ============================================================================
@@ -117,11 +117,80 @@ background.Parent = screenGui
 
 local gradient = Instance.new("UIGradient")
 gradient.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, COLORS.backgroundLight),
-	ColorSequenceKeypoint.new(1, COLORS.background),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 30, 55)),      -- Dark night sky top
+	ColorSequenceKeypoint.new(0.4, Color3.fromRGB(35, 70, 120)),   -- Deep winter blue
+	ColorSequenceKeypoint.new(0.7, Color3.fromRGB(70, 130, 185)),  -- Lighter blue
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(140, 190, 230)),   -- Soft blue at bottom
 })
-gradient.Rotation = 45
+gradient.Rotation = 180 -- Top to bottom
 gradient.Parent = background
+
+-- Twinkling stars/sparkles
+local stars = {}
+for i = 1, 20 do
+	local star = Instance.new("Frame")
+	star.Name = "Star" .. i
+	star.Size = UDim2.fromOffset(math.random(2, 4), math.random(2, 4))
+	star.Position = UDim2.new(math.random() * 0.95, 0, math.random() * 0.7, 0)
+	star.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	star.BorderSizePixel = 0
+	star.BackgroundTransparency = 0.3 + math.random() * 0.4
+
+	local starCorner = Instance.new("UICorner")
+	starCorner.CornerRadius = UDim.new(1, 0)
+	starCorner.Parent = star
+
+	star.Parent = background
+	table.insert(stars, star)
+end
+
+-- Snowflake container
+local snowContainer = Instance.new("Frame")
+snowContainer.Name = "SnowContainer"
+snowContainer.Size = UDim2.fromScale(1, 1)
+snowContainer.BackgroundTransparency = 1
+snowContainer.ClipsDescendants = true
+snowContainer.Parent = background
+
+-- Create falling snowflakes
+local snowflakes = {}
+local NUM_SNOWFLAKES = 40
+
+for i = 1, NUM_SNOWFLAKES do
+	local snowflake = Instance.new("Frame")
+	snowflake.Name = "Snowflake" .. i
+	snowflake.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	snowflake.BorderSizePixel = 0
+
+	-- Random size (small flakes)
+	local size = math.random(2, 6)
+	snowflake.Size = UDim2.fromOffset(size, size)
+
+	-- Random starting position (spread across entire screen)
+	local startX = math.random()
+	local startY = math.random() -- Random Y from 0 to 1 so snow is already falling
+	snowflake.Position = UDim2.new(startX, 0, startY, 0)
+	snowflake.AnchorPoint = Vector2.new(0.5, 0.5)
+
+	-- Make it circular
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = snowflake
+
+	-- Slight transparency for depth effect
+	snowflake.BackgroundTransparency = math.random() * 0.4
+
+	snowflake.Parent = snowContainer
+
+	table.insert(snowflakes, {
+		frame = snowflake,
+		baseX = startX, -- Store base X position for wobble calculation
+		y = startY, -- Track Y position
+		speed = math.random(15, 40) / 100, -- SLOW fall speed
+		wobblePhase = math.random() * math.pi * 2, -- Phase offset for wobble
+		wobbleAmount = math.random(1, 3) / 100, -- Small wobble amount
+	})
+end
 
 -- Content container (for fading)
 local content = Instance.new("CanvasGroup")
@@ -131,22 +200,22 @@ content.BackgroundTransparency = 1
 content.BorderSizePixel = 0
 content.Parent = background
 
--- Title: "KART RACING"
+-- Title: "SNOW RACING"
 local title = Instance.new("TextLabel")
 title.Name = "Title"
 title.Size = UDim2.new(0.6, 0, 0, 60)
 title.Position = UDim2.fromScale(0.5, 0.25)
 title.AnchorPoint = Vector2.new(0.5, 0.5)
 title.BackgroundTransparency = 1
-title.Text = "KART RACING"
+title.Text = "SNOW RACING"
 title.TextColor3 = COLORS.text
 title.TextScaled = true
 title.Font = Enum.Font.GothamBlack
 title.Parent = content
 
 local titleStroke = Instance.new("UIStroke")
-titleStroke.Color = Color3.fromRGB(0, 0, 0)
-titleStroke.Thickness = 3
+titleStroke.Color = Color3.fromRGB(20, 60, 100) -- Deep winter blue stroke
+titleStroke.Thickness = 4
 titleStroke.Parent = title
 
 -- Spinner
@@ -211,7 +280,7 @@ percentText.Parent = content
 local loadingText = Instance.new("TextLabel")
 loadingText.Name = "LoadingText"
 loadingText.Size = UDim2.new(0.5, 0, 0, 30)
-loadingText.Position = UDim2.fromScale(0.5, 0.62)
+loadingText.Position = UDim2.fromScale(0.5, 0.67)
 loadingText.AnchorPoint = Vector2.new(0.5, 0.5)
 loadingText.BackgroundTransparency = 1
 loadingText.Text = "Loading..."
@@ -258,6 +327,42 @@ spinnerConnection = RunService.RenderStepped:Connect(function(dt)
 	spinner.Rotation = (spinner.Rotation + dt * 180) % 360
 end)
 
+-- Snowflake animation (falling straight down, slow and gentle)
+local snowConnection
+snowConnection = RunService.RenderStepped:Connect(function(dt)
+	for _, flake in snowflakes do
+		-- Update wobble phase slowly
+		flake.wobblePhase = flake.wobblePhase + dt * 0.8
+
+		-- Move Y down slowly
+		flake.y = flake.y + (dt * flake.speed * 0.15)
+
+		-- Reset to top when snowflake reaches bottom
+		if flake.y > 1.05 then
+			flake.y = -0.05
+			flake.baseX = math.random()
+		end
+
+		-- Calculate X with tiny wobble (doesn't accumulate - based on baseX)
+		local wobbleOffset = math.sin(flake.wobblePhase) * flake.wobbleAmount
+		local finalX = flake.baseX + wobbleOffset
+
+		flake.frame.Position = UDim2.new(finalX, 0, flake.y, 0)
+	end
+end)
+
+-- Star twinkling animation
+local starTime = 0
+local starsConnection
+starsConnection = RunService.RenderStepped:Connect(function(dt)
+	starTime = starTime + dt
+	for i, star in stars do
+		-- Each star twinkles at different rate
+		local twinkle = math.sin(starTime * (1.5 + i * 0.2) + i) * 0.5 + 0.5
+		star.BackgroundTransparency = 0.2 + twinkle * 0.6
+	end
+end)
+
 -- Loading dots animation
 local dotsText = "Loading"
 local dotCount = 0
@@ -295,6 +400,12 @@ local function fadeOut(callback: () -> ())
 	-- Stop animations
 	if spinnerConnection then
 		spinnerConnection:Disconnect()
+	end
+	if snowConnection then
+		snowConnection:Disconnect()
+	end
+	if starsConnection then
+		starsConnection:Disconnect()
 	end
 	if dotsConnection then
 		task.cancel(dotsConnection)
@@ -374,7 +485,7 @@ task.spawn(function()
 
 	-- Step 1: Wait for game to load
 	local stepStart = os.clock()
-	nextStep("Loading world")
+	nextStep("Loading snowy trails")
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
@@ -384,7 +495,7 @@ task.spawn(function()
 
 	-- Step 2: Preload ALL assets in parallel (workspace + UI images combined)
 	stepStart = os.clock()
-	nextStep("Loading assets")
+	nextStep("Loading snowmobiles")
 
 	-- Collect all assets into a single list for parallel preloading
 	local allAssetsToPreload = {}
@@ -431,7 +542,7 @@ task.spawn(function()
 		ContentProvider:PreloadAsync(allAssetsToPreload, function()
 			loaded += 1
 			local stepProgress = (currentStep - 1 + loaded / #allAssetsToPreload) / totalSteps
-			setProgress(stepProgress, "Loading assets")
+			setProgress(stepProgress, "Loading snowmobiles")
 		end)
 	end
 
@@ -442,7 +553,7 @@ task.spawn(function()
 
 	-- Step 3: Wait for player data
 	stepStart = os.clock()
-	nextStep("Loading player data")
+	nextStep("Preparing your gear")
 	local leaderstats = player:WaitForChild("leaderstats", 30)
 	if leaderstats then
 		leaderstats:WaitForChild("Cash", 10)
@@ -455,7 +566,7 @@ task.spawn(function()
 
 	-- Step 4: Wait for character
 	stepStart = os.clock()
-	nextStep("Loading character")
+	nextStep("Bundling up")
 	if not player.Character then
 		player.CharacterAdded:Wait()
 	end
@@ -468,7 +579,7 @@ task.spawn(function()
 
 	-- Step 5: Wait for UI to load
 	stepStart = os.clock()
-	nextStep("Loading UI")
+	nextStep("Warming up engine")
 	local playerGui = player:WaitForChild("PlayerGui", 10)
 	if playerGui then
 		playerGui:WaitForChild("NewUIToScript", 10)
@@ -498,7 +609,7 @@ task.spawn(function()
 
 	if not skipRequested then
 		loadingComplete = true
-		setProgress(1, "Ready!")
+		setProgress(1, "Let's ride!")
 		task.wait(0.3)
 		fadeOut(function() end)
 	end
