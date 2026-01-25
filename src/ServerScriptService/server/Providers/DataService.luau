@@ -34,7 +34,6 @@ local PROFILE_TEMPLATE = {
 	-- Per-world progress
 	world_progress = {
 		hill_climb = { stage = 0, checkpoint_node = 0 },
-		snow = { stage = 0, checkpoint_node = 0 },
 		spiral = { stage = 0, checkpoint_node = 0 },
 	},
 
@@ -53,7 +52,7 @@ local PROFILE_TEMPLATE = {
 	};
 	gamepasses = {
 		nitro = false;
-		brainrot_kart = false;
+		BrainRot67_kart = false;
 		vip = false;
 	};
 	unlocked_karts = {
@@ -526,14 +525,14 @@ function Provider.resetPasses(player : Player)
 	-- Reset all gamepasses
 	data.gamepasses = {
 		nitro = false,
-		brainrot_kart = false,
+		BrainRot67_kart = false,
 		vip = false,
 	}
 
 	-- Clear pass attributes (already set directly)
 	player:SetAttribute("gamepasses_nitro", nil)
 	player:SetAttribute("gamepasses_vip", nil)
-	player:SetAttribute("gamepasses_brainrot_kart", nil)
+	player:SetAttribute("gamepasses_BrainRot67_kart", nil)
 	player:SetAttribute("has_nitro", nil)
 
 	return true
@@ -943,6 +942,10 @@ local function playerAdded(player: Player)
 			-- Signal that data is fully loaded (CharacterLoader waits for this)
 			player:SetAttribute("data_loaded", true)
 
+			-- Unlock all karts and worlds for all players
+			Provider.unlockAllKarts(player)
+			Provider.unlockAllWorlds(player)
+
 			-- Award badges on load
 			task.defer(function()
 				BadgeService.awardWelcomeBadge(player)
@@ -960,19 +963,24 @@ local function playerAdded(player: Player)
 				end
 			end)
 
-			-- On rejoin: show worlds menu only if player is at the final checkpoint
-			-- (No auto-teleport - let player choose where to go)
+			-- On rejoin: if current world is completed, auto-teleport to next world
 			task.defer(function()
-				task.wait(1.5) -- Wait for UI to initialize
-
+				task.wait(1) -- Wait for data to be ready
 				local currentWorld = worldsConfig.getCurrentWorld()
-				local currentStage = worldProgress.stage
+				local nextWorld = Provider.getNextWorld()
 
-				-- Only show worlds menu if player is at/past the final checkpoint
-				-- Each world has its own checkpointCount (e.g., hill_climb=8, spiral=9)
-				if currentWorld and currentStage >= currentWorld.checkpointCount then
-					net.open_worlds_menu:FireClient(player)
+				if currentWorld and Provider.isWorldCompleted(player, currentWorld.id) and nextWorld then
+					-- Teleport to next world
+					local TeleportService = game:GetService("TeleportService")
+					local RunService = game:GetService("RunService")
+
+					if not RunService:IsStudio() then
+						pcall(function()
+							TeleportService:TeleportAsync(nextWorld.placeId, {player})
+						end)
+					end
 				end
+				-- Otherwise: spawn normally at current checkpoint (do nothing)
 			end)
 		end
 

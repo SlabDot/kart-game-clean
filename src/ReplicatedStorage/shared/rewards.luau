@@ -49,7 +49,7 @@ local dailyRewards = {
 		["Skip"] = 3;
 	};
 	[7] = {
-		["Car"] = "jet";
+		["Car"] = "Airplane";
 	};
 }
 

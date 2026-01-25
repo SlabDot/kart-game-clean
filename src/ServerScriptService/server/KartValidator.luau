@@ -2,7 +2,7 @@
 	KartValidator.luau
 
 	Validates kart models to ensure they have all required parts, attachments, and attributes.
-	Run this to diagnose why karts might be glitching.
+	Run this to diagnose why karts might be NewYearRocketing.
 ]]
 
 local ServerStorage = game:GetService("ServerStorage")

@@ -31,26 +31,13 @@ local worlds: {[string]: WorldConfig} = {
 		maxAltitude = 4152,      -- Ending point
 		checkpointCount = 8,     -- Final checkpoint triggers win
 	},
-	snow = {
-		id = "snow",
-		name = "Snow World",
-		placeId = 111276893401324,
-		image = "rbxassetid://139123775611614",  -- Snow background
-		description = "Race through the frozen peaks!",
-		order = 2,
-
-		-- Snow altitude settings
-		baseAltitude = 500,      -- Starting point (shows as 0)
-		maxAltitude = 4000,      -- Ending point
-		checkpointCount = 8,     -- Final checkpoint triggers win
-	},
 	spiral = {
 		id = "spiral",
 		name = "Spiral World",
 		placeId = 114662699815952,
 		image = "rbxassetid://129592653420597",  -- Spiral background
 		description = "Spiral your way to victory!",
-		order = 3,
+		order = 2,
 
 		-- Spiral altitude settings
 		baseAltitude = 41,       -- Starting point (shows as 0)

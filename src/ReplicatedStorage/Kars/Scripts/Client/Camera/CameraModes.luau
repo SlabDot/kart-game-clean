@@ -7,7 +7,7 @@ local CameraModes = {
 	{
 		module = "ChaseCamera",
 		parameters = {
-			height = 10,
+			height = 8,
 			distance = 16,
 		},
 	},
@@ -15,7 +15,7 @@ local CameraModes = {
 	{
 		module = "ChaseCamera",
 		parameters = {
-			height = 9,
+			height = 7,
 			distance = 22,
 		},
 	},

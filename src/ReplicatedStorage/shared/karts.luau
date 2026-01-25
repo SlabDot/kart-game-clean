@@ -58,24 +58,24 @@ end
 -- Rarity: "common", "rare", "epic", "legendary", "rainbow"
 return {
 	-- Free/Starter karts (owned by default)
-	default = kart('default', 'Starter', 0, 0, "common", nil, 30, 40),
+	default = kart('default', 'Starter', 0, 0, "common", "rbxassetid://75162124082180", 30, 40),
 
 	-- Cash purchase karts ($)
-	hotrod = kart('hotrod', 'Hotrod', 2500, 0, "common", "rbxassetid://79041071180877", 32, 44),
-	race_car = kart('race_car', 'Race Car', 7500, 0, "epic", "rbxassetid://80377444905977", 46, 75),
-	ice_lambo = kart('ice_lambo', 'Ice Lambo', 75000, 0, "rainbow", "rbxassetid://98096018516852", 65, 85),
+	HotRoad = kart('HotRoad', 'Hotrod', 2500, 0, "common", "rbxassetid://94073059526513", 32, 44),
+	race_mobile = kart('race_mobile', 'Race Car', 7500, 0, "common", "rbxassetid://124366120760472", 35, 48),
+	SantaMobile = kart('SantaMobile', 'Santa Mobile', 75000, 0, "rainbow", "rbxassetid://102234011808404", 65, 85),
 
 	-- Paid karts (robux)
-	brainrot = kart('brainrot', 'BRAINROT', 0, 19, "rainbow", "rbxassetid://120723066333562", 47, 68),
-	gold_race_car = kart('gold_race_car', 'Gold Race Car', 0, 100, "legendary", "rbxassetid://83462403212127", 55, 72),
-	glitch = kart('glitch', 'Glitch', 0, 299, "rainbow", "rbxassetid://120581265802797", 58, 75),
+	BrainRot67 = kart('BrainRot67', '6 7', 0, 19, "rare", "rbxassetid://75664974856674", 38, 52),
+	gold_Snow_Mobile= kart('gold_Snow_Mobile', 'Gold Snow Mobile', 0, 100, "legendary", "rbxassetid://128508302518125", 55, 72),
+	NewYearRocket = kart('NewYearRocket', 'NewYearRocket', 0, 299, "legendary", "rbxassetid://89425340047594", 58, 75),
 
 	-- Reward karts (no price - earned through rewards)
-	offroad = kart('offroad', 'Off-Road', 0, 0, "rare", "rbxassetid://130814003760549", 35, 75),
-	magma = kart('magma', 'Magma', 0, 0, "epic", "rbxassetid://92864429870238", 45, 60),
-	taxi = kart('taxi', 'Taxi', 0, 0, "rare", "rbxassetid://106649131344690", 36, 50),
-	jet = kart('jet', 'Jet', 0, 0, "legendary", "rbxassetid://106536642909793", 52, 70),
-	lambo = kart('lambo', 'Lambo', 0, 0, "legendary", "rbxassetid://131147412180810", 56, 73),
-	cyber = kart('cyber', 'CYBER-TRUCK', 0, 0, "legendary", "rbxassetid://127035113912289", 48, 65),
-	police = kart('police', 'Police', 0, 0, "epic", "rbxassetid://87506485659090", 50, 68),
+	offRoad = kart('offRoad', 'Off-Road', 0, 0, "common", "rbxassetid://110351804241564", 28, 38),
+	Aqua = kart('Aqua', 'Aqua', 0, 0, "epic", "rbxassetid://70409968444247", 45, 60),
+
+	Airplane = kart('Airplane', 'Airplane', 0, 0, "legendary", "rbxassetid://88247360504590", 52, 70),
+	Lambo = kart('Lambo', 'Lambo', 0, 0, "legendary", "rbxassetid://98021680354045", 56, 73),
+	Tesla = kart('Tesla', 'Tesla Mobile', 0, 0, "legendary", "rbxassetid://117065797796349", 48, 65),
+	police = kart('police', 'Police', 0, 0, "epic", "rbxassetid://117065797796349", 50, 68),
 }

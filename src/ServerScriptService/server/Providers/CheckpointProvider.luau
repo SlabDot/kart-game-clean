@@ -58,42 +58,6 @@ local playersWon: {[number]: boolean} = {}
 -- Track players inside teleporters (for hold delay)
 local playerTeleporterTime: {[number]: {part: BasePart, startTime: number, type: string, prompted: boolean?}} = {}
 
--- Helper to get spawn CFrame from the main Spawn folder
-local function getMainSpawnCFrame(): CFrame
-	local spawnFolder = workspace:FindFirstChild("Spawn")
-	if spawnFolder then
-		-- Look for ActualSpawn part
-		local actualSpawn = spawnFolder:FindFirstChild("ActualSpawn")
-		if actualSpawn and actualSpawn:IsA("BasePart") then
-			return actualSpawn.CFrame + Vector3.new(0, 3, 0)
-		end
-
-		-- Fallback: look for ActualSpawn in any child
-		for _, child in spawnFolder:GetChildren() do
-			local actualSpawnInChild = child:FindFirstChild("ActualSpawn", true)
-			if actualSpawnInChild and actualSpawnInChild:IsA("BasePart") then
-				return actualSpawnInChild.CFrame + Vector3.new(0, 3, 0)
-			end
-		end
-	end
-
-	-- Fallback: try node 0 or node 1
-	local nodesFolder = workspace:FindFirstChild("nodes")
-	if nodesFolder then
-		local spawnNode = nodesFolder:FindFirstChild("0") or nodesFolder:FindFirstChild("1")
-		if spawnNode then
-			if spawnNode:IsA("Model") then
-				return spawnNode:GetPivot() + Vector3.new(0, 5, 0)
-			else
-				return spawnNode.CFrame + Vector3.new(0, 5, 0)
-			end
-		end
-	end
-
-	-- Final fallback
-	return CFrame.new(0, 10, 0)
-end
-
 -- Track players who have the restart confirmation panel open
 local playerRestartConfirmOpen: {[number]: boolean} = {}
 
@@ -293,9 +257,18 @@ local function performWorldRestart(player: Player)
 	playerActivatedCheckpoints[player.UserId] = {}
 	playersWon[player.UserId] = nil
 
-	-- Teleport to main spawn
-	if player.Character then
-		local spawnCFrame = getMainSpawnCFrame()
+	local nodesFolder = workspace:FindFirstChild("nodes")
+	local spawnNode = nodesFolder and nodesFolder:FindFirstChild("0")
+
+	if spawnNode and player.Character then
+		local spawnCFrame
+		if spawnNode:IsA("Model") then
+			spawnCFrame = spawnNode:GetPivot() + Vector3.new(0, 5, 0)
+		else
+			spawnCFrame = spawnNode.CFrame + Vector3.new(0, 5, 0)
+		end
+
+		-- Use PivotTo for consistency with CharacterLoader (not hrp.CFrame)
 		player.Character:PivotTo(spawnCFrame)
 	end
 end
@@ -332,13 +305,17 @@ local function validateCheckpointReport(player: Player, checkpointNum: number, c
 	local hrp = character:FindFirstChild("HumanoidRootPart")
 	if not hrp or not hrp:IsA("BasePart") then return false end
 
-	-- Just verify the checkpoint exists (no distance check)
 	local checkpointPos = getCheckpointPosition(checkpointsFolder, checkpointNum)
 	if not checkpointPos then
 		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "NOT FOUND in Checkpoints folder!")
 		return false
 	end
 
+	local dist = (checkpointPos - hrp.Position).Magnitude
+	if dist > CONFIG.CHECKPOINT_VALIDATION_RADIUS then
+		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "TOO FAR: dist=", math.floor(dist), "max=", CONFIG.CHECKPOINT_VALIDATION_RADIUS)
+		return false
+	end
 	return true
 end
 

@@ -100,9 +100,12 @@ function Provider:AxisStarted()
 		-- Mark player as teleporting
 		teleportingPlayers[player] = true
 
-		-- Reset completed status only (keep checkpoint progress - player earned it!)
+	
+		-- Reset completed status AND checkpoint progress for the target world (start fresh)
 		DataService.resetWorldCompleted(player, worldId)
-
+		DataService.setWorldStage(player, 0, worldId)
+		DataService.setWorldCheckpointNode(player, 0, worldId)
+	
 		-- Destroy player's kart before teleport
 		local player_car = workspace:FindFirstChild("kart_" .. player.Name)
 		if player_car then

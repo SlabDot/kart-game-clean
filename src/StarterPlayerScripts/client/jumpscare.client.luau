@@ -16,7 +16,7 @@ local rs = ReplicatedStorage:WaitForChild("shared")
 local network = require(rs.network)
 
 -- Configuration
-local JUMPSCARE_IMAGE = "rbxassetid://77880530569043" -- Troll/scary image
+local JUMPSCARE_IMAGE = "rbxassetid://138591455641847" -- Troll/scary image
 local JUMPSCARE_DURATION = 1.5 -- seconds
 
 -- Create jumpscare GUI (hidden by default)

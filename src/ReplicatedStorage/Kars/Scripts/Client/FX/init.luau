@@ -84,6 +84,10 @@ function FX.init(car: Model)
 	local TIRES_SLIDING_VOLUME = tiresSlidingLoop and tiresSlidingLoop.Volume or 0.5
 	local TIRES_SLIDING_VOLUME_FACTOR = 1 / 80
 
+	-- Mobile optimization: Only update audio every N frames (humans can't perceive 60fps audio changes)
+	local AUDIO_UPDATE_INTERVAL = 4 -- ~15fps for audio updates is plenty
+	local audioUpdateFrame = 0
+
 	local engineRunning = false
 	local nitroEnabled = false
 
@@ -176,9 +180,14 @@ function FX.init(car: Model)
 		end
 	end
 
-	-- Heartbeat update for audio
+	-- Heartbeat update for audio (throttled for mobile performance)
 	local function onHeartbeat(_deltaTime: number)
 		if not engineLoop or not tiresLoop or not tiresSlidingLoop then return end
+
+		-- Only update audio every N frames (mobile optimization)
+		audioUpdateFrame = audioUpdateFrame + 1
+		if audioUpdateFrame < AUDIO_UPDATE_INTERVAL then return end
+		audioUpdateFrame = 0
 
 		local chassisVelocity = chassis.AssemblyLinearVelocity
 		local localChassisVelocity = chassis.CFrame:VectorToObjectSpace(chassisVelocity)

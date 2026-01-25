@@ -7,8 +7,6 @@ local CurrentCar = require(script.Parent.Parent.CurrentCar)
 local NITRO_GAMEPASS_ID = 1539370233
 local player = Players.LocalPlayer
 local ownsNitro = false
-local lastPromptTime = 0
-local PROMPT_COOLDOWN = 60 -- 1 minute cooldown between purchase prompts
 
 -- Helper to check all sources of nitro ownership
 local function checkOwnership(): boolean
@@ -55,13 +53,9 @@ local function nitroHandler(_, inputState: Enum.UserInputState)
 
 	-- Only handle Begin state for purchase prompt
 	if inputState == Enum.UserInputState.Begin then
-		-- If player doesn't own nitro, prompt purchase (with cooldown)
+		-- If player doesn't own nitro, prompt purchase
 		if not hasNitro then
-			local now = tick()
-			if now - lastPromptTime >= PROMPT_COOLDOWN then
-				lastPromptTime = now
-				MarketplaceService:PromptGamePassPurchase(player, NITRO_GAMEPASS_ID)
-			end
+			MarketplaceService:PromptGamePassPurchase(player, NITRO_GAMEPASS_ID)
 			return
 		end
 		inputs:SetAttribute(Constants.NITRO_INPUT_ATTRIBUTE, true)

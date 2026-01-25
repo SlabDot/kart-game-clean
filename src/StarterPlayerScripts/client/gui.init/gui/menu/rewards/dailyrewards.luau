@@ -523,7 +523,7 @@ local function Day7Item(props: {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			ZIndex = 0,
-			Image = "rbxassetid://116872191023864",
+			Image = "rbxassetid://88247360504590",
 		}, {
 			React.createElement("UIAspectRatioConstraint", {
 				AspectRatio = 1,
@@ -578,14 +578,14 @@ local function Day7Item(props: {
 			}),
 		}),
 
-		-- Jet label (hidden until claimed)
+		-- Airplane label (hidden until claimed)
 		props.isClaimed and React.createElement("TextLabel", {
 			Size = UDim2.fromScale(0.773, 0.392),
 			Position = UDim2.fromScale(0.500, 0.910),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
-			Text = "Jet!",
+			Text = "Airplane!",
 			TextColor3 = Color3.new(1, 1, 1),
 			TextScaled = true,
 			Font = Enum.Font.FredokaOne,
@@ -933,7 +933,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day2 = React.createElement(SmallRewardItem, {
 					day = 2,
-					image = "rbxassetid://84260253542618",
+					image = "rbxassetid://121440812569810",
 					title = "CAR",
 					color1 = Color3.fromRGB(255, 238, 0),
 					color2 = Color3.fromRGB(255, 179, 0),
@@ -942,7 +942,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day3 = React.createElement(SmallRewardItem, {
 					day = 3,
-					image = "rbxassetid://107319204502999",
+					image = "rbxassetid://121493742335983",
 					title = "+2 Spins",
 					color1 = Color3.fromRGB(136, 0, 255),
 					color2 = Color3.fromRGB(182, 108, 255),
@@ -951,7 +951,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day4 = React.createElement(SmallRewardItem, {
 					day = 4,
-					image = "rbxassetid://77880530569043",
+					image = "rbxassetid://138591455641847",
 					title = "Explode",
 					color1 = Color3.fromRGB(0, 174, 255),
 					color2 = Color3.fromRGB(0, 89, 255),
@@ -960,7 +960,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day5 = React.createElement(SmallRewardItem, {
 					day = 5,
-					image = "rbxassetid://93559070218010",
+					image = "rbxassetid://116787931328566",
 					title = "+2 Revive",
 					color1 = Color3.fromRGB(225, 106, 255),
 					color2 = Color3.fromRGB(181, 23, 173),

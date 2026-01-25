@@ -32,9 +32,9 @@
 
 	GAMEPASSES:
 	[x] vip           - 1540182487 (399 Robux)
-	[x] brainrot_kart - 1539622160 (19 Robux)
+	[x] BrainRot67_kart - 1539622160 (19 Robux)
 	[x] nitro         - 1539370233 (39 Robux)
-	[x] glitch_kart   - 1634687847 (299 Robux)
+	[x] NewYearRocket_kart   - 1634687847 (299 Robux)
 	[x] double_cash   - 1634287874 (39 Robux)
 	[x] double_wins   - 1634475831 (99 Robux)
 	[x] revive        - 3225594363
@@ -92,36 +92,36 @@ local shopItems: {[string]: ShopItem} = {
 		originalPrice = 999,  -- Shows "75% SALE" strikethrough
 		rewards = {
 			type = "pass",
-			value = "vip",  -- Unlocks VIP benefits + gold_race_car kart
+			value = "vip",  -- Unlocks VIP benefits + gold_Snow_Mobile kart
 		},
 		guiPath = "V1",
 	},
 
 	-- ═══════════════════════════════════════════════════════════
-	-- V2: KARTS (Left = BRAINROT, Right = SUPER Glitch)
+	-- V2: KARTS (Left = BrainRot67, Right = SUPER NewYearRocket)
 	-- ═══════════════════════════════════════════════════════════
-	brainrot = {
-		id = "brainrot",
-		displayName = "BRAINROT",
-		productId = 1539622160,  -- Brainrot gamepass ID
+	BrainRot67 = {
+		id = "BrainRot67",
+		displayName = "BrainRot67",
+		productId = 1539622160,  -- BrainRot67 gamepass ID
 		productType = "gamepass",
 		price = 19,
 		rewards = {
 			type = "kart",
-			value = "brainrot",
+			value = "BrainRot67",
 		},
 		guiPath = "V2.Left",
 	},
 
-	glitch = {
-		id = "glitch",
-		displayName = "SUPER Glitch",
+	NewYearRocket = {
+		id = "NewYearRocket",
+		displayName = "SUPER NewYearRocket",
 		productId = 1634687847,
 		productType = "gamepass",
 		price = 299,
 		rewards = {
 			type = "kart",
-			value = "glitch",
+			value = "NewYearRocket",
 		},
 		guiPath = "V2.Right",
 	},

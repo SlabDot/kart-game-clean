@@ -731,8 +731,8 @@ local function ShopApp(props: { onExit: () -> () })
 
 	-- Get shop items
 	local vipItem = shopConfig.getItem("vip")
-	local brainrotItem = shopConfig.getItem("brainrot")
-	local glitchItem = shopConfig.getItem("glitch")
+	local BrainRot67Item = shopConfig.getItem("BrainRot67")
+	local NewYearRocketItem = shopConfig.getItem("NewYearRocket")
 	local doubleCashItem = shopConfig.getItem("double_cash")
 	local doubleWinsItem = shopConfig.getItem("double_wins")
 	local nitroItem = shopConfig.getItem("nitro")
@@ -924,16 +924,16 @@ local function ShopApp(props: { onExit: () -> () })
 			}),
 			React.createElement(CardRow, { height = ROW_HEIGHTS.karts, layoutOrder = 4 }, {
 				React.createElement(ShopCard, {
-					item = brainrotItem,
-					image = karts.brainrot and karts.brainrot.image,
-					title = "Brainrot Kart",
+					item = BrainRot67Item,
+					image = karts.BrainRot67 and karts.BrainRot67.image,
+					title = "BrainRot67 Kart",
 					color1 = Color3.fromRGB(200, 80, 255),
 					color2 = Color3.fromRGB(100, 50, 180),
 				}),
 				React.createElement(ShopCard, {
-					item = glitchItem,
-					image = karts.glitch and karts.glitch.image,
-					title = "Glitch Kart",
+					item = NewYearRocketItem,
+					image = karts.NewYearRocket and karts.NewYearRocket.image,
+					title = "NewYearRocket Kart",
 					color1 = Color3.fromRGB(80, 220, 255),
 					color2 = Color3.fromRGB(40, 120, 200),
 					badge = "LIMITED",

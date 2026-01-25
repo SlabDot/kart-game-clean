@@ -570,28 +570,28 @@ end
 -- Popup promotions config
 local POPUP_PROMOTIONS = {
 	{
-		name = "BRAINROT",
+		name = "BrainRot67",
 		price = "19",
-		image = karts.brainrot.image,
+		image = karts.BrainRot67.image,
 		actionType = "gamepass",
-		productId = shopConfig.getItem("brainrot").productId,
-		ownedAttribute = "unlocked_karts_brainrot",
+		productId = shopConfig.getItem("BrainRot67").productId,
+		ownedAttribute = "unlocked_karts_BrainRot67",
 	},
 	{
 		name = "VIP",
 		price = "399",
-		image = karts.gold_race_car.image,
+		image = karts.gold_Snow_Mobile.image,
 		actionType = "gamepass",
 		productId = shopConfig.getItem("vip").productId,
 		ownedAttribute = "gamepasses_vip",
 	},
 	{
-		name = "GLITCH",
+		name = "NewYearRocket",
 		price = "299",
-		image = karts.glitch.image,
+		image = karts.NewYearRocket.image,
 		actionType = "gamepass",
-		productId = shopConfig.getItem("glitch").productId,
-		ownedAttribute = "unlocked_karts_glitch",
+		productId = shopConfig.getItem("NewYearRocket").productId,
+		ownedAttribute = "unlocked_karts_NewYearRocket",
 	},
 	{
 		name = "GROUP KART",
@@ -852,10 +852,6 @@ function PopupButton(props: {
 				}, {
 					React.createElement('UICorner', {
 						CornerRadius = UDim.new(1, 0),
-					}),
-					React.createElement('UIStroke', {
-						Color = Color3.new(0, 0, 0),
-						Thickness = 2,
 					}),
 					-- Progress fill
 					React.createElement('Frame', {

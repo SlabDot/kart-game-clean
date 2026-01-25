@@ -108,7 +108,7 @@ function Gamepad.start(incomingIcon)
 		-- If you'd like to disable, do ``Icon.highlightKey = false``
 		UserInputService.InputBegan:Connect(function(input, touchingAnObject)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 then
-				-- Sometimes the Roblox gamepad glitches when combined with a cursor
+				-- Sometimes the Roblox gamepad NewYearRocketes when combined with a cursor
 				-- This fixes that by unhighlighting if the cursor is pressed down
 				-- (i.e. a mouse click)
 				local icon = getIconFromSelectedObject()
