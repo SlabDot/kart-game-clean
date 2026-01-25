@@ -623,17 +623,17 @@ end
 -- Reward data with images and titles
 local REWARD_DATA = {
 	[1] = { image = 'rbxassetid://114438300745940', title = '500', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[2] = { image = 'rbxassetid://107319204502999', title = '1 Spin', color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(182, 108, 255) },
+	[2] = { image = 'rbxassetid://121493742335983', title = '1 Spin', color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(182, 108, 255) },
 	[3] = { image = 'rbxassetid://130231962816306', title = '1 Skip', color1 = Color3.fromRGB(255, 0, 0), color2 = Color3.fromRGB(191, 12, 15) },
 	[4] = { image = 'rbxassetid://98488143203898', title = '1k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[5] = { image = 'rbxassetid://93559070218010', title = '1 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
-	[6] = { image = 'rbxassetid://77880530569043', title = '1 Troll', color1 = Color3.fromRGB(0, 174, 255), color2 = Color3.fromRGB(0, 89, 255), isTroll = true },
-	[7] = { image = 'rbxassetid://84260253542618', title = 'Car', color1 = Color3.fromRGB(255, 238, 0), color2 = Color3.fromRGB(255, 179, 0), isKart = true },
+	[5] = { image = 'rbxassetid://116787931328566', title = '1 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
+	[6] = { image = 'rbxassetid://138591455641847', title = '1 Troll', color1 = Color3.fromRGB(0, 174, 255), color2 = Color3.fromRGB(0, 89, 255), isTroll = true },
+	[7] = { image = 'rbxassetid://121440812569810', title = 'Car', color1 = Color3.fromRGB(255, 238, 0), color2 = Color3.fromRGB(255, 179, 0), isKart = true },
 	[8] = { image = 'rbxassetid://72742406209557', title = '2.5k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[9] = { image = 'rbxassetid://77880530569043', title = '1 Scare', color1 = Color3.fromRGB(50, 50, 50), color2 = Color3.fromRGB(80, 80, 80), isTroll = true },
-	[10] = { image = 'rbxassetid://93559070218010', title = '2 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
+	[9] = { image = 'rbxassetid://138591455641847', title = '1 Scare', color1 = Color3.fromRGB(50, 50, 50), color2 = Color3.fromRGB(80, 80, 80), isTroll = true },
+	[10] = { image = 'rbxassetid://116787931328566', title = '2 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
 	[11] = { image = 'rbxassetid://74812612819330', title = '10k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[12] = { image = 'rbxassetid://131354509301206', title = 'OP Car', color1 = Color3.fromRGB(255, 100, 0), color2 = Color3.fromRGB(255, 50, 0), isKart = true },
+	[12] = { image = 'rbxassetid://121440812569810', title = 'OP Car', color1 = Color3.fromRGB(255, 100, 0), color2 = Color3.fromRGB(255, 50, 0), isKart = true },
 }
 
 local function RewardItem(props: {
@@ -1227,14 +1227,14 @@ local function Day7RewardItem(props: {
 			}),
 		}) or nil,
 
-		-- Title "Kart Jet" with gradient colors
+		-- Title "Kart Airplane" with gradient colors
 		titleLabel = React.createElement("TextLabel", {
 			Size = UDim2.fromScale(0.9, 0.14),
 			Position = UDim2.fromScale(0.5, 0.08),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
-			Text = "Kart Jet",
+			Text = "Kart Airplane",
 			TextColor3 = Color3.new(1, 1, 1),
 			TextScaled = true,
 			Font = Enum.Font.FredokaOne,
@@ -1284,7 +1284,7 @@ local function Day7RewardItem(props: {
 				Size = UDim2.fromScale(-1, 1), -- Negative X flips horizontally
 				Position = UDim2.fromScale(1, 0), -- Reposition due to flip
 				BackgroundTransparency = 1,
-				Image = "rbxassetid://116872191023864",
+				Image = "rbxassetid://88247360504590",
 				ImageTransparency = props.isClaimed and 0.5 or 0,
 				ScaleType = Enum.ScaleType.Fit,
 			}),
@@ -1360,10 +1360,10 @@ end
 local DAILY_REWARD_DATA = {
 	[1] = { image = "rbxassetid://15402858705", title = "$500", color1 = Color3.fromRGB(50, 200, 50), color2 = Color3.fromRGB(30, 150, 30) },
 	[2] = { image = "rbxassetid://106649131344690", title = "Taxi", color1 = Color3.fromRGB(255, 200, 50), color2 = Color3.fromRGB(200, 150, 30) },
-	[3] = { image = "rbxassetid://96695475881857", title = "2 Spins", color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(100, 50, 200) },
-	[4] = { image = "rbxassetid://77880530569043", title = "1 Troll", color1 = Color3.fromRGB(255, 80, 80), color2 = Color3.fromRGB(200, 50, 50) },
-	[5] = { image = "rbxassetid://15403029731", title = "2 Revives", color1 = Color3.fromRGB(255, 100, 150), color2 = Color3.fromRGB(200, 60, 120) },
-	[6] = { image = "rbxassetid://15403113597", title = "$5K +3 Skip", color1 = Color3.fromRGB(50, 150, 255), color2 = Color3.fromRGB(30, 100, 200) },
+	[3] = { image = "rbxassetid://121493742335983", title = "2 Spins", color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(100, 50, 200) },
+	[4] = { image = "rbxassetid://138591455641847", title = "1 Troll", color1 = Color3.fromRGB(255, 80, 80), color2 = Color3.fromRGB(200, 50, 50) },
+	[5] = { image = "rbxassetid://116787931328566", title = "2 Revives", color1 = Color3.fromRGB(255, 100, 150), color2 = Color3.fromRGB(200, 60, 120) },
+	[6] = { image = "rbxassetid://122606892160621", title = "$5K +3 Skip", color1 = Color3.fromRGB(50, 150, 255), color2 = Color3.fromRGB(30, 100, 200) },
 }
 
 local function TimeRewardsApp(props: {onExit: ()->()})
@@ -1656,7 +1656,7 @@ local function TimeRewardsApp(props: {onExit: ()->()})
 			Position = UDim2.fromScale(-0.02, -0.1),
 			AnchorPoint = Vector2.new(0, 0),
 			BackgroundTransparency = 1,
-			Image = activeTab == "playtime" and "rbxassetid://85928828276600" or "rbxassetid://113553245769912",
+			Image = activeTab == "playtime" and "rbxassetid://130447456852047" or "rbxassetid://113553245769912",
 			ZIndex = 5,
 		}, {
 			React.createElement("UIAspectRatioConstraint", { AspectRatio = 1 }),

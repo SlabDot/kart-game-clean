@@ -26,6 +26,10 @@ local currentInputCategory = InputCategorizer.getLastInputCategory()
 local enabled = false
 local connections = {}
 
+-- Cache last values to avoid redundant SetAttribute calls (mobile optimization)
+local lastThrottle = 0
+local lastSteering = 0
+
 function Input.init(carRef: Model)
 	car = carRef
 	inputs = car:FindFirstChild("Inputs")
@@ -50,8 +54,16 @@ local function update()
 	if not inputModule then return end
 
 	local throttle, steering = inputModule:getThrottleAndSteering()
-	inputs:SetAttribute(Constants.THROTTLE_INPUT_ATTRIBUTE, throttle)
-	inputs:SetAttribute(Constants.STEERING_INPUT_ATTRIBUTE, steering)
+
+	-- Only SetAttribute when value actually changes (mobile optimization)
+	if throttle ~= lastThrottle then
+		lastThrottle = throttle
+		inputs:SetAttribute(Constants.THROTTLE_INPUT_ATTRIBUTE, throttle)
+	end
+	if steering ~= lastSteering then
+		lastSteering = steering
+		inputs:SetAttribute(Constants.STEERING_INPUT_ATTRIBUTE, steering)
+	end
 end
 
 function Input:enable()
@@ -81,6 +93,10 @@ function Input:disable()
 
 	-- Disconnect all connections
 	disconnectAndClear(connections)
+
+	-- Reset cached values for next enable
+	lastThrottle = 0
+	lastSteering = 0
 end
 
 return Input

@@ -393,7 +393,7 @@ local function populateCashKarts()
 end
 
 -- Paid karts in specific order
-local paidKartOrder = { "brainrot", "gold_race_car", "glitch" }
+local paidKartOrder = { "BrainRot67", "gold_Snow_Mobile", "NewYearRocket" }
 
 -- Populate Paid section (Robux)
 local function populatePaidKarts()

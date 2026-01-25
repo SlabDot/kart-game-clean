@@ -31,13 +31,6 @@ if not shopFrame then
 end
 local scrollingFrame = shopFrame:WaitForChild("ScrollingFrame")
 
--- Wait for shop item frames to load (prevents "background only" bug)
-scrollingFrame:WaitForChild("V1", 10)
-scrollingFrame:WaitForChild("V2", 10)
-scrollingFrame:WaitForChild("V3", 10)
-scrollingFrame:WaitForChild("V4", 10)
-scrollingFrame:WaitForChild("V5", 10)
-
 -- Track connected buttons to avoid duplicate connections
 local connectedButtons = {}
 
@@ -50,9 +43,9 @@ local guiMapping = {
 	-- V1: VIP Pass
 	vip = { frame = "V1", buyPath = "Buy", pricePath = "Buy.Price" },
 
-	-- V2: Karts (Left = BRAINROT, Right = SUPER Glitch)
-	brainrot = { frame = "V2.Left", buyPath = "Buy", pricePath = "Buy.Price" },
-	glitch = { frame = "V2.Right", buyPath = "Buy", pricePath = "Buy.Price" },
+	-- V2: Karts (Left = BrainRot67, Right = SUPER NewYearRocket)
+	BrainRot67 = { frame = "V2.Left", buyPath = "Buy", pricePath = "Buy.Price" },
+	NewYearRocket = { frame = "V2.Right", buyPath = "Buy", pricePath = "Buy.Price" },
 
 	-- V3: Game Passes (2xCash, 2xWins, Nitro)
 	double_cash = { frame = "V3.2xCash", buyPath = "Buy", pricePath = "Buy.Price" },

@@ -99,7 +99,7 @@ local rewardKarts = {
 	{ id = "magma", image = "rbxassetid://92864429870238", rewardType = "playtime", rarity = "epic" },
 	{ id = "taxi", image = "rbxassetid://106649131344690", day = 2, rarity = "rare" },
 	-- Row 2
-	{ id = "jet", image = "rbxassetid://106536642909793", day = 7, rarity = "legendary" },
+	{ id = "Airplane", image = "rbxassetid://106536642909793", day = 7, rarity = "legendary" },
 	{ id = "lambo", image = "rbxassetid://131147412180810", rewardType = "wins", wins = 10, rarity = "legendary" },
 	{ id = "cyber", image = "rbxassetid://127035113912289", rewardType = "wins", wins = 15, rarity = "legendary" },
 	-- Row 3

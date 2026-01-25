@@ -218,16 +218,6 @@ local CHECKPOINT_TO_NODE = {
 		[7] = 69,
 		[8] = 83,
 	},
-	snow = {
-		[1] = 8,
-		[2] = 16,
-		[3] = 23,
-		[4] = 30,
-		[5] = 39,
-		[6] = 50,
-		[7] = 56,
-		[8] = 69,
-	},
 	spiral = {
 		[1] = 9,
 		[2] = 14,
@@ -398,9 +388,6 @@ function Provider:AxisPrepare()
 
 			local char = player.Character or player.CharacterAdded:Wait()
 			char:PivotTo(spawnCFrame) -- Immediate teleport, no delay
-
-			-- Note: Worlds menu is now handled by DataService on player join
-			-- if they have multiple worlds unlocked
 		end)
 	end)
 

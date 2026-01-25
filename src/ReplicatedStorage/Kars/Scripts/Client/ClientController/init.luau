@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Scripts = script.Parent.Parent
 local Constants = require(Scripts.Constants)
 local Controller = require(Scripts.Controller)
+local TreadController = require(Scripts.TreadController)
 local Camera = require(script.Parent.Camera)
 local Speedometer = require(script.Parent.Speedometer)
 local setJumpingEnabled = require(script.setJumpingEnabled)
@@ -46,6 +47,17 @@ function ClientController.init(car: Model)
 
 	-- Create controller instance for this car
 	local controller = Controller.new(car)
+
+	-- Create tread controllers if tracks exist
+	local treadControllers = {}
+	local tracksFolder = car:FindFirstChild("Tracks")
+	if tracksFolder then
+		for _, track in tracksFolder:GetChildren() do
+			if track:IsA("Model") then
+				table.insert(treadControllers, TreadController.new(track))
+			end
+		end
+	end
 
 	-- Initialize Input module with car reference
 	local Input = require(script.Parent.Input)
@@ -85,6 +97,15 @@ function ClientController.init(car: Model)
 			connections,
 			RunService.Stepped:Connect(function(_, deltaTime: number)
 				controller:update(deltaTime)
+
+				-- Update tread controllers with wheel angular velocity
+				if #treadControllers > 0 then
+					-- Get angular velocity from one of the wheel motors
+					local wheelAngularVel = engine.WheelFRMotor and engine.WheelFRMotor.AngularVelocity or 0
+					for _, treadController in treadControllers do
+						treadController:update(deltaTime, wheelAngularVel)
+					end
+				end
 			end)
 		)
 
@@ -165,6 +186,9 @@ function ClientController.init(car: Model)
 			stopControlling()
 			-- Clean up controller and lifecycle connections
 			controller:destroy()
+			for _, treadController in treadControllers do
+				treadController:destroy()
+			end
 			disconnectAndClear(lifecycleConnections)
 		end
 	end))

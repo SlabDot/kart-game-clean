@@ -32,7 +32,7 @@ local STEPPED_BIND_NAME = "CarChaseCamera"
 -- Settings (tune these!)
 local SETTINGS = {
 	-- Smoothing times (seconds to reach ~63% of target)
-	positionSmoothTime = 0.03,   -- XZ following (faster to keep up)
+	positionSmoothTime = 0.04,   -- XZ following (lower = less lag behind at speed)
 	heightSmoothTime = 0.6,      -- Height smoothing (balanced)
 	yawSmoothTime = 0.2,         -- Rotation following
 	lookAheadSmoothTime = 0.5,   -- Look-ahead smoothing

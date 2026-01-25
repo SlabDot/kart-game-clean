@@ -26,8 +26,6 @@ local NITRO_INPUT_ATTRIBUTE = "nitroInput"  -- Must match Constants.NITRO_INPUT_
 
 -- State
 local isHoldingShift = false
-local lastPromptTime = 0
-local PROMPT_COOLDOWN = 60 -- 1 minute cooldown between purchase prompts
 
 -- Helper: Check if player owns Nitro gamepass
 local function ownsNitro(): boolean
@@ -84,16 +82,9 @@ local function isDriving(): boolean
 	return getCurrentKart() ~= nil
 end
 
--- Prompt purchase of Nitro gamepass (with cooldown)
+-- Prompt purchase of Nitro gamepass
 local function promptNitroPurchase()
-	-- Check cooldown to avoid spamming prompts
-	local now = tick()
-	if now - lastPromptTime < PROMPT_COOLDOWN then
-		return -- Still on cooldown
-	end
-
 	if NITRO_PASS_ID and NITRO_PASS_ID > 0 then
-		lastPromptTime = now
 		MarketplaceService:PromptGamePassPurchase(player, NITRO_PASS_ID)
 	else
 		warn("[Nitro] Nitro gamepass ID not configured!")

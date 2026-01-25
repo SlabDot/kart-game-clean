@@ -27,11 +27,1122 @@
       },
       "StarterPlayerScripts": {
         "$path": "src/StarterPlayerScripts"
+      },
+      "$properties": {
+        "CameraMaxZoomDistance": 128,
+        "CharacterUseJumpPower": false
       }
     },
     "Workspace": {
       "$className": "Workspace",
-      "$ignoreUnknownInstances": true
+      "Checkpoints": {
+        "$className": "Folder",
+        "Checkpont1": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-12449.2168, 3384.5317, -1033.9734, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-12447.8418, 3384.5317, -1017.029, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-12446.4639, 3384.5317, -1000.0844, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-12445.0938, 3384.5317, -983.1965, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont2": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-11465.8232, 3276.8391, -782.2079, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-11464.4473, 3276.8391, -765.2635, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-11463.0703, 3276.8391, -748.319, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-11461.6992, 3276.8391, -731.431, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont3": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-10305.9375, 2458.8994, -896.2034, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-10288.9375, 2458.8994, -896.1125, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-10271.9375, 2458.8994, -896.0211, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-10254.9941, 2458.8994, -895.9301, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont4": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-7376.3813, 1640.2579, -996.7291, -0.9085, 0, -0.4179, 0, 1, 0, 0.4179, 0, -0.9085],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-7360.9375, 1640.2579, -1003.8348, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-7345.4937, 1640.2579, -1010.9399, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-7330.1011, 1640.2579, -1018.0213, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont5": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-5277.4092, 1256.2903, -710.6167, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-5273.7954, 1256.2903, -694.0049, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-5270.1821, 1256.2903, -677.3936, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-5266.5811, 1256.2903, -660.8376, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont6": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-3692.6804, 772.1448, -336.8541, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-3675.7563, 772.1448, -335.246, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-3658.833, 772.1448, -333.6375, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-3641.9656, 772.1448, -332.0343, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Checkpont7": {
+          "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-2697.2351, 600.9323, 18.1418, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-2697.8022, 600.9323, 35.1324, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-2698.3694, 600.9323, 52.1229, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                      "RunContext": "Client"
+                    }
+                  },
+                  "$properties": {
+                    "RequiresLineOfSight": false,
+                    "ActionText": "SPAWN CAR",
+                    "MaxActivationDistance": 25
+                  }
+                },
+                "$properties": {
+                  "CFrame": [-2698.9348, 600.9323, 69.0568, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
+                  "BottomSurface": "Smooth",
+                  "CanCollide": false,
+                  "Transparency": 0.8,
+                  "Color": [4, 175, 236],
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "Material": "Neon",
+                  "Anchored": true,
+                  "TopSurface": "Smooth"
+                }
+              }
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        }
+      },
+      "Spawn": {
+        "$className": "Folder",
+        "Spawn1": {
+          "$className": "Model",
+          "Part": {
+            "$className": "Part",
+            "ProximityPrompt": {
+              "$className": "ProximityPrompt",
+              "zonetrigger": {
+                "$className": "Script",
+                "$properties": {
+                  "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                  "RunContext": "Client"
+                }
+              },
+              "$properties": {
+                "RequiresLineOfSight": false,
+                "ActionText": "SPAWN CAR",
+                "MaxActivationDistance": 25
+              }
+            },
+            "$properties": {
+              "CFrame": [-13934.8076, 4148.4492, -805.4302, 0, 0, -1, 0, 1, 0, 1, 0, 0],
+              "BottomSurface": "Smooth",
+              "CanCollide": false,
+              "Transparency": 0.8,
+              "Color": [4, 175, 236],
+              "Size": [11.8939, 0.1307, 20.6509],
+              "Material": "Neon",
+              "Anchored": true,
+              "TopSurface": "Smooth"
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Spawn2": {
+          "$className": "Model",
+          "Part": {
+            "$className": "Part",
+            "ProximityPrompt": {
+              "$className": "ProximityPrompt",
+              "zonetrigger": {
+                "$className": "Script",
+                "$properties": {
+                  "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                  "RunContext": "Client"
+                }
+              },
+              "$properties": {
+                "RequiresLineOfSight": false,
+                "ActionText": "SPAWN CAR",
+                "MaxActivationDistance": 25
+              }
+            },
+            "$properties": {
+              "CFrame": [-13933.209, 4148.4478, -823.0308, 0, 0, -1, 0, 1, 0, 1, 0, 0],
+              "BottomSurface": "Smooth",
+              "CanCollide": false,
+              "Transparency": 0.8,
+              "Color": [4, 175, 236],
+              "Size": [11.8939, 0.1307, 20.6509],
+              "Material": "Neon",
+              "Anchored": true,
+              "TopSurface": "Smooth"
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Spawn3": {
+          "$className": "Model",
+          "Part": {
+            "$className": "Part",
+            "ProximityPrompt": {
+              "$className": "ProximityPrompt",
+              "zonetrigger": {
+                "$className": "Script",
+                "$properties": {
+                  "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                  "RunContext": "Client"
+                }
+              },
+              "$properties": {
+                "RequiresLineOfSight": false,
+                "ActionText": "SPAWN CAR",
+                "MaxActivationDistance": 25
+              }
+            },
+            "$properties": {
+              "CFrame": [-13931.6084, 4148.4487, -839.0308, 0, 0, -1, 0, 1, 0, 1, 0, 0],
+              "BottomSurface": "Smooth",
+              "CanCollide": false,
+              "Transparency": 0.8,
+              "Color": [4, 175, 236],
+              "Size": [11.8939, 0.1307, 20.6509],
+              "Material": "Neon",
+              "Anchored": true,
+              "TopSurface": "Smooth"
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        },
+        "Spawn4": {
+          "$className": "Model",
+          "Part": {
+            "$className": "Part",
+            "ProximityPrompt": {
+              "$className": "ProximityPrompt",
+              "zonetrigger": {
+                "$className": "Script",
+                "$properties": {
+                  "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n",
+                  "RunContext": "Client"
+                }
+              },
+              "$properties": {
+                "RequiresLineOfSight": false,
+                "ActionText": "SPAWN CAR",
+                "MaxActivationDistance": 25
+              }
+            },
+            "$properties": {
+              "CFrame": [-13931.2441, 4148.4487, -854.5811, 0, 0, -1, 0, 1, 0, 1, 0, 0],
+              "BottomSurface": "Smooth",
+              "CanCollide": false,
+              "Transparency": 0.8,
+              "Color": [4, 175, 236],
+              "Size": [11.8939, 0.1307, 20.6509],
+              "Material": "Neon",
+              "Anchored": true,
+              "TopSurface": "Smooth"
+            }
+          },
+          "$properties": {
+            "ModelStreamingMode": "Persistent"
+          }
+        }
+      },
+      "$properties": {
+        "StreamingEnabled": true
+      }
     }
   },
   "host": "localhost",

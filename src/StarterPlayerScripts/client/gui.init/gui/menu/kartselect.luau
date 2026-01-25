@@ -91,7 +91,7 @@ local UNLOCK_REQUIREMENTS: {[string]: UnlockRequirement} = {
 		description = "Claim Day 2 reward",
 		icon = "📅",
 	},
-	jet = {
+	Airplane = {
 		type = "daily",
 		value = 7,
 		description = "Claim Day 7 reward",
@@ -200,21 +200,6 @@ local function CloseButton(props: { onActivated: () -> () })
 	})
 end
 
--- Gradient presets for stat bars
-local SPEED_GRADIENT = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 200, 80)),      -- Green
-	ColorSequenceKeypoint.new(0.25, Color3.fromRGB(200, 220, 50)),  -- Yellow
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 165, 0)),    -- Orange
-	ColorSequenceKeypoint.new(0.75, Color3.fromRGB(255, 100, 0)),   -- Deep orange
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 50, 50)),      -- Red
-})
-
-local NITRO_GRADIENT = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 255)),    -- Light blue
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(50, 150, 255)),   -- Medium blue
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 80, 200)),      -- Deep blue
-})
-
 -- Speed stat bar component
 local function StatBar(props: {
 	label: string,
@@ -224,21 +209,18 @@ local function StatBar(props: {
 	icon: string,
 })
 	local fillPercent = math.clamp(props.value / props.maxValue, 0, 1)
-	local isSpeed = props.icon == "Speed"
-	local gradient = isSpeed and SPEED_GRADIENT or NITRO_GRADIENT
 
 	return React.createElement("Frame", {
 		Size = UDim2.new(1, 0, 0.45, 0),
 		BackgroundTransparency = 1,
 	}, {
-		-- Label text (Speed/Nitro)
+		-- Icon
 		icon = React.createElement("TextLabel", {
-			Size = UDim2.new(0.35, 0, 1, 0),
+			Size = UDim2.new(0.12, 0, 1, 0),
 			Position = UDim2.new(0, 0, 0, 0),
 			BackgroundTransparency = 1,
 			Text = props.icon,
 			TextColor3 = Color3.new(1, 1, 1),
-			TextXAlignment = Enum.TextXAlignment.Left,
 			TextScaled = true,
 			Font = Enum.Font.GothamBold,
 		}, {
@@ -250,36 +232,36 @@ local function StatBar(props: {
 
 		-- Bar background
 		barBg = React.createElement("Frame", {
-			Size = UDim2.new(0.45, 0, 0.6, 0),
-			Position = UDim2.new(0.37, 0, 0.5, 0),
+			Size = UDim2.new(0.65, 0, 0.6, 0),
+			Position = UDim2.new(0.15, 0, 0.5, 0),
 			AnchorPoint = Vector2.new(0, 0.5),
 			BackgroundColor3 = Color3.fromRGB(30, 30, 35),
-			ClipsDescendants = true,
 		}, {
-			-- Bar fill (full width with gradient, masked by unfilled portion)
-			fill = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-			}, {
-				React.createElement("UIGradient", {
-					Color = gradient,
-					Rotation = 0,
-				}),
-			}),
+			React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
 
-			-- Mask covers unfilled portion (shows gradient only up to fill level)
-			mask = React.createElement("Frame", {
-				Size = UDim2.fromScale(1 - fillPercent, 1),
-				Position = UDim2.fromScale(1, 0),
-				AnchorPoint = Vector2.new(1, 0),
-				BackgroundColor3 = Color3.fromRGB(30, 30, 35),
-				ZIndex = 2,
+			-- Bar fill
+			fill = React.createElement("Frame", {
+				Size = UDim2.fromScale(fillPercent, 1),
+				BackgroundColor3 = props.color,
+			}, {
+				React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
+				React.createElement("UIGradient", {
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)),
+					}),
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 0.3),
+						NumberSequenceKeypoint.new(1, 0),
+					}),
+					Rotation = 90,
+				}),
 			}),
 		}),
 
 		-- Value text
 		valueText = React.createElement("TextLabel", {
-			Size = UDim2.new(0.16, 0, 1, 0),
+			Size = UDim2.new(0.2, 0, 1, 0),
 			Position = UDim2.new(1, 0, 0, 0),
 			AnchorPoint = Vector2.new(1, 0),
 			BackgroundTransparency = 1,
@@ -303,9 +285,6 @@ local function KartCard(props: {
 	isOwned: boolean,
 	isEquipped: boolean,
 	playerCash: number,
-	playerWins: number?,
-	sessionTime: number?,
-	currentDay: number?,
 	onSelect: () -> (),
 	onBuy: () -> (),
 	onCardClick: () -> (),  -- Opens detail panel (for locked/robux karts)
@@ -353,39 +332,10 @@ local function KartCard(props: {
 		buttonColor2 = Color3.fromRGB(0, 180, 70)
 		onClick = props.onBuy
 	else
-		-- Reward kart - show progress
-		local unlockReq = UNLOCK_REQUIREMENTS[kart.id]
-		if unlockReq then
-			if unlockReq.type == "wins" then
-				local wins = props.playerWins or 0
-				buttonText = "🏆 " .. wins .. "/" .. unlockReq.value
-				buttonColor1 = Color3.fromRGB(180, 140, 50)
-				buttonColor2 = Color3.fromRGB(200, 160, 70)
-			elseif unlockReq.type == "playtime" then
-				local mins = math.floor(props.sessionTime or 0)
-				buttonText = "⏱️ " .. mins .. "/" .. unlockReq.value
-				buttonColor1 = Color3.fromRGB(80, 140, 180)
-				buttonColor2 = Color3.fromRGB(100, 160, 200)
-			elseif unlockReq.type == "daily" then
-				local day = props.currentDay or 1
-				buttonText = "📅 Day " .. day .. "/" .. unlockReq.value
-				buttonColor1 = Color3.fromRGB(140, 100, 180)
-				buttonColor2 = Color3.fromRGB(160, 120, 200)
-			elseif unlockReq.type == "group" then
-				buttonText = "👥 JOIN"
-				buttonColor1 = Color3.fromRGB(100, 150, 200)
-				buttonColor2 = Color3.fromRGB(120, 170, 220)
-			else
-				buttonText = "🔒 LOCKED"
-				buttonColor1 = Color3.fromRGB(50, 50, 50)
-				buttonColor2 = Color3.fromRGB(70, 70, 70)
-			end
-		else
-			buttonText = "🔒 LOCKED"
-			buttonColor1 = Color3.fromRGB(50, 50, 50)
-			buttonColor2 = Color3.fromRGB(70, 70, 70)
-		end
-		onClick = props.onCardClick
+		buttonText = "LOCKED"
+		buttonColor1 = Color3.fromRGB(50, 50, 50)
+		buttonColor2 = Color3.fromRGB(70, 70, 70)
+		onClick = nil
 	end
 
 	-- ZIndex: bring hovered/equipped cards to front
@@ -535,7 +485,7 @@ local function KartCard(props: {
 				value = kart.speed,
 				maxValue = MAX_DISPLAY_SPEED,
 				color = Color3.fromRGB(50, 200, 255),
-				icon = "Speed",
+				icon = "S",
 			}),
 
 			-- Nitro stat
@@ -544,7 +494,7 @@ local function KartCard(props: {
 				value = kart.nitroSpeed,
 				maxValue = MAX_DISPLAY_NITRO,
 				color = Color3.fromRGB(0, 180, 255),
-				icon = "Nitro",
+				icon = "N",
 			}),
 		}),
 
@@ -695,7 +645,7 @@ local function DetailStatBar(props: {
 	})
 end
 
--- Kart Detail Panel (modal overlay) - Redesigned for locked karts
+-- Kart Detail Panel (modal overlay)
 local function KartDetailPanel(props: {
 	kart: karts.SharedKartInfo,
 	isOwned: boolean,
@@ -711,85 +661,62 @@ local function KartDetailPanel(props: {
 	local kart = props.kart
 	local rarityColors = RARITY_COLORS[kart.rarity] or RARITY_COLORS.common
 	local unlockReq = UNLOCK_REQUIREMENTS[kart.id]
+	local canAfford = props.playerCash >= kart.cashPrice
 
 	-- Calculate progress for locked reward karts
 	local progress = 0
-	local currentValue = 0
-	local targetValue = 0
-	local progressUnit = ""
+	local progressText = ""
 	if unlockReq and not props.isOwned then
 		if unlockReq.type == "playtime" then
-			currentValue = math.floor(props.sessionTime)
-			targetValue = unlockReq.value
-			progressUnit = "min"
-			progress = math.clamp(currentValue / targetValue, 0, 1)
+			progress = math.clamp(props.sessionTime / unlockReq.value, 0, 1)
+			progressText = string.format("%d / %d min", math.floor(props.sessionTime), unlockReq.value)
 		elseif unlockReq.type == "wins" then
-			currentValue = props.playerWins
-			targetValue = unlockReq.value
-			progressUnit = "wins"
-			progress = math.clamp(currentValue / targetValue, 0, 1)
+			progress = math.clamp(props.playerWins / unlockReq.value, 0, 1)
+			progressText = string.format("%d / %d wins", props.playerWins, unlockReq.value)
 		elseif unlockReq.type == "daily" then
-			currentValue = props.currentDay
-			targetValue = unlockReq.value
-			progressUnit = "day"
-			progress = math.clamp(currentValue / targetValue, 0, 1)
+			progress = math.clamp(props.currentDay / unlockReq.value, 0, 1)
+			progressText = string.format("Day %d / Day %d", props.currentDay, unlockReq.value)
 		elseif unlockReq.type == "group" then
 			progress = 0
+			progressText = "Not joined"
 		end
 	end
 
-	-- Determine action button for owned/purchasable karts
+	-- Determine action button
 	local buttonText, buttonColor1, buttonColor2, onClick
 	if props.isOwned then
 		if props.isEquipped then
-			buttonText = "EQUIPPED"
+			buttonText = "✓ EQUIPPED"
 			buttonColor1 = Color3.fromRGB(0, 160, 70)
 			buttonColor2 = Color3.fromRGB(0, 200, 90)
 			onClick = nil
 		else
-			buttonText = "SELECT"
+			buttonText = "🚗 SELECT THIS KART"
 			buttonColor1 = Color3.fromRGB(0, 140, 200)
 			buttonColor2 = Color3.fromRGB(0, 180, 255)
 			onClick = props.onSelect
 		end
 	elseif kart.cashPrice > 0 then
-		buttonText = "BUY " .. formatCash(kart.cashPrice)
+		buttonText = "💰 BUY FOR " .. formatCash(kart.cashPrice)
 		buttonColor1 = Color3.fromRGB(0, 140, 50)
 		buttonColor2 = Color3.fromRGB(0, 180, 70)
 		onClick = props.onBuy
 	elseif kart.robuxPrice > 0 then
-		buttonText = "BUY R$ " .. kart.robuxPrice
+		buttonText = "⭐ BUY FOR R$ " .. kart.robuxPrice
 		buttonColor1 = Color3.fromRGB(0, 140, 50)
 		buttonColor2 = Color3.fromRGB(0, 180, 70)
 		onClick = props.onBuy
-	end
-
-	-- Get action button text/color for unlock type
-	local unlockButtonText, unlockButtonColor1, unlockButtonColor2
-	if unlockReq then
-		if unlockReq.type == "group" then
-			unlockButtonText = "JOIN GROUP"
-			unlockButtonColor1 = Color3.fromRGB(88, 101, 242)
-			unlockButtonColor2 = Color3.fromRGB(108, 121, 255)
-		elseif unlockReq.type == "daily" then
-			unlockButtonText = "DAILY REWARDS"
-			unlockButtonColor1 = Color3.fromRGB(140, 100, 180)
-			unlockButtonColor2 = Color3.fromRGB(170, 130, 210)
-		elseif unlockReq.type == "playtime" then
-			unlockButtonText = "VIEW REWARDS"
-			unlockButtonColor1 = Color3.fromRGB(80, 140, 180)
-			unlockButtonColor2 = Color3.fromRGB(100, 170, 210)
-		elseif unlockReq.type == "wins" then
-			unlockButtonText = "KEEP RACING!"
-			unlockButtonColor1 = Color3.fromRGB(200, 150, 50)
-			unlockButtonColor2 = Color3.fromRGB(230, 180, 70)
-		end
+	else
+		buttonText = "🔒 LOCKED"
+		buttonColor1 = Color3.fromRGB(50, 50, 50)
+		buttonColor2 = Color3.fromRGB(70, 70, 70)
+		onClick = nil
 	end
 
 	return React.createElement("Frame", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.4,
+		BackgroundTransparency = 0.5,
 		ZIndex = 100,
 	}, {
 		-- Close on background click
@@ -801,26 +728,22 @@ local function KartDetailPanel(props: {
 			[React.Event.Activated] = props.onClose,
 		}),
 
-		-- Compact detail panel
+		-- Detail panel (responsive sizing)
 		panel = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.4, 0.7),
+			Size = UDim2.fromScale(0.85, 0.75),
 			Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Color3.fromRGB(35, 38, 45),
+			BackgroundColor3 = Color3.fromRGB(40, 42, 48),
 			ZIndex = 101,
 		}, {
-			React.createElement("UICorner", { CornerRadius = UDim.new(0.03, 0) }),
-			React.createElement("UIStroke", {
-				Thickness = 3,
-				Color = rarityColors.glow,
-				Transparency = 0.3,
-			}),
+			React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 8) }),
+			React.createElement("UIStroke", { Thickness = 3, Color = rarityColors.stroke }),
 			React.createElement("UISizeConstraint", {
-				MinSize = Vector2.new(260, 380),
-				MaxSize = Vector2.new(340, 480),
+				MinSize = Vector2.new(280, 350),
+				MaxSize = Vector2.new(450, 520),
 			}),
 			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 0.72,
+				AspectRatio = 0.85,
 				AspectType = Enum.AspectType.ScaleWithParentSize,
 				DominantAxis = Enum.DominantAxis.Height,
 			}),
@@ -833,90 +756,61 @@ local function KartDetailPanel(props: {
 				ZIndex = 101,
 			}),
 
-			-- Close button (larger, better positioned)
-			closeBtn = React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.12, 0.08),
-				Position = UDim2.fromScale(0.97, 0.02),
-				AnchorPoint = Vector2.new(1, 0),
-				BackgroundColor3 = Color3.fromRGB(60, 60, 70),
-				Text = "",
-				ZIndex = 110,
-				[React.Event.Activated] = function()
-					playClick()
-					props.onClose()
-				end,
-			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(80, 80, 90),
-					Thickness = 2,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.8, 0.8),
-					Position = UDim2.fromScale(0.5, 0.5),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					Text = "X",
-					TextColor3 = Color3.fromRGB(200, 200, 200),
-					TextScaled = true,
-					Font = Enum.Font.GothamBold,
-					ZIndex = 111,
-				}),
+			-- Close button
+			closeBtn = React.createElement(CloseButton, {
+				onActivated = props.onClose,
 			}),
 
-			-- Top section: Kart preview with gradient background
-			topSection = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 0.45),
+			-- Rarity banner at top
+			rarityBanner = React.createElement("Frame", {
+				Size = UDim2.new(1, 0, 0.07, 0),
 				BackgroundColor3 = rarityColors.color1,
 				ZIndex = 102,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.03, 0) }),
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 8) }),
 				cornerFix = React.createElement("Frame", {
-					Size = UDim2.fromScale(1, 0.3),
-					Position = UDim2.fromScale(0, 0.7),
+					Size = UDim2.new(1, 0, 0.5, 0),
+					Position = UDim2.fromScale(0, 0.5),
 					BackgroundColor3 = rarityColors.color1,
 					BorderSizePixel = 0,
 					ZIndex = 102,
 				}),
 				React.createElement("UIGradient", {
 					Color = rarityColors.gradient or ColorSequence.new({
-						ColorSequenceKeypoint.new(0, rarityColors.color2),
-						ColorSequenceKeypoint.new(1, rarityColors.color1),
+						ColorSequenceKeypoint.new(0, rarityColors.color1),
+						ColorSequenceKeypoint.new(1, rarityColors.color2),
 					}),
-					Rotation = 180,
 				}),
-
-				-- Rarity label (small, top-left)
-				rarityLabel = React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.35, 0.12),
-					Position = UDim2.fromScale(0.05, 0.04),
+				React.createElement("TextLabel", {
+					Size = UDim2.fromScale(1, 0.9),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
 					Text = string.upper(kart.rarity),
 					TextColor3 = Color3.new(1, 1, 1),
-					TextXAlignment = Enum.TextXAlignment.Left,
 					TextScaled = true,
 					Font = Enum.Font.GothamBold,
 					ZIndex = 103,
 				}, {
-					React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5 }),
-				}),
-
-				-- Kart image (centered, large)
-				kartImage = React.createElement("ImageLabel", {
-					Size = UDim2.fromScale(0.85, 0.7),
-					Position = UDim2.fromScale(0.5, 0.55),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					Image = kart.image,
-					ScaleType = Enum.ScaleType.Fit,
-					ZIndex = 103,
+					React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
 				}),
 			}),
 
-			-- Kart name (below image)
+			-- Kart image (larger)
+			kartImage = React.createElement("ImageLabel", {
+				Size = UDim2.fromScale(0.8, 0.36),
+				Position = UDim2.fromScale(0.5, 0.09),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundTransparency = 1,
+				Image = kart.image,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 102,
+			}),
+
+			-- Kart name
 			kartName = React.createElement("TextLabel", {
-				Size = UDim2.fromScale(0.9, 0.08),
-				Position = UDim2.fromScale(0.5, 0.47),
+				Size = UDim2.fromScale(0.9, 0.07),
+				Position = UDim2.fromScale(0.5, 0.46),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
 				Text = kart.name,
@@ -928,243 +822,151 @@ local function KartDetailPanel(props: {
 				React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
 			}),
 
-			-- Stats row (compact, horizontal)
-			statsRow = React.createElement("Frame", {
-				Size = UDim2.fromScale(0.9, 0.07),
-				Position = UDim2.fromScale(0.5, 0.56),
+			-- Stats container
+			statsContainer = React.createElement("Frame", {
+				Size = UDim2.fromScale(0.85, 0.11),
+				Position = UDim2.fromScale(0.5, 0.54),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
 				ZIndex = 102,
 			}, {
-				-- Speed
-				speedStat = React.createElement("Frame", {
-					Size = UDim2.fromScale(0.48, 1),
-					Position = UDim2.fromScale(0, 0),
-					BackgroundTransparency = 1,
-				}, {
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = "Speed: " .. kart.speed,
-						TextColor3 = Color3.fromRGB(100, 220, 100),
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-					}, {
-						React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1 }),
-					}),
+				React.createElement("UIListLayout", {
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0.1, 0),
 				}),
 
-				-- Nitro
-				nitroStat = React.createElement("Frame", {
-					Size = UDim2.fromScale(0.48, 1),
-					Position = UDim2.fromScale(1, 0),
-					AnchorPoint = Vector2.new(1, 0),
-					BackgroundTransparency = 1,
-				}, {
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = "Nitro: " .. kart.nitroSpeed,
-						TextColor3 = Color3.fromRGB(100, 180, 255),
-						TextXAlignment = Enum.TextXAlignment.Right,
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-					}, {
-						React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1 }),
-					}),
+				speedBar = React.createElement(DetailStatBar, {
+					label = "SPEED",
+					value = kart.speed,
+					maxValue = MAX_DISPLAY_SPEED,
+					color = Color3.fromRGB(50, 200, 255),
+					icon = "S",
+				}),
+
+				nitroBar = React.createElement(DetailStatBar, {
+					label = "NITRO",
+					value = kart.nitroSpeed,
+					maxValue = MAX_DISPLAY_NITRO,
+					color = Color3.fromRGB(0, 180, 255),
+					icon = "N",
 				}),
 			}),
 
-			-- Middle background section (between preview and unlock)
-			middleBg = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 0.18),
-				Position = UDim2.fromScale(0, 0.45),
-				BackgroundColor3 = Color3.fromRGB(28, 30, 38),
-				ZIndex = 101,
-			}),
-
-			-- Unlock section (for locked reward karts)
-			unlockSection = unlockReq and not props.isOwned and React.createElement("Frame", {
-				Size = UDim2.fromScale(0.92, 0.34),
-				Position = UDim2.fromScale(0.5, 0.64),
+			-- Unlock requirement (for locked reward karts)
+			unlockInfo = unlockReq and not props.isOwned and React.createElement("Frame", {
+				Size = UDim2.fromScale(0.85, 0.22),
+				Position = UDim2.fromScale(0.5, 0.66),
 				AnchorPoint = Vector2.new(0.5, 0),
-				BackgroundColor3 = Color3.fromRGB(22, 24, 30),
+				BackgroundColor3 = Color3.fromRGB(30, 32, 38),
 				ZIndex = 102,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.05, 0) }),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(45, 48, 58),
-					Thickness = 2,
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.08, 0) }),
+				React.createElement("UIStroke", { Color = rarityColors.accent, Thickness = 2 }),
+
+				-- "HOW TO UNLOCK" header
+				header = React.createElement("TextLabel", {
+					Size = UDim2.fromScale(1, 0.2),
+					Position = UDim2.fromScale(0.5, 0.05),
+					AnchorPoint = Vector2.new(0.5, 0),
+					BackgroundTransparency = 1,
+					Text = "🔓 HOW TO UNLOCK",
+					TextColor3 = rarityColors.accent,
+					TextScaled = true,
+					Font = Enum.Font.GothamBold,
+					ZIndex = 103,
 				}),
 
-				-- Requirement icon and text (top)
-				reqHeader = React.createElement("Frame", {
+				-- Requirement description
+				requirement = React.createElement("TextLabel", {
 					Size = UDim2.fromScale(0.9, 0.18),
-					Position = UDim2.fromScale(0.5, 0.06),
+					Position = UDim2.fromScale(0.5, 0.27),
 					AnchorPoint = Vector2.new(0.5, 0),
 					BackgroundTransparency = 1,
+					Text = unlockReq.icon .. " " .. unlockReq.description,
+					TextColor3 = Color3.new(1, 1, 1),
+					TextScaled = true,
+					Font = Enum.Font.GothamMedium,
 					ZIndex = 103,
-				}, {
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = unlockReq.icon .. " " .. unlockReq.description,
-						TextColor3 = Color3.fromRGB(180, 180, 190),
-						TextScaled = true,
-						Font = Enum.Font.GothamMedium,
-						ZIndex = 103,
-					}),
 				}),
 
-				-- Progress display (for non-group types)
-				progressSection = unlockReq.type ~= "group" and React.createElement("Frame", {
-					Size = UDim2.fromScale(0.9, 0.38),
-					Position = UDim2.fromScale(0.5, 0.26),
+				-- Progress bar (for playtime/wins/daily)
+				progressBar = unlockReq.type ~= "group" and React.createElement("Frame", {
+					Size = UDim2.fromScale(0.85, 0.14),
+					Position = UDim2.fromScale(0.5, 0.47),
 					AnchorPoint = Vector2.new(0.5, 0),
-					BackgroundTransparency = 1,
+					BackgroundColor3 = Color3.fromRGB(20, 20, 25),
 					ZIndex = 103,
 				}, {
-					-- Big numbers display
-					numbersDisplay = React.createElement("Frame", {
-						Size = UDim2.fromScale(1, 0.55),
-						BackgroundTransparency = 1,
-					}, {
-						-- Current value (large)
-						currentNum = React.createElement("TextLabel", {
-							Size = UDim2.fromScale(0.35, 1),
-							Position = UDim2.fromScale(0.3, 0),
-							AnchorPoint = Vector2.new(1, 0),
-							BackgroundTransparency = 1,
-							Text = tostring(currentValue),
-							TextColor3 = rarityColors.accent,
-							TextXAlignment = Enum.TextXAlignment.Right,
-							TextScaled = true,
-							Font = Enum.Font.FredokaOne,
-						}, {
-							React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
-						}),
+					React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
 
-						-- Separator
-						separator = React.createElement("TextLabel", {
-							Size = UDim2.fromScale(0.1, 1),
-							Position = UDim2.fromScale(0.35, 0),
-							BackgroundTransparency = 1,
-							Text = "/",
-							TextColor3 = Color3.fromRGB(100, 100, 110),
-							TextScaled = true,
-							Font = Enum.Font.GothamBold,
-						}),
-
-						-- Target value
-						targetNum = React.createElement("TextLabel", {
-							Size = UDim2.fromScale(0.35, 1),
-							Position = UDim2.fromScale(0.45, 0),
-							BackgroundTransparency = 1,
-							Text = tostring(targetValue),
-							TextColor3 = Color3.fromRGB(160, 160, 170),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextScaled = true,
-							Font = Enum.Font.FredokaOne,
-						}, {
-							React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
-						}),
-
-						-- Unit label
-						unitLabel = React.createElement("TextLabel", {
-							Size = UDim2.fromScale(0.2, 0.5),
-							Position = UDim2.fromScale(0.8, 0.5),
-							AnchorPoint = Vector2.new(0, 0.5),
-							BackgroundTransparency = 1,
-							Text = progressUnit,
-							TextColor3 = Color3.fromRGB(100, 100, 110),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextScaled = true,
-							Font = Enum.Font.GothamMedium,
-						}),
-					}),
-
-					-- Progress bar
-					progressBar = React.createElement("Frame", {
-						Size = UDim2.fromScale(1, 0.28),
-						Position = UDim2.fromScale(0, 0.62),
-						BackgroundColor3 = Color3.fromRGB(35, 38, 48),
-						ZIndex = 103,
+					fill = React.createElement("Frame", {
+						Size = UDim2.fromScale(progress, 1),
+						BackgroundColor3 = rarityColors.accent,
 					}, {
 						React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
+					}),
 
-						fill = React.createElement("Frame", {
-							Size = UDim2.fromScale(math.max(0.02, progress), 1),
-							BackgroundColor3 = rarityColors.accent,
-							ZIndex = 104,
-						}, {
-							React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
-							React.createElement("UIGradient", {
-								Color = ColorSequence.new({
-									ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-									ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)),
-								}),
-								Transparency = NumberSequence.new(0.2),
-								Rotation = 90,
-							}),
-						}),
+					progressLabel = React.createElement("TextLabel", {
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						Text = progressText,
+						TextColor3 = Color3.new(1, 1, 1),
+						TextScaled = true,
+						Font = Enum.Font.GothamBold,
+						ZIndex = 104,
 					}),
 				}),
 
-				-- Action button (with padding from progress bar)
-				actionBtn = React.createElement("TextButton", {
-					Size = UDim2.fromScale(0.8, 0.2),
-					Position = UDim2.fromScale(0.5, 0.95),
+				-- "Go to" button
+				goToButton = React.createElement("TextButton", {
+					Size = UDim2.fromScale(0.7, 0.22),
+					Position = UDim2.fromScale(0.5, 0.93),
 					AnchorPoint = Vector2.new(0.5, 1),
-					BackgroundColor3 = Color3.new(1, 1, 1),
+					BackgroundColor3 = rarityColors.accent,
 					Text = "",
 					AutoButtonColor = false,
 					ZIndex = 103,
 					[React.Event.Activated] = function()
 						playClick()
-						if unlockReq.type == "wins" then
-							-- Just close for wins - they need to race
-							props.onClose()
-						else
-							net.client.closeVehicleSelection:Fire()
-							if unlockReq.type == "group" then
-								net.client.openGroupModal:Fire()
-							elseif unlockReq.type == "daily" then
-								net.client.openDailyRewards:Fire()
-							elseif unlockReq.type == "playtime" then
-								net.client.openTimedRewards:Fire()
-							end
+						net.client.closeVehicleSelection:Fire()
+						if unlockReq.type == "group" then
+							net.client.openGroupModal:Fire()
+						elseif unlockReq.type == "daily" then
+							net.client.openDailyRewards:Fire()
+						elseif unlockReq.type == "playtime" then
+							net.client.openTimedRewards:Fire()
 						end
 					end,
 				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(0.35, 0) }),
+					React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
 					React.createElement("UIGradient", {
 						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, unlockButtonColor1),
-							ColorSequenceKeypoint.new(1, unlockButtonColor2),
+							ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+							ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)),
 						}),
+						Transparency = NumberSequence.new(0.1),
 						Rotation = 90,
 					}),
-					React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5 }),
 					React.createElement("TextLabel", {
 						Size = UDim2.fromScale(0.9, 0.8),
 						Position = UDim2.fromScale(0.5, 0.5),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						BackgroundTransparency = 1,
-						Text = unlockButtonText,
-						TextColor3 = Color3.new(1, 1, 1),
+						Text = unlockReq.type == "group" and "👥 JOIN GROUP"
+							or unlockReq.type == "daily" and "📅 DAILY REWARDS"
+							or unlockReq.type == "playtime" and "⏱️ PLAYTIME REWARDS"
+							or "VIEW PROGRESS",
+						TextColor3 = Color3.fromRGB(30, 30, 35),
 						TextScaled = true,
 						Font = Enum.Font.GothamBold,
 						ZIndex = 104,
-					}, {
-						React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1 }),
 					}),
 				}),
 			}),
 
-			-- Bottom action button (for owned/purchasable karts only)
-			bottomButton = (props.isOwned or kart.cashPrice > 0 or kart.robuxPrice > 0) and React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.85, 0.1),
+			-- Action button (anchored to bottom)
+			actionButton = React.createElement("TextButton", {
+				Size = UDim2.fromScale(0.8, 0.1),
 				Position = UDim2.fromScale(0.5, 0.96),
 				AnchorPoint = Vector2.new(0.5, 1),
 				BackgroundColor3 = Color3.new(1, 1, 1),
@@ -1176,7 +978,7 @@ local function KartDetailPanel(props: {
 					onClick()
 				end or nil,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.25, 0) }),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
 						ColorSequenceKeypoint.new(0, buttonColor1),
@@ -1401,9 +1203,6 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				isOwned = ownedKarts[kartItem.id] == true,
 				isEquipped = currentKart == kartItem.id,
 				playerCash = playerCash,
-				playerWins = playerWins,
-				sessionTime = sessionTime,
-				currentDay = currentDay,
 				onSelect = function() selectKart(kartItem.id) end,
 				onBuy = function() buyKart(kartItem) end,
 				onCardClick = function() setDetailKart(kartItem) end,

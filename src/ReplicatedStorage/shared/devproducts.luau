@@ -17,6 +17,6 @@ return {
 
 	-- Game Passes (permanent unlocks)
 	vip = 1540182487,
-	brainrot_kart = 1539622160,
+	BrainRot67_kart = 1539622160,
 	nitro = 1539370233,
 }

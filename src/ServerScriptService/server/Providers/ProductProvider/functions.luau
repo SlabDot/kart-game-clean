@@ -64,10 +64,10 @@ local function processShopPurchase(player: Player, item: shopConfig.ShopItem): b
 		-- Game pass: save to profile and set attributes
 		dataService.setGamepass(player, rewards.value, true)
 
-		-- VIP special handling: also unlock gold_race_car
+		-- VIP special handling: also unlock gold_Snow_Mobile
 		if rewards.value == "vip" then
-			dataService.unlockKart(player, "gold_race_car")
-			player:SetAttribute("unlocked_karts_gold_race_car", true)
+			dataService.unlockKart(player, "gold_Snow_Mobile")
+			player:SetAttribute("unlocked_karts_gold_Snow_Mobile", true)
 		end
 		return true
 
@@ -172,16 +172,16 @@ end
 
 -- VIP Gamepass (1540182487)
 f[1540182487] = function(player)
-	dataService.unlockKart(player, "gold_race_car")
-	player:SetAttribute("unlocked_karts_gold_race_car", true)
+	dataService.unlockKart(player, "gold_Snow_Mobile")
+	player:SetAttribute("unlocked_karts_gold_Snow_Mobile", true)
 	dataService.setGamepass(player, "vip", true)
 	return true
 end
 
--- Brainrot Kart Gamepass (1539622160)
+-- BrainRot67 Kart Gamepass (1539622160)
 f[1539622160] = function(player)
-	dataService.unlockKart(player, "brainrot")
-	player:SetAttribute("unlocked_karts_brainrot", true)
+	dataService.unlockKart(player, "BrainRot67")
+	player:SetAttribute("unlocked_karts_BrainRot67", true)
 	return true
 end
 

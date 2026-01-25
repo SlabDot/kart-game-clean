@@ -18,36 +18,58 @@ local enabled = false
 local gui = nil
 local heartbeatConnection = nil
 
+-- Mobile optimization: Cache GUI element references and throttle updates
+local SPEEDOMETER_UPDATE_INTERVAL = 6 -- Only update every N frames (~10 FPS for UI)
+local updateFrame = 0
+local cachedSpeedometer = nil
+local cachedSpeedLabel = nil
+local cachedNitroBar = nil
+local cachedUIScale = nil
+local lastSpeed = -1
+
 -- Update the speedometer dial and nitro bar
 local function update()
+	-- Throttle updates for mobile performance (UI doesn't need 60fps)
+	updateFrame = updateFrame + 1
+	if updateFrame < SPEEDOMETER_UPDATE_INTERVAL then return end
+	updateFrame = 0
+
 	local chassis = CurrentCar.chassis
 	local engine = CurrentCar.engine
 	if not chassis or not engine or not gui then return end
 
-	local speedometer = gui:FindFirstChild("Speedometer")
-	if not speedometer then return end
+	-- Use cached references (avoid FindFirstChild every frame)
+	if not cachedSpeedometer then
+		cachedSpeedometer = gui:FindFirstChild("Speedometer")
+		if cachedSpeedometer then
+			cachedSpeedLabel = cachedSpeedometer:FindFirstChild("SpeedLabel")
+			cachedNitroBar = cachedSpeedometer:FindFirstChild("NitroBar")
+			cachedUIScale = cachedSpeedometer:FindFirstChild("UIScale")
+		end
+	end
+	if not cachedSpeedometer then return end
 
-	-- Update UI size
-	local uiScale = speedometer:FindFirstChild("UIScale")
-	if uiScale then
+	-- Update UI size (only when needed - screen size rarely changes)
+	if cachedUIScale then
 		local minScreenSize = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y)
 		local isSmallScreen = minScreenSize < Constants.UI_SMALL_SCREEN_THRESHOLD
-		uiScale.Scale = if isSmallScreen then Constants.UI_SMALL_SCREEN_SCALE else 1
+		cachedUIScale.Scale = if isSmallScreen then Constants.UI_SMALL_SCREEN_SCALE else 1
 	end
 
-	-- Update speedometer dial
-	local speedLabel = speedometer:FindFirstChild("SpeedLabel")
-	if speedLabel then
+	-- Update speedometer dial (only if speed changed significantly)
+	if cachedSpeedLabel then
 		local speed = chassis.AssemblyLinearVelocity.Magnitude
-		local milesPerHour = Units.studsPerSecondToMilesPerHour(speed)
-		speedLabel.Text = tostring(math.round(milesPerHour))
+		local milesPerHour = math.round(Units.studsPerSecondToMilesPerHour(speed))
+		if milesPerHour ~= lastSpeed then
+			lastSpeed = milesPerHour
+			cachedSpeedLabel.Text = tostring(milesPerHour)
+		end
 	end
 
 	-- Update the nitro meter
-	local nitroBar = speedometer:FindFirstChild("NitroBar")
-	if nitroBar then
+	if cachedNitroBar then
 		local nitro = engine:GetAttribute(Constants.ENGINE_NITRO_ATTRIBUTE) or 1
-		nitroBar.Size = UDim2.fromScale(nitro, 1)
+		cachedNitroBar.Size = UDim2.fromScale(nitro, 1)
 	end
 end
 
@@ -85,6 +107,14 @@ function Speedometer:disable()
 		gui:Destroy()
 		gui = nil
 	end
+
+	-- Clear cached references for next enable
+	cachedSpeedometer = nil
+	cachedSpeedLabel = nil
+	cachedNitroBar = nil
+	cachedUIScale = nil
+	updateFrame = 0
+	lastSpeed = -1
 end
 
 return Speedometer
