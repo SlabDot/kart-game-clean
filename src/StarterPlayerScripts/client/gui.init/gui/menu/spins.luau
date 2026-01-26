@@ -15,6 +15,7 @@ local UIStrokeScale = require('../components/uistrokescale')
 local StyledButton = require('../components/styled-button')
 local StyledFrame = require('../components/styled-frame')
 local StyledText = require('../components/styled-text')
+local SnowTheme = require('../components/snowTheme')
 
 type FetchResult = {
 	success: boolean,
@@ -23,12 +24,12 @@ type FetchResult = {
 
 local rewards = {'none','spin','revive','savepoint'}
 
--- Reward display info
+-- Reward display info (snow themed)
 local rewardInfo = {
-	none = { text = "Nothing!", icon = img.shock, color = Color3.new(0.5, 0.5, 0.5) },
-	spin = { text = "+1 Spin!", icon = img.spins, color = Color3.new(0.3, 0.8, 1) },
-	revive = { text = "+1 Revive!", icon = img.heart, color = Color3.new(1, 0.3, 0.4) },
-	savepoint = { text = "+1 SavePoint!", icon = img.point, color = Color3.new(0.3, 1, 0.5) },
+	none = { text = "Nothing!", icon = img.shock, color = SnowTheme.colors.frosted.gray },
+	spin = { text = "+1 Spin!", icon = img.spins, color = SnowTheme.colors.icyBlue.medium },
+	revive = { text = "+1 Revive!", icon = img.heart, color = SnowTheme.colors.frosted.rose },
+	savepoint = { text = "+1 SavePoint!", icon = img.point, color = SnowTheme.colors.glacial.gold },
 }
 
 -- Flashy reward popup component with animations
@@ -117,8 +118,14 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 		end
 	end, {props.reward})
 
-	-- Create sparkle/star decorations for wins
+	-- Create sparkle/star decorations for wins (snow themed - snowflakes!)
 	local sparkles = {}
+	local sparkleColors = {
+		SnowTheme.colors.icyBlue.light,
+		SnowTheme.colors.snow.soft,
+		SnowTheme.colors.icyTeal.light,
+		SnowTheme.colors.snow.pure,
+	}
 	if isWin then
 		for i = 1, 8 do
 			local angle = (i - 1) * 45
@@ -126,12 +133,12 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 			local x = 0.5 + math.cos(math.rad(angle)) * radius
 			local y = 0.5 + math.sin(math.rad(angle)) * radius
 			sparkles["sparkle" .. i] = React.createElement('TextLabel', {
-				Text = '✦',
+				Text = '❄',
 				Size = UDim2.fromScale(0.08, 0.08),
 				Position = UDim2.fromScale(x, y),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				TextColor3 = Color3.new(1, 1, 0.7),
+				TextColor3 = sparkleColors[(i % #sparkleColors) + 1],
 				TextScaled = true,
 				Font = Enum.Font.GothamBold,
 				ZIndex = 106,
@@ -314,7 +321,7 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 				}),
 			}),
 
-			-- Green CLAIM button below the popup
+			-- Icy teal CLAIM button below the popup
 			claimButton = React.createElement('Frame', {
 				Size = UDim2.fromScale(0.5, 0.18),
 				Position = UDim2.fromScale(0.5, 1.15),
@@ -326,12 +333,12 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 					Scale = claimButtonScale,
 				}),
 
-				-- Outer glow
+				-- Outer glow (icy teal)
 				glow = React.createElement('Frame', {
 					Size = UDim2.fromScale(1.15, 1.4),
 					Position = UDim2.fromScale(0.5, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = Color3.new(0.2, 1, 0.4),
+					BackgroundColor3 = SnowTheme.colors.icyTeal.light,
 					BackgroundTransparency = claimButtonGlow:map(function(v) return 0.5 + (v * 0.3) end),
 					ZIndex = 106,
 				}, {
@@ -340,12 +347,12 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 					}),
 				}),
 
-				-- Main button
+				-- Main button (icy teal)
 				button = React.createElement('TextButton', {
 					Size = UDim2.fromScale(1, 1),
 					Position = UDim2.fromScale(0.5, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = Color3.new(0.15, 0.85, 0.3),
+					BackgroundColor3 = SnowTheme.colors.icyTeal.medium,
 					Text = '',
 					ZIndex = 107,
 					[React.Event.MouseButton1Click] = closeWithAnimation,
@@ -363,15 +370,15 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 					}),
 					React.createElement('UIStroke', {
 						Thickness = 3,
-						Color = Color3.new(0.1, 0.5, 0.15),
+						Color = SnowTheme.darken(SnowTheme.colors.icyTeal.dark, 0.3),
 					}),
 
-					-- Inner darker frame
+					-- Inner darker frame (icy teal)
 					inner = React.createElement('Frame', {
 						Size = UDim2.fromScale(0.94, 0.8),
 						Position = UDim2.fromScale(0.5, 0.5),
 						AnchorPoint = Vector2.new(0.5, 0.5),
-						BackgroundColor3 = Color3.new(0.1, 0.65, 0.2),
+						BackgroundColor3 = SnowTheme.colors.icyTeal.dark,
 						ZIndex = 108,
 					}, {
 						React.createElement('UICorner', {
@@ -399,7 +406,7 @@ function RewardPopup(props: {reward: string?, onClose: () -> ()})
 						}, {
 							React.createElement('UIStroke', {
 								Thickness = 2,
-								Color = Color3.new(0, 0.3, 0.1),
+								Color = SnowTheme.darken(SnowTheme.colors.icyTeal.dark, 0.4),
 							}),
 						}),
 					}),
@@ -471,7 +478,7 @@ function SpinsApp(props: {onExit: () -> ()})
 		Position = UDim2.fromScale(.5,.5),
 		BackgroundTransparency = 1,
 	}, {
-		-- Close button - red diamond close to wheel for mobile accessibility
+		-- Close button - icy blue diamond close to wheel for mobile accessibility
 		exit = React.createElement(StyledButton, {
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 			Size = UDim2.fromScale(.09, .09),
@@ -483,7 +490,7 @@ function SpinsApp(props: {onExit: () -> ()})
 		}, {
 			React.createElement('Frame', {
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.new(0.85, 0.15, 0.15),
+				BackgroundColor3 = SnowTheme.colors.icyBlue.medium,
 				ZIndex = 50,
 			}, {
 				React.createElement('UICorner', {
@@ -491,7 +498,7 @@ function SpinsApp(props: {onExit: () -> ()})
 				}),
 				React.createElement('UIStroke', {
 					Thickness = 3,
-					Color = Color3.new(0.5, 0.1, 0.1),
+					Color = SnowTheme.colors.icyBlue.darker,
 				}),
 				React.createElement('UIGradient', {
 					Color = ColorSequence.new({
@@ -515,7 +522,7 @@ function SpinsApp(props: {onExit: () -> ()})
 				}, {
 					React.createElement('UIStroke', {
 						Thickness = 2,
-						Color = Color3.new(0.4, 0, 0),
+						Color = SnowTheme.colors.midnight.dark,
 					}),
 				}),
 			})
@@ -692,10 +699,10 @@ function SpinsApp(props: {onExit: () -> ()})
 						end)
 					end,
 				}, {
-					-- Outer frame (darker green border)
+					-- Outer frame (icy blue border)
 					React.createElement('Frame', {
 						Size = UDim2.fromScale(1, 1),
-						BackgroundColor3 = Color3.new(0.15, 0.5, 0.15),
+						BackgroundColor3 = SnowTheme.colors.icyBlue.dark,
 						ZIndex = 31,
 					}, {
 						React.createElement('UICorner', {
@@ -703,15 +710,15 @@ function SpinsApp(props: {onExit: () -> ()})
 						}),
 						React.createElement('UIStroke', {
 							Thickness = 4,
-							Color = Color3.new(0.08, 0.35, 0.08),
+							Color = SnowTheme.colors.icyBlue.darker,
 						}),
 
-						-- Inner bright green frame
+						-- Inner bright icy blue frame
 						inner = React.createElement('Frame', {
 							Size = UDim2.fromScale(0.94, 0.82),
 							Position = UDim2.fromScale(0.5, 0.5),
 							AnchorPoint = Vector2.new(0.5, 0.5),
-							BackgroundColor3 = Color3.new(0.3, 0.85, 0.3),
+							BackgroundColor3 = SnowTheme.colors.icyBlue.light,
 							ZIndex = 32,
 						}, {
 							React.createElement('UICorner', {
@@ -720,8 +727,8 @@ function SpinsApp(props: {onExit: () -> ()})
 							React.createElement('UIGradient', {
 								Color = ColorSequence.new({
 									ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-									ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 1, 0.95)),
-									ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.85, 0.7)),
+									ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 0.98, 1)),
+									ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.8, 0.9)),
 								}),
 								Rotation = 90,
 							}),
@@ -740,7 +747,7 @@ function SpinsApp(props: {onExit: () -> ()})
 							}, {
 								React.createElement('UIStroke', {
 									Thickness = 2,
-									Color = Color3.new(0.1, 0.4, 0.1),
+									Color = SnowTheme.colors.icyBlue.darker,
 								}),
 							}),
 						}),

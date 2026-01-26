@@ -32,7 +32,7 @@ local function playClick()
 	end
 end
 
--- Pulsing notification badge showing count
+-- Pulsing notification badge showing count (snow themed - icy blue)
 local function NotificationBadge(props: {count: number?})
 	local count = props.count or 0
 	local scale, scaleMotion = useMotion(1)
@@ -87,16 +87,23 @@ local function NotificationBadge(props: {count: number?})
 		}),
 		circle = React.createElement('Frame', {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.new(1, 0.2, 0.2),
+			BackgroundColor3 = Color3.fromRGB(80, 160, 220),
 			ZIndex = 10,
 		}, {
 			React.createElement('UIAspectRatioConstraint'),
 			React.createElement('UICorner', {
 				CornerRadius = UDim.new(1, 0),
 			}),
+			React.createElement('UIGradient', {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 200)),
+				}),
+				Rotation = 90,
+			}),
 			React.createElement(UIStrokeScale, {
 				Thickness = UDim.new(0.08, 1),
-				Color = Color3.new(1, 1, 1),
+				Color = Color3.fromRGB(200, 230, 255),
 			}),
 			React.createElement('TextLabel', {
 				Size = UDim2.fromScale(0.8, 0.8),
@@ -195,7 +202,7 @@ local function TabButton(props: {
 	})
 end
 
--- Close button with hover effects
+-- Close button with hover effects (snow themed - icy blue)
 local function CloseButton(props: { onActivated: () -> () })
 	local isHovered, setIsHovered = React.useState(false)
 	local buttonScale, buttonScaleMotion = useMotion(1)
@@ -210,14 +217,14 @@ local function CloseButton(props: { onActivated: () -> () })
 		buttonScaleMotion:tween(1, { time = 0.2, style = Enum.EasingStyle.Quad })
 	end
 
-	local c1 = isHovered and Color3.fromRGB(255, 90, 90):Lerp(Color3.new(0, 0, 0), 0.2) or Color3.fromRGB(255, 90, 90)
-	local c2 = isHovered and Color3.fromRGB(180, 50, 50):Lerp(Color3.new(0, 0, 0), 0.2) or Color3.fromRGB(180, 50, 50)
+	local c1 = isHovered and Color3.fromRGB(120, 180, 230):Lerp(Color3.new(1, 1, 1), 0.2) or Color3.fromRGB(120, 180, 230)
+	local c2 = isHovered and Color3.fromRGB(60, 120, 170):Lerp(Color3.new(1, 1, 1), 0.2) or Color3.fromRGB(60, 120, 170)
 
 	return React.createElement("TextButton", {
 		Size = UDim2.fromScale(0.1, 0.14),
 		Position = UDim2.fromScale(1, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(220, 60, 60),
+		BackgroundColor3 = Color3.fromRGB(100, 160, 210),
 		Rotation = 45,
 		Text = "",
 		ZIndex = 999,
@@ -233,7 +240,7 @@ local function CloseButton(props: { onActivated: () -> () })
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.2, 0) }),
 		React.createElement(UIStrokeScale, {
 			Thickness = UDim.new(0.15, 2),
-			Color = Color3.fromRGB(0, 0, 0),
+			Color = Color3.fromRGB(200, 230, 255),
 		}),
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
@@ -255,7 +262,7 @@ local function CloseButton(props: { onActivated: () -> () })
 			ZIndex = 1000,
 		}, {
 			React.createElement(UIStrokeScale, {
-				Color = Color3.fromRGB(30, 30, 30),
+				Color = Color3.fromRGB(40, 80, 120),
 				Thickness = UDim.new(0.08, 1),
 			}),
 		}),
@@ -348,7 +355,7 @@ local function SpeedButton(props: {
 	})
 end
 
--- Skip All button with rainbow gradient and hover effects (same style as 5x)
+-- Skip All button with aurora borealis gradient and hover effects (snow themed)
 local function SkipAllButton(props: { onActivated: () -> () })
 	local isHovered, setIsHovered = React.useState(false)
 	local buttonScale, buttonScaleMotion = useMotion(1)
@@ -389,14 +396,13 @@ local function SkipAllButton(props: { onActivated: () -> () })
 		end
 	end, {})
 
-	-- Rainbow colors (same as 5x button), darken on hover
+	-- Aurora borealis colors (snow themed), darken on hover
 	local colors = {
-		Color3.fromRGB(255, 50, 50),
-		Color3.fromRGB(255, 180, 0),
-		Color3.fromRGB(255, 255, 0),
-		Color3.fromRGB(0, 255, 100),
-		Color3.fromRGB(50, 150, 255),
-		Color3.fromRGB(255, 50, 255),
+		Color3.fromRGB(100, 220, 180),
+		Color3.fromRGB(120, 200, 230),
+		Color3.fromRGB(150, 180, 255),
+		Color3.fromRGB(180, 150, 230),
+		Color3.fromRGB(200, 170, 255),
 	}
 
 	local gradientKeypoints = {}
@@ -428,7 +434,7 @@ local function SkipAllButton(props: { onActivated: () -> () })
 		}),
 		React.createElement(UIStrokeScale, {
 			Thickness = UDim.new(0.08, 2),
-			Color = Color3.fromRGB(180, 50, 180),
+			Color = Color3.fromRGB(180, 210, 240),
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		}),
 		React.createElement("TextLabel", {
@@ -442,7 +448,7 @@ local function SkipAllButton(props: { onActivated: () -> () })
 			Font = Enum.Font.FredokaOne,
 		}, {
 			React.createElement(UIStrokeScale, {
-				Color = Color3.new(0, 0, 0),
+				Color = Color3.fromRGB(40, 60, 80),
 				Thickness = UDim.new(0.06, 1),
 			}),
 		}),
@@ -522,7 +528,7 @@ local function DailySkipButton(props: {
 	})
 end
 
--- Claim All Daily button (big green button, no animations)
+-- Claim All Daily button (snow themed - bright icy blue)
 local function ClaimAllDailyButton(props: { onActivated: () -> () })
 	return React.createElement("TextButton", {
 		Size = UDim2.fromScale(0.32, 0.7),
@@ -539,15 +545,15 @@ local function ClaimAllDailyButton(props: { onActivated: () -> () })
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.2, 0) }),
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 255, 120)),
-				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 220, 80)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 180, 40)),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 170, 230)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 140, 200)),
 			}),
 			Rotation = 90,
 		}),
 		React.createElement(UIStrokeScale, {
 			Thickness = UDim.new(0.08, 2),
-			Color = Color3.fromRGB(20, 100, 20),
+			Color = Color3.fromRGB(180, 220, 255),
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		}),
 		React.createElement("TextLabel", {
@@ -561,7 +567,7 @@ local function ClaimAllDailyButton(props: { onActivated: () -> () })
 			Font = Enum.Font.FredokaOne,
 		}, {
 			React.createElement(UIStrokeScale, {
-				Color = Color3.new(0, 0, 0),
+				Color = Color3.fromRGB(30, 70, 100),
 				Thickness = UDim.new(0.06, 1),
 			}),
 		}),
@@ -620,20 +626,20 @@ local function formatTime(seconds: number): string
 	return string.format("%02d:%02d", mins, secs)
 end
 
--- Reward data with images and titles
+-- Reward data with images and titles (snow themed colors)
 local REWARD_DATA = {
-	[1] = { image = 'rbxassetid://114438300745940', title = '500', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[2] = { image = 'rbxassetid://121493742335983', title = '1 Spin', color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(182, 108, 255) },
-	[3] = { image = 'rbxassetid://130231962816306', title = '1 Skip', color1 = Color3.fromRGB(255, 0, 0), color2 = Color3.fromRGB(191, 12, 15) },
-	[4] = { image = 'rbxassetid://98488143203898', title = '1k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[5] = { image = 'rbxassetid://116787931328566', title = '1 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
-	[6] = { image = 'rbxassetid://138591455641847', title = '1 Troll', color1 = Color3.fromRGB(0, 174, 255), color2 = Color3.fromRGB(0, 89, 255), isTroll = true },
-	[7] = { image = 'rbxassetid://121440812569810', title = 'Car', color1 = Color3.fromRGB(255, 238, 0), color2 = Color3.fromRGB(255, 179, 0), isKart = true },
-	[8] = { image = 'rbxassetid://72742406209557', title = '2.5k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[9] = { image = 'rbxassetid://138591455641847', title = '1 Scare', color1 = Color3.fromRGB(50, 50, 50), color2 = Color3.fromRGB(80, 80, 80), isTroll = true },
-	[10] = { image = 'rbxassetid://116787931328566', title = '2 Revive', color1 = Color3.fromRGB(225, 106, 255), color2 = Color3.fromRGB(181, 23, 173) },
-	[11] = { image = 'rbxassetid://74812612819330', title = '10k', color1 = Color3.fromRGB(15, 150, 0), color2 = Color3.fromRGB(0, 255, 17) },
-	[12] = { image = 'rbxassetid://121440812569810', title = 'OP Car', color1 = Color3.fromRGB(255, 100, 0), color2 = Color3.fromRGB(255, 50, 0), isKart = true },
+	[1] = { image = 'rbxassetid://114438300745940', title = '500', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[2] = { image = 'rbxassetid://121493742335983', title = '1 Spin', color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
+	[3] = { image = 'rbxassetid://130231962816306', title = '1 Skip', color1 = Color3.fromRGB(140, 80, 100), color2 = Color3.fromRGB(180, 120, 140) }, -- Frosted rose
+	[4] = { image = 'rbxassetid://98488143203898', title = '1k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[5] = { image = 'rbxassetid://116787931328566', title = '1 Revive', color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
+	[6] = { image = 'rbxassetid://138591455641847', title = '1 Troll', color1 = Color3.fromRGB(60, 130, 180), color2 = Color3.fromRGB(100, 170, 220), isTroll = true }, -- Icy blue
+	[7] = { image = 'rbxassetid://121440812569810', title = 'Car', color1 = Color3.fromRGB(180, 160, 100), color2 = Color3.fromRGB(220, 200, 140), isKart = true }, -- Glacial gold
+	[8] = { image = 'rbxassetid://72742406209557', title = '2.5k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[9] = { image = 'rbxassetid://138591455641847', title = '1 Scare', color1 = Color3.fromRGB(60, 70, 90), color2 = Color3.fromRGB(80, 95, 120), isTroll = true }, -- Frosted gray
+	[10] = { image = 'rbxassetid://116787931328566', title = '2 Revive', color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
+	[11] = { image = 'rbxassetid://74812612819330', title = '10k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[12] = { image = 'rbxassetid://121440812569810', title = 'OP Car', color1 = Color3.fromRGB(180, 130, 80), color2 = Color3.fromRGB(220, 170, 120), isKart = true }, -- Glacial amber
 }
 
 local function RewardItem(props: {
@@ -788,7 +794,7 @@ local function RewardItem(props: {
 			}),
 		}),
 
-		-- Timer/Claim/Claimed text at BOTTOM
+		-- Timer/Claim/Claimed text at BOTTOM (snow themed)
 		timerLabel = React.createElement("TextLabel", {
 			Size = UDim2.fromScale(0.9, 0.23),
 			Position = UDim2.fromScale(0.5, 0.88),
@@ -796,7 +802,7 @@ local function RewardItem(props: {
 			BackgroundTransparency = 1,
 			ZIndex = 7,
 			Text = props.isClaimed and "Claimed" or (canClaim and "CLAIM!" or formatTime(remaining)),
-			TextColor3 = props.isClaimed and Color3.fromRGB(100, 180, 255) or (canClaim and Color3.fromRGB(10, 255, 6) or Color3.fromRGB(255, 255, 100)),
+			TextColor3 = props.isClaimed and Color3.fromRGB(100, 180, 255) or (canClaim and Color3.fromRGB(100, 255, 220) or Color3.fromRGB(200, 230, 255)),
 			TextScaled = true,
 			Font = Enum.Font.FredokaOne,
 		}, {
@@ -962,7 +968,7 @@ local function DailyRewardItem(props: {
 		buttonScaleMotion:tween(1, { time = 0.2, style = Enum.EasingStyle.Quad })
 	end
 
-	-- Background color: normal gradient, gray if already claimed
+	-- Background color: snow themed gradient, gray if already claimed
 	local bgGradient
 	if props.isClaimed then
 		-- Claimed: grayed out
@@ -971,10 +977,10 @@ local function DailyRewardItem(props: {
 			ColorSequenceKeypoint.new(1, Color3.fromRGB(35, 35, 35)),
 		})
 	else
-		-- Normal background
+		-- Normal background (icy blue)
 		bgGradient = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 70, 70)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 45, 45)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 80, 110)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 55, 80)),
 		})
 	end
 
@@ -997,9 +1003,9 @@ local function DailyRewardItem(props: {
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			BorderStrokePosition = Enum.BorderStrokePosition.Outer,
 		}),
-		-- Light inner stroke (thinner)
+		-- Light inner stroke (thinner, icy blue)
 		innerStroke = React.createElement(UIStrokeScale, {
-			Color = Color3.fromRGB(90, 90, 90),
+			Color = Color3.fromRGB(80, 140, 180),
 			Thickness = UDim.new(0.02, 2),
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			BorderStrokePosition = Enum.BorderStrokePosition.Inner,
@@ -1014,7 +1020,7 @@ local function DailyRewardItem(props: {
 			ZIndex = 7,
 			Text = props.title,
 			TextColor3 = canClaim and textFlash:map(function(t)
-				return Color3.new(1, 1, 1):Lerp(Color3.fromRGB(100, 255, 100), t)
+				return Color3.new(1, 1, 1):Lerp(Color3.fromRGB(100, 220, 255), t)
 			end) or Color3.new(1, 1, 1),
 			TextScaled = true,
 			Font = Enum.Font.FredokaOne,
@@ -1167,13 +1173,13 @@ local function Day7RewardItem(props: {
 		end
 	end, {props.isClaimed})
 
-	local rainbowGradient = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 0, 255)),
-		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(0, 100, 255)),
-		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0, 255, 200)),
-		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(100, 255, 0)),
-		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(255, 200, 0)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 50, 50)),
+	-- Aurora borealis gradient (snow themed)
+	local auroraGradient = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 180)),
+		ColorSequenceKeypoint.new(0.25, Color3.fromRGB(120, 200, 230)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 180, 255)),
+		ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 150, 230)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 170, 255)),
 	})
 
 	return React.createElement("Frame", {
@@ -1185,7 +1191,7 @@ local function Day7RewardItem(props: {
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.04, 4) }),
 
 		React.createElement("UIGradient", {
-			Color = props.isClaimed and ColorSequence.new(Color3.fromRGB(80, 80, 80), Color3.fromRGB(100, 100, 100)) or rainbowGradient,
+			Color = props.isClaimed and ColorSequence.new(Color3.fromRGB(80, 80, 80), Color3.fromRGB(100, 100, 100)) or auroraGradient,
 			Rotation = 25,
 		}),
 
@@ -1356,14 +1362,14 @@ local function Day7RewardItem(props: {
 	})
 end
 
--- Daily rewards data (days 1-6) - matches rewards.luau
+-- Daily rewards data (days 1-6) - matches rewards.luau (snow themed)
 local DAILY_REWARD_DATA = {
-	[1] = { image = "rbxassetid://15402858705", title = "$500", color1 = Color3.fromRGB(50, 200, 50), color2 = Color3.fromRGB(30, 150, 30) },
-	[2] = { image = "rbxassetid://106649131344690", title = "Taxi", color1 = Color3.fromRGB(255, 200, 50), color2 = Color3.fromRGB(200, 150, 30) },
-	[3] = { image = "rbxassetid://121493742335983", title = "2 Spins", color1 = Color3.fromRGB(136, 0, 255), color2 = Color3.fromRGB(100, 50, 200) },
-	[4] = { image = "rbxassetid://138591455641847", title = "1 Troll", color1 = Color3.fromRGB(255, 80, 80), color2 = Color3.fromRGB(200, 50, 50) },
-	[5] = { image = "rbxassetid://116787931328566", title = "2 Revives", color1 = Color3.fromRGB(255, 100, 150), color2 = Color3.fromRGB(200, 60, 120) },
-	[6] = { image = "rbxassetid://122606892160621", title = "$5K +3 Skip", color1 = Color3.fromRGB(50, 150, 255), color2 = Color3.fromRGB(30, 100, 200) },
+	[1] = { image = "rbxassetid://15402858705", title = "$500", color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[2] = { image = "rbxassetid://106649131344690", title = "Taxi", color1 = Color3.fromRGB(180, 160, 100), color2 = Color3.fromRGB(220, 200, 140) }, -- Glacial gold
+	[3] = { image = "rbxassetid://121493742335983", title = "2 Spins", color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
+	[4] = { image = "rbxassetid://138591455641847", title = "1 Troll", color1 = Color3.fromRGB(60, 130, 180), color2 = Color3.fromRGB(100, 170, 220) }, -- Icy blue
+	[5] = { image = "rbxassetid://116787931328566", title = "2 Revives", color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
+	[6] = { image = "rbxassetid://122606892160621", title = "$5K +3 Skip", color1 = Color3.fromRGB(80, 160, 200), color2 = Color3.fromRGB(120, 200, 240) }, -- Bright icy blue
 }
 
 local function TimeRewardsApp(props: {onExit: ()->()})
@@ -1640,14 +1646,14 @@ local function TimeRewardsApp(props: {onExit: ()->()})
 		}),
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 60, 60)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 60, 60)),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 80, 120)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 55, 90)),
 			}),
 			Rotation = -90,
 		}),
 		React.createElement(UIStrokeScale, {
 			Thickness = UDim.new(0.015, 2),
-			Color = Color3.new(0, 0, 0),
+			Color = Color3.fromRGB(100, 160, 200),
 		}),
 
 		-- Icon (gift for playtime, calendar for daily)

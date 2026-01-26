@@ -11,20 +11,23 @@ local UIStrokeScale = require('../components/uistrokescale')
 local StyledButton = require('../components/styled-button')
 local StyledFrame = require('../components/styled-frame')
 local StyledText = require('../components/styled-text')
+local SnowTheme = require('../components/snowTheme')
 
 local useMotion = require('../react-hooks/useMotion')
 local useDead = require('../react-hooks/useDead')
 
 local img = require(rs.img)
 
+-- Snow themed unfill bar for respawn timer
 local function UnfillBar(props: {color: Color3})
 	local fill, fillMotion = useMotion(UDim2.fromScale(1, 1))
 	local timer, setTimer = React.useBinding('30.00')
-	local darker = props.color:Lerp(Color3.new(), .4)
+	local barColor = SnowTheme.colors.icyBlue.medium
+	local darker = barColor:Lerp(SnowTheme.colors.midnight.dark, .4)
 
 	React.useEffect(function()
 		local goal = tick() + 30
-		fillMotion:tween(UDim2.fromScale(0, 1), 
+		fillMotion:tween(UDim2.fromScale(0, 1),
 			{
 				time = 30,
 				style = Enum.EasingStyle.Quad,
@@ -47,19 +50,19 @@ local function UnfillBar(props: {color: Color3})
 
 	return React.createElement('Frame', {
 		key = 'bar',
-		BackgroundColor3 = Color3.new(.1,.1,.1),
+		BackgroundColor3 = SnowTheme.bars.background,
 		Size = UDim2.fromScale(1, 1)
 	}, {
-		React.createElement(UIStrokeScale, {Thickness = UDim.new(.1), Color = Color3.new(.1,.1,.1)}, {}),
+		React.createElement(UIStrokeScale, {Thickness = UDim.new(.1), Color = SnowTheme.strokes.medium}, {}),
 		React.createElement('UICorner', {CornerRadius = UDim.new(1)}, {}),
 
 		React.createElement('Frame', {
 			key = 'fill',
 			Size = fill,
-			BackgroundColor3 = props.color
+			BackgroundColor3 = barColor
 		}, {
 			React.createElement('UICorner', {CornerRadius = UDim.new(1)}, {}),
-			React.createElement('UIGradient', {Rotation = 90, Color = ColorSequence.new(props.color, darker)})
+			React.createElement('UIGradient', {Rotation = 90, Color = ColorSequence.new(barColor, darker)})
 		}),
 
 		React.createElement(StyledText, {
@@ -71,14 +74,14 @@ local function UnfillBar(props: {color: Color3})
 			AutoLocalize = false,
 			Thickness = UDim.new(.1)
 		}),
-		
+
 		React.createElement(StyledText, {
 			key = 'text',
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.fromScale(0.5, -0.15),
 			Size = UDim2.fromScale(0.98, 0.6),
 			Text = 'YOU WILL RESPAWN AND LOSE THE DISCOUNT!',
-			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextColor3 = SnowTheme.text.primary,
 			Thickness = UDim.new(.1)
 		}),
 	})
@@ -238,6 +241,7 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 				Wraps = true,
 			}),
 			
+			-- Savepoint button (glacial gold)
 			if hasSave then React.createElement(StyledButton, {
 				Size = UDim2.fromScale(.447, .5),
 				onClick = handleSavepoint,
@@ -246,8 +250,8 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),
 						Size = UDim2.fromScale(1, 1),
-						color1 = Color3.new(0.839216, 0.643137, 0),
-						color2 = Color3.new(1, 0.78, 0),
+						color1 = SnowTheme.colors.glacial.gold,
+						color2 = SnowTheme.colors.glacial.goldLight,
 					}, {
 						React.createElement('UIListLayout', {
 							FillDirection = Enum.FillDirection.Horizontal,	
@@ -272,6 +276,7 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 					}),
 				}) else nil,
 			
+			-- Checkpoint/Restart button (icy blue)
 			React.createElement(StyledButton, {
 				Size = UDim2.fromScale(.447, .5),
 				onClick = handleRestart,
@@ -280,8 +285,8 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(0.5, 0.5),
 					Size = UDim2.fromScale(1, 1),
-					color1 = Color3.new(0,.6,.8),
-					color2 = Color3.new(0,.6,1),
+					color1 = SnowTheme.colors.icyBlue.dark,
+					color2 = SnowTheme.colors.icyBlue.light,
 				}, {
 					React.createElement('UIListLayout', {
 						FillDirection = Enum.FillDirection.Horizontal,	
@@ -306,6 +311,7 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 				}),
 			}),
 			
+			-- Revive button (icy teal)
 			React.createElement(StyledButton, {
 				Size = UDim2.fromScale(.447, .5),
 				onClick = handleNode,
@@ -314,8 +320,8 @@ local function DeadApp(props: {deadcontext: () -> boolean})
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(0.5, 0.5),
 					Size = UDim2.fromScale(1, 1),
-					color1 = Color3.new(0, .8, 0),
-					color2 = Color3.new(0, 1),
+					color1 = SnowTheme.colors.icyTeal.dark,
+					color2 = SnowTheme.colors.icyTeal.light,
 				}, {
 					React.createElement('UIListLayout', {
 						FillDirection = Enum.FillDirection.Horizontal,	

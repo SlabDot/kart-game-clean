@@ -16,11 +16,13 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- ============================================================================
--- CONFIGURATION
+-- CONFIGURATION (Snow themed)
 -- ============================================================================
 local CONFIG = {
 	NOTIFICATION_DURATION = 2.5,
-	FLASH_COLOR = Color3.fromRGB(255, 215, 0), -- Gold
+	FLASH_COLOR = Color3.fromRGB(120, 200, 255), -- Icy blue light
+	ACCENT_COLOR = Color3.fromRGB(100, 200, 190), -- Icy teal
+	BACKGROUND_COLOR = Color3.fromRGB(30, 55, 90), -- Midnight dark
 	SOUND_ID = "rbxassetid://5153734236",
 	PARTICLE_COUNT = 30, -- Reduced from 100 for mobile performance
 	CHECKPOINTS_FOLDER = "Checkpoints", -- Folder name in workspace
@@ -53,14 +55,14 @@ local function createNotificationGui()
 	flash.ZIndex = 1
 	flash.Parent = screenGui
 
-	-- Notification container
+	-- Notification container (snow themed - midnight blue)
 	local container = Instance.new("Frame")
 	container.Name = "Container"
 	container.Size = UDim2.new(0, 300, 0, 80)
 	container.Position = UDim2.new(0.5, 0, 0.2, 0)
 	container.AnchorPoint = Vector2.new(0.5, 0.5)
-	container.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	container.BackgroundTransparency = 0.2
+	container.BackgroundColor3 = CONFIG.BACKGROUND_COLOR
+	container.BackgroundTransparency = 0.15
 	container.BorderSizePixel = 0
 	container.Parent = screenGui
 
@@ -68,8 +70,9 @@ local function createNotificationGui()
 	corner.CornerRadius = UDim.new(0, 12)
 	corner.Parent = container
 
+	-- Icy teal stroke
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = CONFIG.FLASH_COLOR
+	stroke.Color = CONFIG.ACCENT_COLOR
 	stroke.Thickness = 2
 	stroke.Transparency = 0
 	stroke.Parent = container

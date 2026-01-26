@@ -1218,8 +1218,8 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			}),
 
 			React.createElement(SideBarButton, {
-				color1 = if restartConfirm then Color3.new(0.8, 0.2, 0.2) else Color3.new(.2, .2, .2),
-				color2 = if restartConfirm then Color3.new(1, 0.3, 0.3) else Color3.new(.3, .3, .3),
+				color1 = if restartConfirm then Color3.fromRGB(200, 100, 100) else Color3.fromRGB(160, 200, 230),
+				color2 = if restartConfirm then Color3.fromRGB(255, 130, 130) else Color3.fromRGB(200, 225, 245),
 				image = img.reset,
 				title = if restartConfirm then 'Are you sure?' else 'RESTART',
 				size = UDim2.fromScale(1, .4),
@@ -1244,16 +1244,14 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 						if hum then hum.Health = 0 end
 					end)
 				end,
-				alpha = .08
 			}),
 			
 			React.createElement(SideBarButton, {
-				color1 = Color3.new(.2, .2, .2),
-				color2 = Color3.new(.3, .3, .3),
+				color1 = Color3.fromRGB(140, 190, 230),
+				color2 = Color3.fromRGB(190, 220, 250),
 				image = img.point,
 				title = 'SAVEPOINT',
 				size = UDim2.fromScale(1, .4),
-				alpha = .08,
 				onClick = function()
 					globals.editorSafe(nil, function()
 						net.set_savepoint:FireServer()
@@ -1273,12 +1271,11 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			}),
 			
 			React.createElement(SideBarButton, {
-				color1 = Color3.new(.2, .2, .2),
-				color2 = Color3.new(.3, .3, .3),
+				color1 = Color3.fromRGB(120, 175, 220),
+				color2 = Color3.fromRGB(180, 215, 245),
 				image = img.skips,
 				title = 'SKIP',
 				size = UDim2.fromScale(1, .4),
-				alpha = .08,
 				onClick = function()
 					globals.editorSafe(nil, function()
 						net.skip_current_node:FireServer()
