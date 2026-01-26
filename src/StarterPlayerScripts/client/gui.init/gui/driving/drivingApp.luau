@@ -113,26 +113,80 @@ end
 function SpawnCarButton(props: {onClick: () -> ()})
 	return React.createElement(StyledButton, {
 		AnchorPoint = Vector2.new(.5, 1),
-		Size = UDim2.fromScale(.35, .1),
+		Size = UDim2.fromScale(.38, .11),
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
 		Position = UDim2.fromScale(.5, .9),
 		onClick = props.onClick,
 	}, {
-		React.createElement(StyledFrame, {
+		-- Outer glow effect
+		React.createElement('Frame', {
+			AnchorPoint = Vector2.new(.5, .5),
+			Position = UDim2.fromScale(.5, .5),
+			Size = UDim2.fromScale(1.06, 1.2),
+			BackgroundColor3 = Color3.fromRGB(150, 200, 255),
+			BackgroundTransparency = 0.5,
+			ZIndex = 0,
+		}, {
+			React.createElement('UICorner', {
+				CornerRadius = UDim.new(0.25),
+			}),
+		}),
+		-- Main button frame (icy with good contrast)
+		React.createElement('Frame', {
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
 			Size = UDim2.fromScale(1, 1),
-			color1 = Color3.new(0, .7, 1),
-			color2 = Color3.new(0, .9, 1)
+			BackgroundColor3 = Color3.fromRGB(60, 120, 180),
+			ZIndex = 1,
 		}, {
+			React.createElement('UICorner', {
+				CornerRadius = UDim.new(0.2),
+			}),
+			React.createElement('UIStroke', {
+				Thickness = 3,
+				Color = Color3.fromRGB(200, 230, 255),
+			}),
+			React.createElement('UIGradient', {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 180, 230)),
+					ColorSequenceKeypoint.new(0.4, Color3.fromRGB(70, 140, 200)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 100, 160)),
+				}),
+				Rotation = 90,
+			}),
+			-- Shimmer highlight (top)
+			React.createElement('Frame', {
+				Size = UDim2.fromScale(0.9, 0.25),
+				Position = UDim2.fromScale(0.5, 0.08),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = 0.7,
+				ZIndex = 2,
+			}, {
+				React.createElement('UICorner', {
+					CornerRadius = UDim.new(0.5),
+				}),
+			}),
+			-- Snowflake icon
+			React.createElement('TextLabel', {
+				Text = '❄️',
+				Position = UDim2.fromScale(0.08, 0.5),
+				Size = UDim2.fromScale(0.14, 0.7),
+				AnchorPoint = Vector2.new(0, 0.5),
+				BackgroundTransparency = 1,
+				TextScaled = true,
+				ZIndex = 3,
+			}),
+			-- Button text
 			React.createElement(StyledText, {
-				Text = 'Spawn Kart',
-				Thickness = UDim.new(.2),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(0.9, 0.8),
-				AnchorPoint = Vector2.new(.5, .5)
-			})
-		})
+				Text = 'SNOWMOBILE',
+				Thickness = UDim.new(.25),
+				Position = UDim2.fromScale(0.55, 0.5),
+				Size = UDim2.fromScale(0.78, 0.7),
+				AnchorPoint = Vector2.new(.5, .5),
+				ZIndex = 3,
+			}),
+		}),
 	})
 end
 

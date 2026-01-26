@@ -16,7 +16,7 @@ local useMotion = require('../../react-hooks/useMotion')
 -- Timed reward times in minutes (for attribute lookup)
 local TIMED_REWARD_MINUTES = rewards.timedRewardsConfig.times
 
--- Pulsing notification badge showing count
+-- Pulsing notification badge showing count (snow themed - icy blue)
 local function NotificationBadge(props: {count: number?})
 	local count = props.count or 0
 	local scale, scaleMotion = useMotion(1)
@@ -71,16 +71,23 @@ local function NotificationBadge(props: {count: number?})
 		}),
 		circle = React.createElement('Frame', {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.new(1, 0.2, 0.2),
+			BackgroundColor3 = Color3.fromRGB(80, 160, 220),
 			ZIndex = 10,
 		}, {
 			React.createElement('UIAspectRatioConstraint'),
 			React.createElement('UICorner', {
 				CornerRadius = UDim.new(1, 0),
 			}),
+			React.createElement('UIGradient', {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 200)),
+				}),
+				Rotation = 90,
+			}),
 			React.createElement('UIStroke', {
 				Thickness = 2,
-				Color = Color3.new(1, 1, 1),
+				Color = Color3.fromRGB(200, 230, 255),
 			}),
 			React.createElement('TextLabel', {
 				Size = UDim2.fromScale(0.8, 0.8),
@@ -167,7 +174,7 @@ local function SmallRewardItem(props: {
 	isClaimed: boolean,
 	isReady: boolean,
 })
-	local strokeColor = Color3.fromRGB(106, 106, 106)
+	local strokeColor = Color3.fromRGB(100, 160, 200) -- Icy blue stroke
 
 	return React.createElement("TextButton", {
 		Size = UDim2.fromScale(0.188, 0.619),
@@ -266,12 +273,12 @@ local function SmallRewardItem(props: {
 	})
 end
 
--- Day 6 large item (aspect ratio 1.96)
+-- Day 6 large item (aspect ratio 1.96) - Snow themed (frosted violet)
 local function Day6Item(props: {
 	isClaimed: boolean,
 	isReady: boolean,
 })
-	local strokeColor = Color3.fromRGB(106, 106, 106)
+	local strokeColor = Color3.fromRGB(140, 170, 210) -- Icy blue stroke
 
 	return React.createElement("TextButton", {
 		Size = UDim2.fromScale(0.485, 0.794),
@@ -293,8 +300,8 @@ local function Day6Item(props: {
 
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(181, 23, 25)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 48, 62)),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 80, 180)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 130, 220)),
 			}),
 			Rotation = 90,
 		}),
@@ -445,20 +452,18 @@ local function Day6Item(props: {
 	})
 end
 
--- Day 7 mystery item (rainbow gradient, aspect ratio 1.96)
+-- Day 7 mystery item (aurora borealis gradient - snow themed, aspect ratio 1.96)
 local function Day7Item(props: {
 	isClaimed: boolean,
 	isReady: boolean,
 })
-	local rainbowGradient = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(217, 0, 255)),
-		ColorSequenceKeypoint.new(0.145329, Color3.fromRGB(91, 0, 165)),
-		ColorSequenceKeypoint.new(0.282007, Color3.fromRGB(0, 54, 249)),
-		ColorSequenceKeypoint.new(0.429066, Color3.fromRGB(0, 252, 210)),
-		ColorSequenceKeypoint.new(0.570934, Color3.fromRGB(26, 255, 0)),
-		ColorSequenceKeypoint.new(0.700692, Color3.fromRGB(255, 234, 0)),
-		ColorSequenceKeypoint.new(0.83737, Color3.fromRGB(255, 157, 0)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0)),
+	-- Aurora borealis gradient for snow theme
+	local auroraGradient = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 180)),
+		ColorSequenceKeypoint.new(0.25, Color3.fromRGB(120, 200, 230)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 180, 255)),
+		ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 150, 230)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 170, 255)),
 	})
 
 	return React.createElement("TextButton", {
@@ -480,17 +485,17 @@ local function Day7Item(props: {
 		}),
 
 		React.createElement("UIGradient", {
-			Color = rainbowGradient,
+			Color = auroraGradient,
 			Rotation = 24,
 		}),
 
 		React.createElement("UIStroke", {
-			Color = Color3.fromRGB(106, 106, 106),
+			Color = Color3.fromRGB(180, 210, 240),
 			Thickness = 3.7,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		}, {
 			React.createElement("UIGradient", {
-				Color = rainbowGradient,
+				Color = auroraGradient,
 				Rotation = 24,
 			}),
 		}),
@@ -564,11 +569,11 @@ local function Day7Item(props: {
 					AspectRatio = 2.62,
 				}),
 				React.createElement("UIGradient", {
-					Color = rainbowGradient,
+					Color = auroraGradient,
 					Rotation = 24,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.new(1, 1, 1),
+					Color = Color3.fromRGB(200, 230, 255),
 					Thickness = 1.2,
 				}, {
 					React.createElement("UIGradient", {
@@ -683,16 +688,18 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 			CornerRadius = UDim.new(0, 8),
 		}),
 
+		-- Snow themed icy blue gradient
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 60, 60)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 40, 40)),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 80, 120)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(40, 70, 110)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 55, 90)),
 			}),
 			Rotation = -90,
 		}),
 
 		React.createElement("UIStroke", {
-			Color = Color3.new(0, 0, 0),
+			Color = Color3.fromRGB(100, 160, 200),
 			Thickness = 5.1,
 		}),
 
@@ -725,7 +732,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 			}),
 		}),
 
-		-- Close button
+		-- Close button (snow themed - icy blue)
 		closeButton = React.createElement("TextButton", {
 			Size = UDim2.fromScale(0.200, 0.248),
 			Position = UDim2.fromScale(1.003, -0.010),
@@ -743,31 +750,39 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 			}),
 			React.createElement("Frame", {
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.new(1, 0.3, 0.3),
+				BackgroundColor3 = Color3.fromRGB(100, 160, 210),
 			}, {
 				React.createElement("UICorner", {
 					CornerRadius = UDim.new(0.2, 0),
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(26, 26, 26),
+					Color = Color3.fromRGB(200, 230, 255),
 					Thickness = 4,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				}),
 				React.createElement("UIGradient", {
-					Rotation = -90,
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 180, 230)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 120, 170)),
+					}),
+					Rotation = 90,
 				}),
 				React.createElement("Frame", {
 					Size = UDim2.fromScale(0.8, 0.8),
 					Position = UDim2.fromScale(0.496, 0.503),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = Color3.new(0.8, 0.2, 0.2),
+					BackgroundColor3 = Color3.fromRGB(70, 130, 180),
 					ZIndex = 10,
 				}, {
 					React.createElement("UICorner", {
 						CornerRadius = UDim.new(0.2, 0),
 					}),
 					React.createElement("UIGradient", {
-						Rotation = -90,
+						Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 160, 210)),
+							ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 100, 150)),
+						}),
+						Rotation = 90,
 					}),
 					React.createElement("TextLabel", {
 						Size = UDim2.fromScale(1.082, 1),
@@ -780,7 +795,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						Font = Enum.Font.FredokaOne,
 					}, {
 						React.createElement("UIStroke", {
-							Color = Color3.fromRGB(26, 26, 26),
+							Color = Color3.fromRGB(40, 80, 120),
 							Thickness = 2.24,
 						}),
 					}),
@@ -803,10 +818,10 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				SortOrder = Enum.SortOrder.LayoutOrder,
 			}),
 
-			-- Time button
+			-- Time button (snow themed - inactive state)
 			timeButton = React.createElement("TextButton", {
 				Size = UDim2.fromScale(0.423, 1.346),
-				BackgroundColor3 = Color3.fromRGB(80, 80, 80),
+				BackgroundColor3 = Color3.fromRGB(60, 90, 120),
 				BorderSizePixel = 0,
 				LayoutOrder = 1,
 				[React.Event.Activated] = function()
@@ -821,10 +836,14 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					CornerRadius = UDim.new(0, 8),
 				}),
 				React.createElement("UIGradient", {
-					Rotation = -90,
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 110, 140)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 75, 100)),
+					}),
+					Rotation = 90,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.new(0, 0, 0),
+					Color = Color3.fromRGB(100, 140, 180),
 					Thickness = 3.7,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				}),
@@ -843,7 +862,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						AspectRatio = 2.74,
 					}),
 					React.createElement("UIStroke", {
-						Color = Color3.new(0, 0, 0),
+						Color = Color3.fromRGB(40, 70, 100),
 						Thickness = 3.1,
 					}),
 				}),
@@ -852,10 +871,10 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 			}),
 
-			-- Daily button (active)
+			-- Daily button (active - snow themed icy blue)
 			dailyButton = React.createElement("TextButton", {
 				Size = UDim2.fromScale(0.423, 1.346),
-				BackgroundColor3 = Color3.fromRGB(0, 170, 255),
+				BackgroundColor3 = Color3.fromRGB(80, 160, 220),
 				BorderSizePixel = 0,
 				LayoutOrder = 2,
 			}, {
@@ -866,10 +885,14 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					CornerRadius = UDim.new(0, 8),
 				}),
 				React.createElement("UIGradient", {
-					Rotation = -90,
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 200)),
+					}),
+					Rotation = 90,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.new(0, 0, 0),
+					Color = Color3.fromRGB(180, 220, 255),
 					Thickness = 3.7,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				}),
@@ -888,7 +911,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						AspectRatio = 2.74,
 					}),
 					React.createElement("UIStroke", {
-						Color = Color3.new(0, 0, 0),
+						Color = Color3.fromRGB(40, 80, 120),
 						Thickness = 3.1,
 					}),
 				}),
@@ -922,12 +945,13 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				}),
 
+				-- Snow themed reward card colors
 				day1 = React.createElement(SmallRewardItem, {
 					day = 1,
 					image = "rbxassetid://114438300745940",
 					title = "$500",
-					color1 = Color3.fromRGB(15, 150, 0),
-					color2 = Color3.fromRGB(0, 255, 17),
+					color1 = Color3.fromRGB(50, 140, 100), -- Frosted green
+					color2 = Color3.fromRGB(80, 180, 130),
 					isClaimed = claimed1,
 					isReady = streak >= 1,
 				}),
@@ -935,8 +959,8 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					day = 2,
 					image = "rbxassetid://121440812569810",
 					title = "CAR",
-					color1 = Color3.fromRGB(255, 238, 0),
-					color2 = Color3.fromRGB(255, 179, 0),
+					color1 = Color3.fromRGB(180, 160, 100), -- Glacial gold
+					color2 = Color3.fromRGB(220, 200, 140),
 					isClaimed = claimed2,
 					isReady = streak >= 2,
 				}),
@@ -944,8 +968,8 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					day = 3,
 					image = "rbxassetid://121493742335983",
 					title = "+2 Spins",
-					color1 = Color3.fromRGB(136, 0, 255),
-					color2 = Color3.fromRGB(182, 108, 255),
+					color1 = Color3.fromRGB(100, 80, 160), -- Frosted violet
+					color2 = Color3.fromRGB(150, 130, 200),
 					isClaimed = claimed3,
 					isReady = streak >= 3,
 				}),
@@ -953,8 +977,8 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					day = 4,
 					image = "rbxassetid://138591455641847",
 					title = "Explode",
-					color1 = Color3.fromRGB(0, 174, 255),
-					color2 = Color3.fromRGB(0, 89, 255),
+					color1 = Color3.fromRGB(60, 130, 180), -- Icy blue
+					color2 = Color3.fromRGB(100, 170, 220),
 					isClaimed = claimed4,
 					isReady = streak >= 4,
 				}),
@@ -962,8 +986,8 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					day = 5,
 					image = "rbxassetid://116787931328566",
 					title = "+2 Revive",
-					color1 = Color3.fromRGB(225, 106, 255),
-					color2 = Color3.fromRGB(181, 23, 173),
+					color1 = Color3.fromRGB(140, 80, 160), -- Frosted pink
+					color2 = Color3.fromRGB(180, 130, 200),
 					isClaimed = claimed5,
 					isReady = streak >= 5,
 				}),
@@ -1008,7 +1032,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				SortOrder = Enum.SortOrder.LayoutOrder,
 			}),
 
-			-- Skip Day button
+			-- Skip Day button (snow themed - frosted teal)
 			skipDayButton = React.createElement("TextButton", {
 				Size = UDim2.fromScale(1.113, 0.211),
 				BackgroundColor3 = Color3.new(1, 1, 1),
@@ -1027,13 +1051,13 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(83, 181, 9)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(98, 255, 98)),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 180, 160)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 130)),
 					}),
-					Rotation = 270,
+					Rotation = 90,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(81, 81, 81),
+					Color = Color3.fromRGB(140, 200, 190),
 					Thickness = 3.7,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				}),
@@ -1052,13 +1076,13 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						AspectRatio = 2.74,
 					}),
 					React.createElement("UIStroke", {
-						Color = Color3.new(0, 0, 0),
+						Color = Color3.fromRGB(30, 70, 60),
 						Thickness = 3.1,
 					}),
 				}),
 			}),
 
-			-- Claim All button
+			-- Claim All button (snow themed - aurora borealis)
 			claimAllButton = React.createElement("TextButton", {
 				Size = UDim2.fromScale(1.113, 0.211),
 				BackgroundColor3 = Color3.new(1, 1, 1),
@@ -1077,19 +1101,16 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 126, 253)),
-						ColorSequenceKeypoint.new(0.141869, Color3.fromRGB(191, 102, 255)),
-						ColorSequenceKeypoint.new(0.299308, Color3.fromRGB(94, 88, 255)),
-						ColorSequenceKeypoint.new(0.449827, Color3.fromRGB(131, 255, 247)),
-						ColorSequenceKeypoint.new(0.600346, Color3.fromRGB(150, 255, 126)),
-						ColorSequenceKeypoint.new(0.742215, Color3.fromRGB(255, 246, 120)),
-						ColorSequenceKeypoint.new(0.851211, Color3.fromRGB(255, 197, 131)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 49, 49)),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 180)),
+						ColorSequenceKeypoint.new(0.25, Color3.fromRGB(120, 200, 230)),
+						ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 180, 255)),
+						ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 150, 230)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 170, 255)),
 					}),
-					Rotation = -151,
+					Rotation = 0,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(35, 35, 35),
+					Color = Color3.fromRGB(180, 210, 240),
 					Thickness = 3.7,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				}),
@@ -1108,7 +1129,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						AspectRatio = 2.74,
 					}),
 					React.createElement("UIStroke", {
-						Color = Color3.new(0, 0, 0),
+						Color = Color3.fromRGB(40, 60, 80),
 						Thickness = 3.1,
 					}),
 				}),
@@ -1151,7 +1172,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				SortOrder = Enum.SortOrder.LayoutOrder,
 			}),
 
-			-- Main Claim button
+			-- Main Claim button (snow themed - bright icy blue)
 			claimButton = React.createElement("TextButton", {
 				Size = UDim2.fromScale(0.434, 1.025),
 				BackgroundColor3 = Color3.new(1, 1, 1),
@@ -1176,19 +1197,15 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 0)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 255, 100)),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 255)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 150, 220)),
 					}),
-					Rotation = 270,
+					Rotation = 90,
 				}),
 				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(81, 81, 81),
+					Color = Color3.fromRGB(180, 230, 255),
 					Thickness = 3.7,
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}, {
-					React.createElement("UIGradient", {
-						Rotation = -90,
-					}),
 				}),
 				React.createElement("TextLabel", {
 					Size = UDim2.fromScale(0.686, 0.842),
@@ -1205,7 +1222,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 						AspectRatio = 2.74,
 					}),
 					React.createElement("UIStroke", {
-						Color = Color3.new(0, 0, 0),
+						Color = Color3.fromRGB(30, 70, 100),
 						Thickness = 3.1,
 					}),
 				}),

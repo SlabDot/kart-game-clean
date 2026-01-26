@@ -73,11 +73,12 @@ local CONFIG = {
 
 -- ============================================================================
 -- TRIGGER EFFECTS (sound, particles, UI handled client-side)
+-- Snow themed - icy blue flash
 -- ============================================================================
 local function triggerEffects(checkpoint: Instance, player: Player)
 	if checkpoint:IsA("BasePart") then
 		local originalColor = checkpoint.Color
-		checkpoint.Color = Color3.fromRGB(255, 255, 200)
+		checkpoint.Color = Color3.fromRGB(120, 200, 255) -- Icy blue flash
 		TweenService:Create(checkpoint, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {
 			Color = originalColor
 		}):Play()

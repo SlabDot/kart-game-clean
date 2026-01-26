@@ -403,39 +403,106 @@ local function ProgressApp()
 			MaxSize = Vector2.new(800, 50), -- Maximum 800px wide, 50px tall
 		}),
 
-		-- Background
+		-- Outer glow (frost effect)
+		OuterGlow = React.createElement('Frame', {
+			Size = UDim2.fromScale(1.02, 1.3),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(200, 230, 255),
+			BackgroundTransparency = 0.8,
+			BorderSizePixel = 0,
+			ZIndex = 0,
+		}, {
+			React.createElement('UICorner', {
+				CornerRadius = UDim.new(0.5),
+			}),
+		}),
+
+		-- Background (frosted glass snow theme)
 		Background = React.createElement('Frame', {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-			BackgroundTransparency = 0.5,
+			BackgroundColor3 = Color3.fromRGB(180, 210, 240),
+			BackgroundTransparency = 0.25,
 			BorderSizePixel = 0,
+			ZIndex = 1,
 		}, {
 			React.createElement('UICorner', {
 				CornerRadius = UDim.new(0.5),
 			}),
 			React.createElement('UIStroke', {
 				Thickness = 3,
-				Color = Color3.fromRGB(0, 0, 0),
+				Color = Color3.fromRGB(220, 240, 255),
+			}),
+			React.createElement('UIGradient', {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 245, 255)),
+					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 210, 240)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 190, 230)),
+				}),
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.4),
+					NumberSequenceKeypoint.new(1, 0.2),
+				}),
+				Rotation = 90,
 			}),
 
-			-- Fill bar
+			-- Fill bar (snow theme - icy blue with shimmer)
 			Fill = React.createElement('Frame', {
 				Size = fillRatio:map(function(r) return UDim2.fromScale(math.max(0.02, r), 1) end),
-				BackgroundColor3 = Color3.fromRGB(80, 200, 120),
+				BackgroundColor3 = Color3.fromRGB(100, 180, 230),
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
+				ZIndex = 2,
 			}, {
 				React.createElement('UICorner', {
 					CornerRadius = UDim.new(0.5),
 				}),
 				React.createElement('UIGradient', {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 150)),
-						ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 200, 120)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 180, 100)),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 245, 255)),
+						ColorSequenceKeypoint.new(0.3, Color3.fromRGB(150, 210, 250)),
+						ColorSequenceKeypoint.new(0.7, Color3.fromRGB(100, 180, 240)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 150, 220)),
 					}),
 					Rotation = 90,
 				}),
+				-- Shimmer highlight
+				React.createElement('Frame', {
+					Size = UDim2.fromScale(1, 0.3),
+					Position = UDim2.fromScale(0, 0.1),
+					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+					BackgroundTransparency = 0.6,
+					BorderSizePixel = 0,
+					ZIndex = 3,
+				}, {
+					React.createElement('UICorner', {
+						CornerRadius = UDim.new(0.5),
+					}),
+				}),
+			}),
+
+			-- Frost sparkles on bar
+			Sparkle1 = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.015, 0.4),
+				Position = UDim2.fromScale(0.25, 0.3),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = 0.5,
+				Rotation = 45,
+				ZIndex = 4,
+			}, {
+				React.createElement('UICorner', { CornerRadius = UDim.new(1) }),
+			}),
+			Sparkle2 = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.012, 0.35),
+				Position = UDim2.fromScale(0.6, 0.7),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = 0.6,
+				Rotation = -30,
+				ZIndex = 4,
+			}, {
+				React.createElement('UICorner', { CornerRadius = UDim.new(1) }),
 			}),
 		}),
 
