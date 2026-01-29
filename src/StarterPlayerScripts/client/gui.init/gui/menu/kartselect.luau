@@ -66,6 +66,25 @@ local RARITY_COLORS = {
 	},
 }
 
+-- Snowy Color Palette (same as timer rewards)
+local Snow = {
+	darkBlue = Color3.fromRGB(25, 35, 55),
+	mediumBlue = Color3.fromRGB(35, 50, 75),
+	lightBlue = Color3.fromRGB(50, 70, 100),
+	frost = Color3.fromRGB(180, 220, 240),
+	ice = Color3.fromRGB(140, 200, 230),
+	snow = Color3.fromRGB(235, 245, 255),
+	snowWhite = Color3.fromRGB(250, 253, 255),
+	green = Color3.fromRGB(70, 150, 110),
+	greenLight = Color3.fromRGB(100, 180, 140),
+	gold = Color3.fromRGB(180, 155, 90),
+	goldLight = Color3.fromRGB(210, 190, 130),
+	closeRed = Color3.fromRGB(180, 100, 110),
+	closeRedLight = Color3.fromRGB(210, 140, 150),
+	teal = Color3.fromRGB(70, 140, 160),
+	tealLight = Color3.fromRGB(100, 175, 195),
+}
+
 -- Max speed for calculating bar fill (for visual scaling)
 local MAX_DISPLAY_SPEED = 70
 local MAX_DISPLAY_NITRO = 90
@@ -134,33 +153,28 @@ local function formatCash(amount: number): string
 	return "$" .. tostring(amount)
 end
 
--- Close button with hover effects (snow themed)
+-- Close button (same style as timer rewards - red rounded square)
 local function CloseButton(props: { onActivated: () -> () })
 	local isHovered, setIsHovered = React.useState(false)
-	local buttonScale, buttonScaleMotion = useMotion(1.2)
+	local buttonScale, buttonScaleMotion = useMotion(1)
 
 	local function onHoverStart()
 		setIsHovered(true)
-		buttonScaleMotion:tween(1.35, { time = 0.2, style = Enum.EasingStyle.Quad })
+		buttonScaleMotion:tween(1.1, { time = 0.15, style = Enum.EasingStyle.Quad })
 	end
 
 	local function onHoverEnd()
 		setIsHovered(false)
-		buttonScaleMotion:tween(1.2, { time = 0.2, style = Enum.EasingStyle.Quad })
+		buttonScaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Quad })
 	end
 
-	-- Icy blue colors for snow theme
-	local c1 = isHovered and Color3.fromRGB(80, 140, 190):Lerp(Color3.new(1, 1, 1), 0.2) or Color3.fromRGB(100, 160, 210)
-	local c2 = isHovered and Color3.fromRGB(50, 100, 150):Lerp(Color3.new(1, 1, 1), 0.2) or Color3.fromRGB(60, 120, 170)
+	local c1 = isHovered and Snow.closeRed:Lerp(Color3.new(1, 1, 1), 0.15) or Snow.closeRed
+	local c2 = isHovered and Snow.closeRedLight:Lerp(Color3.new(1, 1, 1), 0.15) or Snow.closeRedLight
 
 	return React.createElement("TextButton", {
-		Size = UDim2.fromScale(0.08, 0.12),
-		Position = UDim2.fromScale(1, 0.04),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(100, 160, 210),
-		Rotation = 45,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
 		Text = "",
-		ZIndex = 999,
 		[React.Event.Activated] = function()
 			playClick()
 			props.onActivated()
@@ -171,32 +185,28 @@ local function CloseButton(props: { onActivated: () -> () })
 		React.createElement("UIScale", { Scale = buttonScale }),
 		React.createElement("UIAspectRatioConstraint", { AspectRatio = 1 }),
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.2, 0) }),
-		React.createElement(UIStrokeScale, {
-			Thickness = UDim.new(0.15, 2),
-			Color = Color3.fromRGB(200, 230, 255),
-		}),
 		React.createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, c1),
-				ColorSequenceKeypoint.new(1, c2),
-			}),
+			Color = ColorSequence.new(c1, c2),
 			Rotation = 90,
 		}),
-		xLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.7, 0.7),
+		React.createElement(UIStrokeScale, {
+			Thickness = UDim.new(0.08, 2),
+			Color = Snow.frost,
+		}),
+		React.createElement("TextLabel", {
+			Size = UDim2.fromScale(0.6, 0.6),
 			Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
-			Rotation = -45,
 			Text = "X",
 			TextColor3 = Color3.new(1, 1, 1),
 			TextScaled = true,
 			Font = Enum.Font.GothamBold,
-			ZIndex = 1000,
+			ZIndex = 2,
 		}, {
 			React.createElement(UIStrokeScale, {
-				Color = Color3.fromRGB(50, 90, 130),
-				Thickness = UDim.new(0.08, 1),
+				Color = Snow.darkBlue,
+				Thickness = UDim.new(0.12, 1),
 			}),
 		}),
 	})
@@ -429,22 +439,32 @@ local function KartCard(props: {
 
 		-- Rarity badge (top)
 		rarityBadge = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.55, 0.09),
+			Size = UDim2.fromScale(0.6, 0.1),
 			Position = UDim2.fromScale(0.5, 0.01),
 			AnchorPoint = Vector2.new(0.5, 0),
 			BackgroundColor3 = rarityColors.stroke,
 			ZIndex = 5,
 		}, {
-			React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+			React.createElement("UICorner", { CornerRadius = UDim.new(0.35, 0) }),
+			React.createElement("UIStroke", {
+				Color = Color3.new(0, 0, 0),
+				Thickness = 1,
+				Transparency = 0.5,
+			}),
 			React.createElement("TextLabel", {
-				Size = UDim2.fromScale(0.9, 0.9),
+				Size = UDim2.fromScale(0.9, 0.85),
 				Position = UDim2.fromScale(0.5, 0.5),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 				Text = string.upper(kart.rarity),
-				TextColor3 = rarityColors.accent,
+				TextColor3 = Color3.new(1, 1, 1),
 				TextScaled = true,
 				Font = Enum.Font.GothamBold,
+			}, {
+				React.createElement("UIStroke", {
+					Color = rarityColors.stroke:Lerp(Color3.new(0, 0, 0), 0.5),
+					Thickness = 1.5,
+				}),
 			}),
 		}),
 
@@ -550,30 +570,44 @@ local function KartCard(props: {
 	})
 end
 
--- Section header - scales with container like kart cards (snow themed)
+-- Section header - styled like timer rewards (dark background, visible text)
 local function SectionHeader(props: {title: string, layoutOrder: number})
 	return React.createElement("Frame", {
-		Size = UDim2.fromScale(1, 0.05),
-		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 0.055),
+		BackgroundColor3 = Color3.new(1, 1, 1),
 		LayoutOrder = props.layoutOrder,
 	}, {
 		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 22,
+			AspectRatio = 20,
 			AspectType = Enum.AspectType.ScaleWithParentSize,
 			DominantAxis = Enum.DominantAxis.Width,
 		}),
+		React.createElement("UICorner", { CornerRadius = UDim.new(0.25, 0) }),
+		React.createElement("UIGradient", {
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Snow.lightBlue),
+				ColorSequenceKeypoint.new(1, Snow.darkBlue),
+			}),
+			Rotation = 90,
+		}),
+		React.createElement(UIStrokeScale, {
+			Thickness = UDim.new(0.06, 2),
+			Color = Snow.ice,
+		}),
 		React.createElement("TextLabel", {
-			Size = UDim2.fromScale(1, 1),
+			Size = UDim2.fromScale(0.95, 0.8),
+			Position = UDim2.fromScale(0.025, 0.5),
+			AnchorPoint = Vector2.new(0, 0.5),
 			BackgroundTransparency = 1,
 			Text = props.title,
-			TextColor3 = Color3.fromRGB(40, 80, 130),
+			TextColor3 = Color3.new(1, 1, 1),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextScaled = true,
 			Font = Enum.Font.FredokaOne,
 		}, {
 			React.createElement(UIStrokeScale, {
-				Color = Color3.fromRGB(200, 230, 255),
-				Thickness = UDim.new(0.1, 2),
+				Color = Snow.darkBlue,
+				Thickness = UDim.new(0.12, 1),
 			}),
 		}),
 	})
@@ -748,18 +782,26 @@ local function KartDetailPanel(props: {
 			[React.Event.Activated] = props.onClose,
 		}),
 
-		-- Detail panel (responsive sizing, snow themed)
+		-- Detail panel (Snow themed like timer rewards)
 		panel = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.25, 0.75),
+			Size = UDim2.fromScale(0.28, 0.8),
 			Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Color3.fromRGB(60, 90, 120),
+			BackgroundColor3 = Color3.new(1, 1, 1),
 			ZIndex = 101,
 		}, {
-			React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 8) }),
-			React.createElement("UIStroke", { Thickness = 3, Color = rarityColors.stroke }),
-			
-			
+			React.createElement("UICorner", { CornerRadius = UDim.new(0.03, 0) }),
+			React.createElement("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Snow.mediumBlue),
+					ColorSequenceKeypoint.new(1, Snow.darkBlue),
+				}),
+				Rotation = 180,
+			}),
+			React.createElement(UIStrokeScale, {
+				Thickness = UDim.new(0.008, 2),
+				Color = Snow.frost,
+			}),
 
 			-- Stop click propagation
 			blocker = React.createElement("TextButton", {
@@ -769,61 +811,87 @@ local function KartDetailPanel(props: {
 				ZIndex = 101,
 			}),
 
-			-- Close button
-			closeBtn = React.createElement(CloseButton, {
-				onActivated = props.onClose,
-			}),
-
-			-- Rarity banner at top
-			rarityBanner = React.createElement("Frame", {
-				Size = UDim2.new(1, 0, 0.07, 0),
-				BackgroundColor3 = rarityColors.color1,
-				ZIndex = 102,
+			-- Header bar (like timer rewards)
+			header = React.createElement("Frame", {
+				Size = UDim2.fromScale(1, 0.1),
+				Position = UDim2.fromScale(0, 0),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				ZIndex = 110,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 8) }),
-				cornerFix = React.createElement("Frame", {
-					Size = UDim2.new(1, 0, 0.5, 0),
-					Position = UDim2.fromScale(0, 0.5),
-					BackgroundColor3 = rarityColors.color1,
-					BorderSizePixel = 0,
-					ZIndex = 102,
-				}),
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.15, 0) }),
 				React.createElement("UIGradient", {
-					Color = rarityColors.gradient or ColorSequence.new({
-						ColorSequenceKeypoint.new(0, rarityColors.color1),
-						ColorSequenceKeypoint.new(1, rarityColors.color2),
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Snow.mediumBlue),
+						ColorSequenceKeypoint.new(1, Snow.darkBlue),
+					}),
+					Rotation = 90,
+				}),
+
+				-- Rarity title (left side)
+				rarityLabel = React.createElement("TextLabel", {
+					Size = UDim2.fromScale(0.6, 0.6),
+					Position = UDim2.fromScale(0.05, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					BackgroundTransparency = 1,
+					Text = string.upper(kart.rarity),
+					TextColor3 = rarityColors.accent,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextScaled = true,
+					Font = Enum.Font.FredokaOne,
+					ZIndex = 111,
+				}, {
+					React.createElement(UIStrokeScale, {
+						Color = Snow.darkBlue,
+						Thickness = UDim.new(0.1, 1),
 					}),
 				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(1, 0.9),
+
+				-- Close button (right side)
+				closeContainer = React.createElement("Frame", {
+					Size = UDim2.fromScale(0.12, 0.75),
+					Position = UDim2.fromScale(0.95, 0.5),
+					AnchorPoint = Vector2.new(1, 0.5),
+					BackgroundTransparency = 1,
+					ZIndex = 111,
+				}, {
+					React.createElement(CloseButton, {
+						onActivated = props.onClose,
+					}),
+				}),
+			}),
+
+			-- Kart image area with rarity background
+			imageArea = React.createElement("Frame", {
+				Size = UDim2.fromScale(0.9, 0.35),
+				Position = UDim2.fromScale(0.5, 0.12),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				ZIndex = 102,
+			}, {
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.08, 0) }),
+				React.createElement("UIGradient", {
+					Color = rarityColors.gradient or ColorSequence.new({
+						ColorSequenceKeypoint.new(0, rarityColors.color2),
+						ColorSequenceKeypoint.new(1, rarityColors.color1),
+					}),
+					Rotation = 180,
+				}),
+
+				kartImage = React.createElement("ImageLabel", {
+					Size = UDim2.fromScale(0.9, 0.9),
 					Position = UDim2.fromScale(0.5, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
-					Text = string.upper(kart.rarity),
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.GothamBold,
+					Image = kart.image,
+					ScaleType = Enum.ScaleType.Fit,
 					ZIndex = 103,
-				}, {
-					React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
 				}),
-			}),
-
-			-- Kart image (larger)
-			kartImage = React.createElement("ImageLabel", {
-				Size = UDim2.fromScale(0.8, 0.36),
-				Position = UDim2.fromScale(0.5, 0.09),
-				AnchorPoint = Vector2.new(0.5, 0),
-				BackgroundTransparency = 1,
-				Image = kart.image,
-				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 102,
 			}),
 
 			-- Kart name
 			kartName = React.createElement("TextLabel", {
 				Size = UDim2.fromScale(0.9, 0.07),
-				Position = UDim2.fromScale(0.5, 0.46),
+				Position = UDim2.fromScale(0.5, 0.48),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
 				Text = kart.name,
@@ -832,13 +900,16 @@ local function KartDetailPanel(props: {
 				Font = Enum.Font.FredokaOne,
 				ZIndex = 102,
 			}, {
-				React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
+				React.createElement(UIStrokeScale, {
+					Color = Snow.darkBlue,
+					Thickness = UDim.new(0.1, 1),
+				}),
 			}),
 
 			-- Stats container
 			statsContainer = React.createElement("Frame", {
-				Size = UDim2.fromScale(0.85, 0.11),
-				Position = UDim2.fromScale(0.5, 0.54),
+				Size = UDim2.fromScale(0.85, 0.12),
+				Position = UDim2.fromScale(0.5, 0.56),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
 				ZIndex = 102,
@@ -852,7 +923,7 @@ local function KartDetailPanel(props: {
 					label = "SPEED",
 					value = kart.speed,
 					maxValue = MAX_DISPLAY_SPEED,
-					color = Color3.fromRGB(100, 200, 220),
+					color = Snow.ice,
 					icon = "S",
 				}),
 
@@ -860,126 +931,58 @@ local function KartDetailPanel(props: {
 					label = "NITRO",
 					value = kart.nitroSpeed,
 					maxValue = MAX_DISPLAY_NITRO,
-					color = Color3.fromRGB(120, 180, 230),
+					color = Snow.frost,
 					icon = "N",
 				}),
 			}),
 
 			-- Unlock requirement (for locked reward karts)
 			unlockInfo = unlockReq and not props.isOwned and React.createElement("Frame", {
-				Size = UDim2.fromScale(1.1, 0.65),
-				Position = UDim2.fromScale(1.6, 0.2),
+				Size = UDim2.fromScale(0.9, 0.18),
+				Position = UDim2.fromScale(0.5, 0.7),
 				AnchorPoint = Vector2.new(0.5, 0),
-				BackgroundColor3 = Color3.fromRGB(70, 100, 130),
+				BackgroundColor3 = Color3.new(1, 1, 1),
 				ZIndex = 102,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.08, 0) }),
-				React.createElement("UIStroke", { Color = rarityColors.accent, Thickness = 2 }),
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.15, 0) }),
+				React.createElement("UIGradient", {
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Snow.lightBlue),
+						ColorSequenceKeypoint.new(1, Snow.darkBlue),
+					}),
+					Rotation = 90,
+				}),
 
 				-- "HOW TO UNLOCK" header
 				header = React.createElement("TextLabel", {
-					Size = UDim2.fromScale(1, 0.2),
-					Position = UDim2.fromScale(0.5, 0.05),
+					Size = UDim2.fromScale(0.9, 0.35),
+					Position = UDim2.fromScale(0.5, 0.08),
 					AnchorPoint = Vector2.new(0.5, 0),
 					BackgroundTransparency = 1,
-					Text = "🔓 HOW TO UNLOCK",
-					TextColor3 = rarityColors.accent,
+					Text = "🔓 " .. unlockReq.description,
+					TextColor3 = Snow.frost,
 					TextScaled = true,
 					Font = Enum.Font.GothamBold,
 					ZIndex = 103,
 				}),
 
-				-- Requirement description
-				requirement = React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.9, 0.18),
-					Position = UDim2.fromScale(0.5, 0.27),
+				-- Progress text
+				progressLabel = unlockReq.type ~= "group" and React.createElement("TextLabel", {
+					Size = UDim2.fromScale(0.9, 0.45),
+					Position = UDim2.fromScale(0.5, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0),
 					BackgroundTransparency = 1,
-					Text = unlockReq.icon .. " " .. unlockReq.description,
+					Text = progressText,
 					TextColor3 = Color3.new(1, 1, 1),
 					TextScaled = true,
-					Font = Enum.Font.GothamMedium,
+					Font = Enum.Font.FredokaOne,
 					ZIndex = 103,
-				}),
-
-				-- Progress bar (for playtime/wins/daily, frosted)
-				progressBar = unlockReq.type ~= "group" and React.createElement("Frame", {
-					Size = UDim2.fromScale(0.85, 0.14),
-					Position = UDim2.fromScale(0.5, 0.47),
-					AnchorPoint = Vector2.new(0.5, 0),
-					BackgroundColor3 = Color3.fromRGB(40, 60, 80),
-					ZIndex = 103,
-				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
-
-					fill = React.createElement("Frame", {
-						Size = UDim2.fromScale(progress, 1),
-						BackgroundColor3 = rarityColors.accent,
-					}, {
-						React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
-					}),
-
-					progressLabel = React.createElement("TextLabel", {
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = progressText,
-						TextColor3 = Color3.new(1, 1, 1),
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-						ZIndex = 104,
-					}),
-				}),
-
-				-- "Go to" button
-				goToButton = React.createElement("TextButton", {
-					Size = UDim2.fromScale(0.7, 0.22),
-					Position = UDim2.fromScale(0.5, 0.93),
-					AnchorPoint = Vector2.new(0.5, 1),
-					BackgroundColor3 = rarityColors.accent,
-					Text = "",
-					AutoButtonColor = false,
-					ZIndex = 103,
-					[React.Event.Activated] = function()
-						playClick()
-						net.client.closeVehicleSelection:Fire()
-						if unlockReq.type == "group" then
-							net.client.openGroupModal:Fire()
-						elseif unlockReq.type == "daily" then
-							net.client.openDailyRewards:Fire()
-						elseif unlockReq.type == "playtime" then
-							net.client.openTimedRewards:Fire()
-						end
-					end,
-				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
-					React.createElement("UIGradient", {
-						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-							ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)),
-						}),
-						Transparency = NumberSequence.new(0.1),
-						Rotation = 90,
-					}),
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(0.9, 0.8),
-						Position = UDim2.fromScale(0.5, 0.5),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						BackgroundTransparency = 1,
-						Text = unlockReq.type == "group" and "👥 JOIN GROUP"
-							or unlockReq.type == "daily" and "📅 DAILY REWARDS"
-							or unlockReq.type == "playtime" and "⏱️ PLAYTIME REWARDS"
-							or "VIEW PROGRESS",
-						TextColor3 = Color3.fromRGB(30, 30, 35),
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-						ZIndex = 104,
-					}),
 				}),
 			}),
 
 			-- Action button (anchored to bottom)
 			actionButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.8, 0.1),
+				Size = UDim2.fromScale(0.85, 0.1),
 				Position = UDim2.fromScale(0.5, 0.96),
 				AnchorPoint = Vector2.new(0.5, 1),
 				BackgroundColor3 = Color3.new(1, 1, 1),
@@ -994,12 +997,11 @@ local function KartDetailPanel(props: {
 				React.createElement("UICorner", { CornerRadius = UDim.new(0.25, 0) }),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, buttonColor1),
-						ColorSequenceKeypoint.new(1, buttonColor2),
+						ColorSequenceKeypoint.new(0, buttonColor2),
+						ColorSequenceKeypoint.new(1, buttonColor1),
 					}),
 					Rotation = 90,
 				}),
-				React.createElement("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2 }),
 				React.createElement("TextLabel", {
 					Size = UDim2.fromScale(0.9, 0.8),
 					Position = UDim2.fromScale(0.5, 0.5),
@@ -1010,6 +1012,11 @@ local function KartDetailPanel(props: {
 					TextScaled = true,
 					Font = Enum.Font.FredokaOne,
 					ZIndex = 103,
+				}, {
+					React.createElement(UIStrokeScale, {
+						Color = Snow.darkBlue,
+						Thickness = UDim.new(0.08, 1),
+					}),
 				}),
 			}),
 		}),
@@ -1240,12 +1247,12 @@ local function KartSelectApp(props: {onExit: () -> ()})
 	local selectedKartInfo = karts[currentKart] or karts.default
 
 	return React.createElement(React.Fragment, nil, {
-		-- Main panel (snow themed)
+		-- Main panel (dark blue like timer rewards)
 		mainPanel = React.createElement("Frame", {
 			Size = UDim2.fromScale(0.7, 0.8),
 			Position = UDim2.fromScale(0.5, 0.53),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Color3.fromRGB(180, 210, 235),
+			BackgroundColor3 = Color3.fromRGB(35, 50, 75),
 			BorderSizePixel = 0,
 			ClipsDescendants = true,
 		}, {
@@ -1257,152 +1264,64 @@ local function KartSelectApp(props: {onExit: () -> ()})
 			React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 0) }),
 			React.createElement(UIStrokeScale, {
 				Thickness = UDim.new(0.008, 3),
-				Color = Color3.fromRGB(220, 240, 255),
-			}),
-			React.createElement("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 235, 250)),
-					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 210, 240)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 190, 225)),
-				}),
-				Rotation = 90,
+				Color = Snow.frost,
 			}),
 
-			-- Close button (diamond style at top right corner)
-			closeBtn = React.createElement(CloseButton, {
-				onActivated = props.onExit,
-			}),
-
-			-- Header bar (snow/ice themed)
+			-- Header bar (same style as timer rewards)
 			header = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 0.09),
-				BackgroundColor3 = Color3.fromRGB(60, 120, 180),
-				ZIndex = 5,
+				Size = UDim2.fromScale(1, 0.1),
+				Position = UDim2.fromScale(0, 0),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				ZIndex = 10,
 			}, {
-				React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.15, 0) }),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 160, 220)),
-						ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 130, 190)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 100, 160)),
+						ColorSequenceKeypoint.new(0, Snow.mediumBlue),
+						ColorSequenceKeypoint.new(1, Snow.darkBlue),
 					}),
 					Rotation = 90,
 				}),
-				cornerFix = React.createElement("Frame", {
-					Size = UDim2.fromScale(1, 0.5),
-					Position = UDim2.fromScale(0, 0.5),
-					BackgroundColor3 = Color3.fromRGB(40, 100, 160),
-					BorderSizePixel = 0,
-					ZIndex = 0,
-				}),
-				-- Shimmer highlight
-				shimmer = React.createElement("Frame", {
-					Size = UDim2.fromScale(0.95, 0.2),
-					Position = UDim2.fromScale(0.5, 0.1),
-					AnchorPoint = Vector2.new(0.5, 0),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.7,
-					ZIndex = 6,
-				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
-				}),
 
-				-- Snowflake icon
-				icon = React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.06, 0.75),
-					Position = UDim2.fromScale(0.02, 0.5),
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundTransparency = 1,
-					Text = "❄️",
-					TextScaled = true,
-					ZIndex = 7,
-				}),
-
-				-- Title
+				-- Title (centered)
 				title = React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.42, 0.7),
-					Position = UDim2.fromScale(0.09, 0.5),
-					AnchorPoint = Vector2.new(0, 0.5),
+					Size = UDim2.fromScale(0.6, 0.6),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
-					Text = "CHOOSE YOUR SNOWMOBILE",
+					Text = "Choose Your Snowmobile",
 					TextColor3 = Color3.new(1, 1, 1),
-					TextXAlignment = Enum.TextXAlignment.Left,
 					TextScaled = true,
 					Font = Enum.Font.FredokaOne,
-					ZIndex = 7,
+					ZIndex = 11,
 				}, {
-					React.createElement("UIStroke", { Color = Color3.fromRGB(30, 60, 100), Thickness = 2 }),
-				}),
-
-				-- Wins badge (icy blue themed)
-				winsBadge = React.createElement("Frame", {
-					Size = UDim2.fromScale(0.12, 0.65),
-					Position = UDim2.fromScale(0.55, 0.5),
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundColor3 = Color3.fromRGB(80, 160, 220),
-					ZIndex = 7,
-				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
-					React.createElement("UIStroke", { Color = Color3.fromRGB(200, 230, 255), Thickness = 2 }),
-					React.createElement("UIGradient", {
-						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, Color3.fromRGB(140, 200, 250)),
-							ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 150, 210)),
-						}),
-						Rotation = 90,
-					}),
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(0.9, 0.85),
-						Position = UDim2.fromScale(0.5, 0.5),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						BackgroundTransparency = 1,
-						Text = "🏆" .. tostring(playerWins),
-						TextColor3 = Color3.new(1, 1, 1),
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-						ZIndex = 8,
+					React.createElement(UIStrokeScale, {
+						Color = Snow.darkBlue,
+						Thickness = UDim.new(0.1, 1),
 					}),
 				}),
 
-				-- Cash badge (icy green themed)
-				cashBadge = React.createElement("Frame", {
-					Size = UDim2.fromScale(0.15, 0.65),
-					Position = UDim2.fromScale(0.68, 0.5),
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundColor3 = Color3.fromRGB(60, 160, 140),
-					ZIndex = 7,
+				-- Close button (right side, same as timer rewards)
+				closeContainer = React.createElement("Frame", {
+					Size = UDim2.fromScale(0.06, 0.75),
+					Position = UDim2.fromScale(0.97, 0.5),
+					AnchorPoint = Vector2.new(1, 0.5),
+					BackgroundTransparency = 1,
 				}, {
-					React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
-					React.createElement("UIStroke", { Color = Color3.fromRGB(180, 240, 230), Thickness = 2 }),
-					React.createElement("UIGradient", {
-						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 180)),
-							ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 140, 120)),
-						}),
-						Rotation = 90,
-					}),
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(0.9, 0.85),
-						Position = UDim2.fromScale(0.5, 0.5),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						BackgroundTransparency = 1,
-						Text = "💰" .. formatCash(playerCash),
-						TextColor3 = Color3.new(1, 1, 1),
-						TextScaled = true,
-						Font = Enum.Font.GothamBold,
-						ZIndex = 8,
+					React.createElement(CloseButton, {
+						onActivated = props.onExit,
 					}),
 				}),
 			}),
 
-			-- Scrolling content (snow themed scrollbar)
+			-- Scrolling content
 			content = React.createElement("ScrollingFrame", {
-				Size = UDim2.fromScale(0.98, 0.89),
-				Position = UDim2.fromScale(0.5, 0.1),
+				Size = UDim2.fromScale(0.98, 0.8),
+				Position = UDim2.fromScale(0.5, 0.11),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
 				ScrollBarThickness = 8,
-				ScrollBarImageColor3 = Color3.fromRGB(100, 160, 210),
+				ScrollBarImageColor3 = Snow.ice,
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				CanvasSize = UDim2.fromScale(0, 0),
 				ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -1441,6 +1360,87 @@ local function KartSelectApp(props: {onExit: () -> ()})
 					layoutOrder = 7,
 				}),
 				rewardGrid = #rewardKartsList > 0 and renderKartGrid(rewardKartsList, 8),
+			}),
+
+			-- Stats bar (bottom right, inside panel)
+			statsBar = React.createElement("Frame", {
+				Size = UDim2.fromScale(0.35, 0.08),
+				Position = UDim2.fromScale(0.99, 0.99),
+				AnchorPoint = Vector2.new(1, 1),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				ZIndex = 10,
+			}, {
+				React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+				React.createElement("UIGradient", {
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Snow.lightBlue),
+						ColorSequenceKeypoint.new(1, Snow.darkBlue),
+					}),
+					Rotation = 90,
+				}),
+
+				-- Badges container
+				badgesContainer = React.createElement("Frame", {
+					Size = UDim2.fromScale(0.95, 0.85),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+				}, {
+					React.createElement("UIListLayout", {
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0.03, 0),
+					}),
+
+					-- Cash badge
+					cashBadge = React.createElement("Frame", {
+						Size = UDim2.fromScale(0.48, 1),
+						BackgroundColor3 = Color3.new(1, 1, 1),
+						LayoutOrder = 1,
+					}, {
+						React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+						React.createElement("UIStroke", { Color = Snow.greenLight, Thickness = 2 }),
+						React.createElement("UIGradient", {
+							Color = ColorSequence.new(Snow.greenLight, Snow.green),
+							Rotation = 90,
+						}),
+						React.createElement("TextLabel", {
+							Size = UDim2.fromScale(0.9, 0.85),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							BackgroundTransparency = 1,
+							Text = "💰 " .. formatCash(playerCash),
+							TextColor3 = Color3.new(1, 1, 1),
+							TextScaled = true,
+							Font = Enum.Font.GothamBold,
+						}),
+					}),
+
+					-- Wins badge
+					winsBadge = React.createElement("Frame", {
+						Size = UDim2.fromScale(0.48, 1),
+						BackgroundColor3 = Color3.new(1, 1, 1),
+						LayoutOrder = 2,
+					}, {
+						React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
+						React.createElement("UIStroke", { Color = Snow.tealLight, Thickness = 2 }),
+						React.createElement("UIGradient", {
+							Color = ColorSequence.new(Snow.tealLight, Snow.teal),
+							Rotation = 90,
+						}),
+						React.createElement("TextLabel", {
+							Size = UDim2.fromScale(0.9, 0.85),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							BackgroundTransparency = 1,
+							Text = "🏆 " .. tostring(playerWins),
+							TextColor3 = Color3.new(1, 1, 1),
+							TextScaled = true,
+							Font = Enum.Font.GothamBold,
+						}),
+					}),
+				}),
 			}),
 		}),
 

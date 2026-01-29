@@ -111,68 +111,40 @@ local function openVehicleSelection()
 end
 
 function SpawnCarButton(props: {onClick: () -> ()})
+	local buttonScale, buttonScaleMotion = useMotion(1)
+
 	return React.createElement(StyledButton, {
-		AnchorPoint = Vector2.new(.5, 1),
-		Size = UDim2.fromScale(.38, .11),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Size = UDim2.fromScale(0.38, 0.11),
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		Position = UDim2.fromScale(.5, .9),
+		Position = UDim2.fromScale(0.5, 0.9),
 		onClick = props.onClick,
+		[React.Event.MouseEnter] = function()
+			buttonScaleMotion:spring(1.1, { tension = 250, friction = 12 })
+		end,
+		[React.Event.MouseLeave] = function()
+			buttonScaleMotion:spring(1, { tension = 200, friction = 12 })
+		end,
 	}, {
-		-- Outer glow effect
-		React.createElement('Frame', {
-			AnchorPoint = Vector2.new(.5, .5),
-			Position = UDim2.fromScale(.5, .5),
-			Size = UDim2.fromScale(1.06, 1.2),
-			BackgroundColor3 = Color3.fromRGB(150, 200, 255),
-			BackgroundTransparency = 0.5,
-			ZIndex = 0,
-		}, {
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(0.25),
-			}),
+		React.createElement('UIScale', {
+			Scale = buttonScale,
 		}),
-		-- Main button frame (icy with good contrast)
-		React.createElement('Frame', {
-			AnchorPoint = Vector2.new(.5, .5),
-			Position = UDim2.fromScale(.5, .5),
+		React.createElement(StyledFrame, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(60, 120, 180),
-			ZIndex = 1,
+			Position = UDim2.fromScale(0.5, 0.5),
+			color1 = Color3.fromRGB(80, 160, 210),
+			color2 = Color3.fromRGB(160, 210, 245),
+			thickness = UDim.new(0.35),
+			innerScale = 0.9,
+			lerpAlpha = 0.15,
 		}, {
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(0.2),
-			}),
-			React.createElement('UIStroke', {
-				Thickness = 3,
-				Color = Color3.fromRGB(200, 230, 255),
-			}),
-			React.createElement('UIGradient', {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 180, 230)),
-					ColorSequenceKeypoint.new(0.4, Color3.fromRGB(70, 140, 200)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 100, 160)),
-				}),
-				Rotation = 90,
-			}),
-			-- Shimmer highlight (top)
-			React.createElement('Frame', {
-				Size = UDim2.fromScale(0.9, 0.25),
-				Position = UDim2.fromScale(0.5, 0.08),
-				AnchorPoint = Vector2.new(0.5, 0),
-				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-				BackgroundTransparency = 0.7,
-				ZIndex = 2,
-			}, {
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(0.5),
-				}),
-			}),
 			-- Snowflake icon
 			React.createElement('TextLabel', {
 				Text = '❄️',
-				Position = UDim2.fromScale(0.08, 0.5),
-				Size = UDim2.fromScale(0.14, 0.7),
-				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.fromScale(0.12, 0.5),
+				Size = UDim2.fromScale(0.18, 0.7),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 				TextScaled = true,
 				ZIndex = 3,
@@ -180,10 +152,10 @@ function SpawnCarButton(props: {onClick: () -> ()})
 			-- Button text
 			React.createElement(StyledText, {
 				Text = 'SNOWMOBILE',
-				Thickness = UDim.new(.25),
-				Position = UDim2.fromScale(0.6, 0.5),
-				Size = UDim2.fromScale(0.68, 0.7),
-				AnchorPoint = Vector2.new(.5, .5),
+				Thickness = UDim.new(0.25),
+				Position = UDim2.fromScale(0.58, 0.5),
+				Size = UDim2.fromScale(0.7, 0.65),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				ZIndex = 3,
 			}),
 		}),
@@ -191,15 +163,15 @@ function SpawnCarButton(props: {onClick: () -> ()})
 end
 
 local function NitroBar(props: {nitro: React.Binding<number>})
-	local nitroBlue = Color3.fromRGB(0, 150, 255)    -- Nitro blue
-	local nitroBlueLight = Color3.fromRGB(50, 180, 255) -- Lighter when full
+	local nitroBlue = Color3.fromRGB(0, 150, 255)
+	local nitroCyan = Color3.fromRGB(0, 220, 255)
 
 	local ratio = props.nitro:map(function(num)
 		return math.clamp(num, 0, 1)
 	end)
 
 	local barColor = ratio:map(function(num)
-		return nitroBlue:Lerp(nitroBlueLight, num)
+		return nitroBlue:Lerp(nitroCyan, num)
 	end)
 
 	return React.createElement('Frame', {
@@ -207,86 +179,127 @@ local function NitroBar(props: {nitro: React.Binding<number>})
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1)
 	}, {
-		-- "Nitro" label on the left
-		React.createElement('TextLabel', {
-			key = 'nitro-label',
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(0.18, 2.5),
-			Position = UDim2.fromScale(0, -0.75),
-			Text = 'Nitro',
-			TextColor3 = nitroBlue,
-			TextScaled = true,
-			Font = Enum.Font.GothamBold,
-		}, {
-			React.createElement('UIStroke', {
-				key = 'text-stroke',
-				Color = Color3.new(0, 0, 0),
-				Thickness = 2,
-			})
-		}),
-		-- The bar
+		-- Sharp background bar
 		React.createElement('Frame', {
-			key = 'nitro-bar',
-			BackgroundColor3 = Color3.new(.15,.15,.15),
-			Size = UDim2.fromScale(0.8, 1),
-			Position = UDim2.fromScale(0.2, 0),
+			key = 'nitro-bar-bg',
+			BackgroundColor3 = Color3.fromRGB(20, 20, 25),
+			Size = UDim2.fromScale(1, 1),
+			Position = UDim2.fromScale(0, 0),
+			BorderSizePixel = 0,
 		}, {
-			React.createElement(UIStrokeScale, {Thickness = UDim.new(.3), Color = Color3.fromRGB(0, 80, 150)}, {}),
-			React.createElement('UICorner', {CornerRadius = UDim.new(.5)}, {}),
-
+			-- Sharp outer border
+			React.createElement('UIStroke', {
+				key = 'outer-stroke',
+				Color = Color3.fromRGB(0, 100, 180),
+				Thickness = 2,
+			}),
+			-- Fill bar
 			React.createElement('Frame', {
 				key = 'fill',
 				Size = ratio:map(function(num) return UDim2.fromScale(num, 1) end),
-				BackgroundColor3 = barColor
+				BackgroundColor3 = barColor,
+				BorderSizePixel = 0,
 			}, {
-				React.createElement('UICorner', {CornerRadius = UDim.new(.5)}, {}),
-				React.createElement('UIGradient', {Rotation = 90, Color = ColorSequence.new(Color3.new(1,1,1), Color3.new(.8,.8,.8))})
+				React.createElement('UIGradient', {
+					Rotation = 90,
+					Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(0.5, Color3.new(0.85, 0.85, 0.85)),
+						ColorSequenceKeypoint.new(1, Color3.new(0.5, 0.5, 0.5))
+					})
+				})
+			}),
+			-- "NITRO" label inside bar
+			React.createElement('TextLabel', {
+				key = 'nitro-label',
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				Position = UDim2.fromScale(0, 0),
+				Text = 'NITRO',
+				TextColor3 = Color3.new(1, 1, 1),
+				TextScaled = true,
+				Font = Enum.Font.GothamBlack,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				ZIndex = 2,
+			}, {
+				React.createElement('UIStroke', {
+					key = 'text-stroke',
+					Color = Color3.fromRGB(0, 60, 100),
+					Thickness = 1.5,
+				}),
+				React.createElement('UIPadding', {
+					PaddingLeft = UDim.new(0.02, 0),
+					PaddingRight = UDim.new(0.02, 0),
+					PaddingTop = UDim.new(0.1, 0),
+					PaddingBottom = UDim.new(0.1, 0),
+				})
 			})
 		})
 	})
 end
 
 local function SpeedBar(props: {speed: React.Binding<number>})
-	local color0 = Color3.new(0,1,.2)
-	local color1 = Color3.new(1,0,0)
-	
+	local colorLow = Color3.fromRGB(0, 255, 100)
+	local colorHigh = Color3.fromRGB(255, 50, 50)
+
 	local ratio = props.speed:map(function(num)
 		return math.clamp(num/105, 0, 1)
 	end)
-	
+
 	local barColor = ratio:map(function(num)
-		return color0:Lerp(color1, num)
+		return colorLow:Lerp(colorHigh, num)
 	end)
-	
+
 	local speed_text = props.speed:map(function(num)
-		return string.format('%.2f', num)
+		return string.format('%.0f', num) .. ' MPH'
 	end)
 
 	return React.createElement('Frame', {
 		key = 'bar',
-		BackgroundColor3 = Color3.new(.1,.1,.1),
-		Size = UDim2.fromScale(1, 1)
+		BackgroundColor3 = Color3.fromRGB(20, 20, 25),
+		Size = UDim2.fromScale(1, 1),
+		BorderSizePixel = 0,
 	}, {
-		React.createElement(UIStrokeScale, {Thickness = UDim.new(.17), Color = Color3.new(.1,.1,.1)}, {}),
-		React.createElement('UICorner', {CornerRadius = UDim.new(.1)}, {}),
-
+		-- Sharp outer border
+		React.createElement('UIStroke', {
+			key = 'outer-stroke',
+			Color = Color3.fromRGB(60, 60, 70),
+			Thickness = 2,
+		}),
+		-- Fill bar
 		React.createElement('Frame', {
 			key = 'fill',
 			Size = ratio:map(function(num) return UDim2.fromScale(num, 1) end),
-			BackgroundColor3 = barColor
+			BackgroundColor3 = barColor,
+			BorderSizePixel = 0,
 		}, {
-			React.createElement('UICorner', {CornerRadius = UDim.new(.1)}, {}),
-			React.createElement('UIGradient', {Rotation = 90, Color = ColorSequence.new(Color3.new(1,1,1), Color3.new(.7,.7,.7))})
+			React.createElement('UIGradient', {
+				Rotation = 90,
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+					ColorSequenceKeypoint.new(0.5, Color3.new(0.85, 0.85, 0.85)),
+					ColorSequenceKeypoint.new(1, Color3.new(0.4, 0.4, 0.4))
+				})
+			})
 		}),
-
-		React.createElement(StyledText, {
-			key = 'speed',
+		-- Speed text centered
+		React.createElement('TextLabel', {
+			key = 'speed-text',
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.98, 0.8),
+			Size = UDim2.fromScale(0.95, 0.7),
+			BackgroundTransparency = 1,
 			Text = speed_text,
-			AutoLocalize = false,
-			Thickness = UDim.new(.1)
+			TextColor3 = Color3.new(1, 1, 1),
+			TextScaled = true,
+			Font = Enum.Font.GothamBlack,
+			ZIndex = 2,
+		}, {
+			React.createElement('UIStroke', {
+				key = 'text-stroke',
+				Color = Color3.fromRGB(0, 0, 0),
+				Thickness = 2,
+			})
 		})
 	})
 end
@@ -423,7 +436,7 @@ local function drivingApp()
 				-- Nitro bar
 				React.createElement('Frame', {
 					key = 'nitro-holder',
-					Size = UDim2.fromScale(1, 0.18),
+					Size = UDim2.fromScale(1, 0.35),
 					BackgroundTransparency = 1,
 					LayoutOrder = 1,
 				}, {
