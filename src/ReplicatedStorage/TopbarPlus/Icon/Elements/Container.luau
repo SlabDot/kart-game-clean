@@ -155,7 +155,7 @@ return function(Icon)
 	end)
 	container[screenGuiCenterClipped.Name] = screenGuiCenterClipped
 	
-	local holderReduction = -24
+	local holderReduction = 0
 	local left = Instance.new("ScrollingFrame")
 	left:SetAttribute("IsAHolder", true)
 	left.Name = "Left"

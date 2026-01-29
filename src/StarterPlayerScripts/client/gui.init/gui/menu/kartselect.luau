@@ -585,8 +585,8 @@ local function SectionHeader(props: {title: string, layoutOrder: number})
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.25, 0) }),
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Snow.lightBlue),
-				ColorSequenceKeypoint.new(1, Snow.darkBlue),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 234, 3)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(227, 122, 18)),
 			}),
 			Rotation = 90,
 		}),
@@ -1252,10 +1252,27 @@ local function KartSelectApp(props: {onExit: () -> ()})
 			Size = UDim2.fromScale(0.7, 0.8),
 			Position = UDim2.fromScale(0.5, 0.53),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Color3.fromRGB(35, 50, 75),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			BorderSizePixel = 0,
 			ClipsDescendants = true,
-		}, {
+		},
+		React.createElement("UIGradient", {
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(13, 159, 212)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 106, 198)),
+			}),
+			Rotation = 90,
+		}),
+		React.createElement("ImageLabel", {
+			Size = UDim2.fromScale(1,1),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			Image = "rbxassetid://96261029340087",
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 0,
+		}),
+		{
 			React.createElement("UIAspectRatioConstraint", {
 				AspectRatio = 1.4,
 				AspectType = Enum.AspectType.ScaleWithParentSize,
@@ -1277,11 +1294,12 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				React.createElement("UICorner", { CornerRadius = UDim.new(0.15, 0) }),
 				React.createElement("UIGradient", {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Snow.mediumBlue),
-						ColorSequenceKeypoint.new(1, Snow.darkBlue),
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(123, 27, 206)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 74, 186)),
 					}),
 					Rotation = 90,
 				}),
+				
 
 				-- Title (centered)
 				title = React.createElement("TextLabel", {
@@ -1325,7 +1343,10 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				CanvasSize = UDim2.fromScale(0, 0),
 				ScrollingDirection = Enum.ScrollingDirection.Y,
-			}, {
+			},
+		
+			
+			{
 				layout = React.createElement("UIListLayout", {
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0.015, 6),
