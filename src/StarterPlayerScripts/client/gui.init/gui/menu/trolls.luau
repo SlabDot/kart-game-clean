@@ -1,5 +1,6 @@
 local rs = game:GetService('ReplicatedStorage').shared
 local ps = game:GetService('Players')
+local RunService = game:GetService('RunService')
 
 local React = require(rs.dependencies.ReactLua.React)
 local net = require(rs.network)
@@ -8,7 +9,6 @@ local img = require(rs.img)
 
 local useMenu = require('../react-hooks/useMenu')
 
-local UIStrokeScale = require('../components/uistrokescale')
 local StyledButton = require('../components/styled-button')
 local StyledFrame = require('../components/styled-frame')
 local StyledText = require('../components/styled-text')
@@ -16,6 +16,77 @@ local StyledText = require('../components/styled-text')
 local getPlayerInfo = require('./util/getPlayerInfo')
 type PlayerLike = getPlayerInfo.PlayerLike
 type PlayerInfo = getPlayerInfo.PlayerInfo
+
+-- Snowy Color Palette (matching worlds menu)
+local Snow = {
+	-- Backgrounds
+	darkBlue = Color3.fromRGB(25, 35, 55),
+	mediumBlue = Color3.fromRGB(35, 50, 75),
+	lightBlue = Color3.fromRGB(50, 70, 100),
+
+	-- Accents
+	frost = Color3.fromRGB(180, 220, 240),
+	ice = Color3.fromRGB(140, 200, 230),
+	snow = Color3.fromRGB(235, 245, 255),
+	snowWhite = Color3.fromRGB(250, 253, 255),
+
+	-- Troll colors
+	flingOrange = Color3.fromRGB(220, 130, 70),
+	flingOrangeLight = Color3.fromRGB(245, 170, 110),
+	scarePurple = Color3.fromRGB(140, 90, 180),
+	scarePurpleLight = Color3.fromRGB(175, 130, 210),
+
+	-- UI
+	disabled = Color3.fromRGB(70, 80, 95),
+	disabledLight = Color3.fromRGB(90, 100, 115),
+	closeRed = Color3.fromRGB(180, 100, 110),
+	closeRedLight = Color3.fromRGB(210, 140, 150),
+	backGray = Color3.fromRGB(100, 115, 140),
+	backGrayLight = Color3.fromRGB(130, 145, 170),
+}
+
+-- Snowflake particles
+local function Snowflakes()
+	local flakeRefs = {}
+	for i = 1, 8 do
+		flakeRefs[i] = React.useRef(nil) :: {current: Frame?}
+	end
+
+	React.useEffect(function()
+		local startTime = tick()
+		local connection = RunService.RenderStepped:Connect(function()
+			local elapsed = tick() - startTime
+			for i, ref in ipairs(flakeRefs) do
+				if ref.current then
+					local seed = i * 2.3
+					local x = 0.1 + ((i - 1) % 4) * 0.25 + math.sin(elapsed * 0.5 + seed) * 0.03
+					local y = (elapsed * 0.04 + seed * 0.12) % 1.2 - 0.1
+					local alpha = 1 - math.abs(y - 0.5) * 1.5
+					ref.current.Position = UDim2.fromScale(x, y)
+					ref.current.BackgroundTransparency = 0.6 + (1 - math.max(0, alpha)) * 0.4
+				end
+			end
+		end)
+		return function() connection:Disconnect() end
+	end, {})
+
+	local flakes = {}
+	for i = 1, 8 do
+		local size = 0.012 + (i % 3) * 0.006
+		flakes["f" .. i] = React.createElement('Frame', {
+			ref = flakeRefs[i],
+			Size = UDim2.fromScale(size, size * 1.5),
+			Position = UDim2.fromScale(0.1, 0.2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Snow.snowWhite,
+			BackgroundTransparency = 0.7,
+			ZIndex = 15,
+		}, {
+			React.createElement('UICorner', { CornerRadius = UDim.new(1, 0) }),
+		})
+	end
+	return React.createElement(React.Fragment, {}, flakes)
+end
 
 -- Player card component
 function PlayerCard(props: {player: (PlayerLike | Player)?, onSelect: (PlayerInfo) -> ()})
@@ -34,65 +105,57 @@ function PlayerCard(props: {player: (PlayerLike | Player)?, onSelect: (PlayerInf
 	end, {})
 
 	return React.createElement(StyledButton, {
-		Size = UDim2.fromScale(.32, .32),
+		Size = UDim2.fromScale(0.3, 0.42),
 		BackgroundTransparency = 1,
 		onClick = function()
 			props.onSelect(info)
 		end,
 	}, {
-		React.createElement('ImageLabel', {
-			Size = UDim2.fromScale(.9, .9),
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Image = info.Image,
-			BackgroundTransparency = 1,
-			ScaleType = Enum.ScaleType.Fit,
+		-- Card container
+		card = React.createElement(StyledFrame, {
+			Size = UDim2.fromScale(0.92, 0.92),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			color1 = Snow.mediumBlue,
+			color2 = Snow.lightBlue,
+			cornerRadius = UDim.new(0.1),
+			innerCornerRadius = UDim.new(0.08),
+			innerScale = 0.94,
+			thickness = UDim.new(0.2),
 		}, {
-			React.createElement(UIStrokeScale, {
-				Thickness = UDim.new(.2),
-				Color = Color3.new(.1, .1, .1)
-			}),
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(.15)
-			}),
-
-			React.createElement('Frame', {
-				Size = UDim2.fromScale(.965, .91),
-				AnchorPoint = Vector2.new(.5, .5),
-				Position = UDim2.fromScale(.5, .5),
+			-- Player avatar
+			avatar = React.createElement('ImageLabel', {
+				Size = UDim2.fromScale(0.85, 0.7),
+				Position = UDim2.fromScale(0.5, 0.42),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Image = info.Image,
 				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
 			}, {
-				React.createElement(UIStrokeScale, {
-					Thickness = UDim.new(.27),
-					Color = Color3.new(.1, .1, .1),
-					Transparency = .7
-				}),
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(.12)
-				}),
+				React.createElement('UICorner', { CornerRadius = UDim.new(0.1, 0) }),
 			}),
 
-			title = React.createElement(StyledText, {
+			-- Player name
+			name = React.createElement(StyledText, {
 				Text = info.DisplayName,
-				Size = UDim2.fromScale(.9, .2),
-				Position = UDim2.fromScale(.5, 0),
-				Thickness = UDim.new(.4),
-				AnchorPoint = Vector2.new(.5, .25)
+				Size = UDim2.fromScale(0.9, 0.18),
+				Position = UDim2.fromScale(0.5, 0.88),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.2),
 			}),
-		})
+		}),
 	})
 end
 
--- Troll type selection menu (shown after selecting a player)
+-- Troll type selection menu
 function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExit: () -> ()})
 	local menu, setMenu = useMenu()
 	local localPlayer = ps.LocalPlayer
 
-	-- Get troll counts from player attributes with state to enable reactivity
 	local flingCount, setFlingCount = React.useState(localPlayer:GetAttribute("trolls") or 0)
 	local jumpscareCount, setJumpscareCount = React.useState(localPlayer:GetAttribute("jumpscares") or 0)
 
-	-- Listen for attribute changes to update counts in real-time
 	React.useEffect(function()
 		local conn1 = localPlayer:GetAttributeChangedSignal("trolls"):Connect(function()
 			setFlingCount(localPlayer:GetAttribute("trolls") or 0)
@@ -123,191 +186,241 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 		props.onExit()
 	end
 
+	local hasFlings = flingCount > 0
+	local hasScares = jumpscareCount > 0
+
 	return React.createElement('Frame', {
 		key = 'troll-type-menu',
-		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		AnchorPoint = Vector2.new(.5, .5),
-		Size = UDim2.fromScale(.55, .45),
-		Position = UDim2.fromScale(.5, .5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromScale(0.65, 0.75),
+		Position = UDim2.fromScale(0.5, 0.5),
 		BackgroundTransparency = 1,
 	}, {
-		React.createElement(StyledFrame, {
+		sizeConstraint = React.createElement('UISizeConstraint', {
+			MaxSize = Vector2.new(750, 500),
+		}),
+
+		-- Main panel
+		panel = React.createElement(StyledFrame, {
 			Size = UDim2.fromScale(1, 1),
-			color1 = Color3.new(.2, .2, .2),
-			color2 = Color3.new(.3, .3, .3),
-			cornerRadius = UDim.new(.05),
-			innerCornerRadius = UDim.new(.05),
-			innerScale = 1,
-			thickness = UDim.new(.17)
+			color1 = Snow.darkBlue,
+			color2 = Snow.mediumBlue,
+			cornerRadius = UDim.new(0.03),
+			innerCornerRadius = UDim.new(0.025),
+			innerScale = 0.99,
+			thickness = UDim.new(0.06),
 		}, {
-			-- Title with target name
-			title = React.createElement(StyledText, {
-				Size = UDim2.fromScale(.7, .15),
-				Position = UDim2.fromScale(0.5, 0.02),
-				AnchorPoint = Vector2.new(0.5, 0),
-				Text = 'Troll ' .. props.targetPlayer.DisplayName
-			}),
-               
-			-- Back button
-			back = React.createElement(StyledButton, {
-				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.15, .15),
-				Position = UDim2.fromScale(0, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				onClick = props.onBack
-			}, 
-			
-			
-			{
-				React.createElement(StyledFrame, {
-					Size = UDim2.fromScale(1, 1),
-					color1 = Color3.new(0.5, 0.5, 0.5),
-					color2 = Color3.new(0.6, 0.6, 0.6),
-					thickness = UDim.new(1),
-					cornerRadius = UDim.new(.2),
-					innerCornerRadius = UDim.new(.2),
-					innerScale = .8
+			-- Snowflakes
+			snowflakes = React.createElement(Snowflakes),
+
+			-- Header
+			header = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.15),
+				BackgroundTransparency = 1,
+				ZIndex = 5,
+			}, {
+				-- Back button
+				back = React.createElement(StyledButton, {
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.7, 0.7),
+					Position = UDim2.fromScale(0.03, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					onClick = props.onBack,
 				}, {
-					React.createElement(StyledText, {
+					React.createElement(StyledFrame, {
 						Size = UDim2.fromScale(1, 1),
-						Text = '<',
-						Thickness = UDim.new(.5)
-					})
-				})
+						color1 = Snow.backGray,
+						color2 = Snow.backGrayLight,
+						thickness = UDim.new(0.35),
+						cornerRadius = UDim.new(0.25),
+						innerCornerRadius = UDim.new(0.2),
+						innerScale = 0.9,
+					}, {
+						React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.6, 0.6),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = '<',
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
+
+				-- Title
+				title = React.createElement(StyledText, {
+					Size = UDim2.fromScale(0.6, 0.6),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Text = 'Troll ' .. props.targetPlayer.DisplayName,
+					TextXAlignment = Enum.TextXAlignment.Center,
+					Thickness = UDim.new(0.25),
+				}),
+
+				-- Close button
+				exit = React.createElement(StyledButton, {
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.7, 0.7),
+					Position = UDim2.fromScale(0.97, 0.5),
+					AnchorPoint = Vector2.new(1, 0.5),
+					onClick = props.onExit,
+				}, {
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = Snow.closeRed,
+						color2 = Snow.closeRedLight,
+						thickness = UDim.new(0.35),
+						cornerRadius = UDim.new(0.25),
+						innerCornerRadius = UDim.new(0.2),
+						innerScale = 0.9,
+					}, {
+						React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.55, 0.55),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = 'X',
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
+
+				-- Header line
+				line = React.createElement('Frame', {
+					Size = UDim2.new(0.94, 0, 0, 1),
+					Position = UDim2.fromScale(0.5, 1),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Snow.frost,
+					BackgroundTransparency = 0.7,
+					BorderSizePixel = 0,
+				}),
 			}),
 
-			-- Exit button
-			exit = React.createElement(StyledButton, {
-				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.15, .15),
-				Position = UDim2.fromScale(1, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				Rotation = 45,
-				onClick = props.onExit
+			-- Target player avatar
+			targetAvatar = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.25, 0.35),
+				Position = UDim2.fromScale(0.5, 0.38),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
 			}, {
 				React.createElement(StyledFrame, {
 					Size = UDim2.fromScale(1, 1),
-					color1 = Color3.new(1, 0.26, 0.26),
-					color2 = Color3.new(1, 0.26, 0.26),
-					thickness = UDim.new(1),
-					cornerRadius = UDim.new(.2),
-					innerCornerRadius = UDim.new(.2),
-					innerScale = .8
+					color1 = Snow.mediumBlue,
+					color2 = Snow.lightBlue,
+					cornerRadius = UDim.new(0.15),
+					innerCornerRadius = UDim.new(0.12),
+					innerScale = 0.92,
+					thickness = UDim.new(0.2),
 				}, {
-					React.createElement(StyledText, {
-						Size = UDim2.fromScale(1, 1),
-						Text = 'X',
-						Rotation = -45,
-						Thickness = UDim.new(.7)
-					})
-				})
+					avatar = React.createElement('ImageLabel', {
+						Size = UDim2.fromScale(0.85, 0.85),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Image = props.targetPlayer.Image,
+						BackgroundTransparency = 1,
+						ScaleType = Enum.ScaleType.Fit,
+					}, {
+						React.createElement('UICorner', { CornerRadius = UDim.new(0.1, 0) }),
+					}),
+				}),
 			}),
 
-			-- Troll buttons container
+			-- Troll buttons
 			buttons = React.createElement('Frame', {
-				Size = UDim2.fromScale(.9, .6),
-				Position = UDim2.fromScale(.5, .55),
-				AnchorPoint = Vector2.new(.5, .5),
+				Size = UDim2.fromScale(0.9, 0.35),
+				Position = UDim2.fromScale(0.5, 0.78),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 			}, {
 				React.createElement('UIListLayout', {
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Center,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
-					Padding = UDim.new(.05),
+					Padding = UDim.new(0.04),
 				}),
 
 				-- Fling button
 				fling = React.createElement(StyledButton, {
-					Size = UDim2.fromScale(.4, .9),
-					onClick = useFling
+					Size = UDim2.fromScale(0.42, 0.9),
+					LayoutOrder = 1,
+					onClick = useFling,
 				}, {
 					React.createElement(StyledFrame, {
 						Size = UDim2.fromScale(1, 1),
-						color1 = flingCount > 0 and Color3.fromRGB(255, 100, 50) or Color3.fromRGB(100, 100, 100),
-						color2 = flingCount > 0 and Color3.fromRGB(255, 150, 80) or Color3.fromRGB(120, 120, 120),
-						thickness = UDim.new(.15),
-						cornerRadius = UDim.new(.1),
-						innerCornerRadius = UDim.new(.1),
-						innerScale = .9
+						color1 = hasFlings and Snow.flingOrange or Snow.disabled,
+						color2 = hasFlings and Snow.flingOrangeLight or Snow.disabledLight,
+						thickness = UDim.new(0.12),
+						cornerRadius = UDim.new(0.1),
+						innerCornerRadius = UDim.new(0.08),
+						innerScale = 0.94,
 					}, {
-						
-						React.createElement(StyledText, {
-							Size = UDim2.fromScale(.9, .4),
-							Position = UDim2.fromScale(.5, .02),
-							AnchorPoint = Vector2.new(.5, .5),
+						label = React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.9, 0.35),
+							Position = UDim2.fromScale(0.5, 0.3),
+							AnchorPoint = Vector2.new(0.5, 0.5),
 							Text = 'FLING',
-							Thickness = UDim.new(.3)
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.22),
 						}),
-						React.createElement(StyledText, {
-							Size = UDim2.fromScale(.9, .3),
-							Position = UDim2.fromScale(.5, .9),
-							AnchorPoint = Vector2.new(.5, .5),
-							Text = '(' .. flingCount .. ')',
-							Thickness = UDim.new(.25)
+						count = React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.9, 0.28),
+							Position = UDim2.fromScale(0.5, 0.68),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = 'x' .. flingCount,
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.18),
 						}),
-					})
+					}),
 				}),
 
-				-- Jumpscare button
-				jumpscare = React.createElement(StyledButton, {
-					Size = UDim2.fromScale(.4, .9),
-					onClick = useJumpscare
+				-- Scare button
+				scare = React.createElement(StyledButton, {
+					Size = UDim2.fromScale(0.42, 0.9),
+					LayoutOrder = 2,
+					onClick = useJumpscare,
 				}, {
 					React.createElement(StyledFrame, {
 						Size = UDim2.fromScale(1, 1),
-						color1 = jumpscareCount > 0 and Color3.fromRGB(150, 50, 200) or Color3.fromRGB(100, 100, 100),
-						color2 = jumpscareCount > 0 and Color3.fromRGB(180, 80, 230) or Color3.fromRGB(120, 120, 120),
-						thickness = UDim.new(.15),
-						cornerRadius = UDim.new(.1),
-						innerCornerRadius = UDim.new(.1),
-						innerScale = .9
-					},
-					{ React.createElement('ImageLabel', {
-						Size = UDim2.fromScale(.9, .9),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						Image = "rbxassetid://138591455641847",
-						BackgroundTransparency = 1,
-						ScaleType = Enum.ScaleType.Fit,
-					}),
-					
-					{
-						React.createElement(StyledText, {
-							Size = UDim2.fromScale(.9, .4),
-							Position = UDim2.fromScale(.5, .02),
-							AnchorPoint = Vector2.new(.5, .5),
+						color1 = hasScares and Snow.scarePurple or Snow.disabled,
+						color2 = hasScares and Snow.scarePurpleLight or Snow.disabledLight,
+						thickness = UDim.new(0.12),
+						cornerRadius = UDim.new(0.1),
+						innerCornerRadius = UDim.new(0.08),
+						innerScale = 0.94,
+					}, {
+						label = React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.9, 0.35),
+							Position = UDim2.fromScale(0.5, 0.3),
+							AnchorPoint = Vector2.new(0.5, 0.5),
 							Text = 'SCARE',
-							Thickness = UDim.new(.3)
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.22),
 						}),
-						React.createElement(StyledText, {
-							Size = UDim2.fromScale(.9, .3),
-							Position = UDim2.fromScale(.5, .9),
-							AnchorPoint = Vector2.new(.5, .5),
-							Text = '(' .. jumpscareCount .. ')',
-							Thickness = UDim.new(.25)
+						count = React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.9, 0.28),
+							Position = UDim2.fromScale(0.5, 0.68),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = 'x' .. jumpscareCount,
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.18),
 						}),
-					},
-					})
+					}),
 				}),
 			}),
-		})
+		}),
 	})
 end
 
--- Map players to cards (excluding local player)
+-- Map players to cards
 local function mapPlayers(players: {PlayerLike}, onSelect: (PlayerInfo) -> ())
 	local t = {}
 	local localPlayer = ps.LocalPlayer
 
 	for _, plr in players do
-		-- Always filter out local player (not just in studio)
 		if plr == localPlayer then
 			continue
 		end
 		t[#t + 1] = React.createElement(PlayerCard, {
 			player = plr,
-			onSelect = onSelect
+			onSelect = onSelect,
 		})
 	end
 
@@ -316,95 +429,124 @@ end
 
 -- Main Trolls App
 function TrollsApp(props: {onExit: () -> ()})
-	-- State: nil = player list, PlayerInfo = troll type selection
 	local selectedPlayer, setSelectedPlayer = React.useState(nil :: PlayerInfo?)
 
-	-- If a player is selected, show troll type menu
 	if selectedPlayer then
 		return React.createElement(TrollTypeMenu, {
 			targetPlayer = selectedPlayer,
 			onBack = function()
 				setSelectedPlayer(nil)
 			end,
-			onExit = props.onExit
+			onExit = props.onExit,
 		})
 	end
 
-	-- Show player list
 	return React.createElement('Frame', {
 		key = 'root',
-		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		AnchorPoint = Vector2.new(.5, .5),
-		Size = UDim2.fromScale(.55, .55),
-		Position = UDim2.fromScale(.5, .5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromScale(0.7, 0.8),
+		Position = UDim2.fromScale(0.5, 0.5),
 		BackgroundTransparency = 1,
 	}, {
-		React.createElement(StyledFrame, {
+		sizeConstraint = React.createElement('UISizeConstraint', {
+			MaxSize = Vector2.new(850, 550),
+		}),
+
+		-- Main panel
+		panel = React.createElement(StyledFrame, {
 			Size = UDim2.fromScale(1, 1),
-			color1 = Color3.new(.2, .2, .2),
-			color2 = Color3.new(.3, .3, .3),
-			cornerRadius = UDim.new(.05),
-			innerCornerRadius = UDim.new(.05),
-			innerScale = 1,
-			thickness = UDim.new(.17)
+			color1 = Snow.darkBlue,
+			color2 = Snow.mediumBlue,
+			cornerRadius = UDim.new(0.03),
+			innerCornerRadius = UDim.new(0.025),
+			innerScale = 0.99,
+			thickness = UDim.new(0.06),
 		}, {
-			title = React.createElement(StyledText, {
-				Size = UDim2.fromScale(.5, .1),
-				Position = UDim2.fromScale(0.05, 0),
-				AnchorPoint = Vector2.new(0, .5),
-				Text = 'Select Player'
-			}),
-            
-			image = React.createElement('ImageLabel', {
+			-- Snowflakes
+			snowflakes = React.createElement(Snowflakes),
+
+			-- Header
+			header = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.12),
 				BackgroundTransparency = 1,
-				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.1, .1),
-				Position = UDim2.fromScale(-0.01, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				Image = img.troll
-			}),
-
-			exit = React.createElement(StyledButton, {
-				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.15, .15),
-				Position = UDim2.fromScale(1, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				Rotation = 45,
-				onClick = props.onExit
+				ZIndex = 5,
 			}, {
-				React.createElement(StyledFrame, {
-					Size = UDim2.fromScale(1, 1),
-					color1 = Color3.new(1, 0.26, 0.26),
-					color2 = Color3.new(1, 0.26, 0.26),
-					thickness = UDim.new(1),
-					cornerRadius = UDim.new(.2),
-					innerCornerRadius = UDim.new(.2),
-					innerScale = .8
+				-- Troll icon
+				icon = React.createElement('ImageLabel', {
+					BackgroundTransparency = 1,
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.75, 0.75),
+					Position = UDim2.fromScale(0.03, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Image = img.troll,
+				}),
+
+				-- Title
+				title = React.createElement(StyledText, {
+					Size = UDim2.fromScale(0.35, 0.6),
+					Position = UDim2.fromScale(0.1, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Text = 'Select Player',
+					Thickness = UDim.new(0.25),
+				}),
+
+				-- Close button
+				exit = React.createElement(StyledButton, {
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.8, 0.8),
+					Position = UDim2.fromScale(0.98, 0.5),
+					AnchorPoint = Vector2.new(1, 0.5),
+					onClick = props.onExit,
 				}, {
-					React.createElement(StyledText, {
+					React.createElement(StyledFrame, {
 						Size = UDim2.fromScale(1, 1),
-						Text = 'X',
-						Rotation = -45,
-						Thickness = UDim.new(.7)
-					})
-				})
+						color1 = Snow.closeRed,
+						color2 = Snow.closeRedLight,
+						thickness = UDim.new(0.35),
+						cornerRadius = UDim.new(0.25),
+						innerCornerRadius = UDim.new(0.2),
+						innerScale = 0.9,
+					}, {
+						React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.55, 0.55),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = 'X',
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
+
+				-- Header line
+				line = React.createElement('Frame', {
+					Size = UDim2.new(0.94, 0, 0, 1),
+					Position = UDim2.fromScale(0.5, 1),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Snow.frost,
+					BackgroundTransparency = 0.7,
+					BorderSizePixel = 0,
+				}),
 			}),
 
-			React.createElement('ScrollingFrame', {
-				Size = UDim2.fromScale(1, .9),
-				Position = UDim2.fromScale(0, .05),
+			-- Player list
+			playerList = React.createElement('ScrollingFrame', {
+				Size = UDim2.fromScale(0.94, 0.82),
+				Position = UDim2.fromScale(0.5, 0.56),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollBarThickness = 6,
+				ScrollBarThickness = 5,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollBarImageColor3 = Color3.new(),
+				ScrollBarImageColor3 = Snow.ice,
 				BorderSizePixel = 0,
+				CanvasSize = UDim2.fromScale(0, 0),
 			}, {
 				React.createElement('UIListLayout', {
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					Padding = UDim.new(0),
-					Wraps = true
+					VerticalAlignment = Enum.VerticalAlignment.Top,
+					Padding = UDim.new(0.01),
+					Wraps = true,
 				}),
 
 				table.unpack(
@@ -419,7 +561,7 @@ function TrollsApp(props: {onExit: () -> ()})
 					)
 				),
 			}),
-		})
+		}),
 	})
 end
 
