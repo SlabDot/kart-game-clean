@@ -42,7 +42,7 @@ local function createJumpscareGui(): ScreenGui
 	-- Jumpscare sound
 	local sound = Instance.new("Sound")
 	sound.Name = "JumpscareSound"
-	sound.SoundId = "rbxassetid://138081509" -- Horror sting sound
+	sound.SoundId = "rbxassetid://71625735654148" -- Horror sting sound
 	sound.Volume = 2
 	sound.Parent = gui
 

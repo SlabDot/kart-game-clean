@@ -628,17 +628,17 @@ end
 
 -- Reward data with images and titles (snow themed colors)
 local REWARD_DATA = {
-	[1] = { image = 'rbxassetid://114438300745940', title = '500', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
-	[2] = { image = 'rbxassetid://121493742335983', title = '1 Spin', color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
+	[1] = { image = 'rbxassetid://138638742624684', title = '500', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[2] = { image = 'rbxassetid://88233866393601', title = '1 Spin', color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
 	[3] = { image = 'rbxassetid://130231962816306', title = '1 Skip', color1 = Color3.fromRGB(140, 80, 100), color2 = Color3.fromRGB(180, 120, 140) }, -- Frosted rose
-	[4] = { image = 'rbxassetid://98488143203898', title = '1k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[4] = { image = 'rbxassetid://87842017184245', title = '1k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
 	[5] = { image = 'rbxassetid://116787931328566', title = '1 Revive', color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
 	[6] = { image = 'rbxassetid://138591455641847', title = '1 Troll', color1 = Color3.fromRGB(60, 130, 180), color2 = Color3.fromRGB(100, 170, 220), isTroll = true }, -- Icy blue
 	[7] = { image = 'rbxassetid://121440812569810', title = 'Car', color1 = Color3.fromRGB(180, 160, 100), color2 = Color3.fromRGB(220, 200, 140), isKart = true }, -- Glacial gold
-	[8] = { image = 'rbxassetid://72742406209557', title = '2.5k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[8] = { image = 'rbxassetid://87842017184245', title = '2.5k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
 	[9] = { image = 'rbxassetid://138591455641847', title = '1 Scare', color1 = Color3.fromRGB(60, 70, 90), color2 = Color3.fromRGB(80, 95, 120), isTroll = true }, -- Frosted gray
 	[10] = { image = 'rbxassetid://116787931328566', title = '2 Revive', color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
-	[11] = { image = 'rbxassetid://74812612819330', title = '10k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[11] = { image = 'rbxassetid://119061609793420', title = '10k', color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
 	[12] = { image = 'rbxassetid://121440812569810', title = 'OP Car', color1 = Color3.fromRGB(180, 130, 80), color2 = Color3.fromRGB(220, 170, 120), isKart = true }, -- Glacial amber
 }
 
@@ -1364,9 +1364,9 @@ end
 
 -- Daily rewards data (days 1-6) - matches rewards.luau (snow themed)
 local DAILY_REWARD_DATA = {
-	[1] = { image = "rbxassetid://15402858705", title = "$500", color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
-	[2] = { image = "rbxassetid://106649131344690", title = "Taxi", color1 = Color3.fromRGB(180, 160, 100), color2 = Color3.fromRGB(220, 200, 140) }, -- Glacial gold
-	[3] = { image = "rbxassetid://121493742335983", title = "2 Spins", color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
+	[1] = { image = "rbxassetid://119638251917527", title = "$500", color1 = Color3.fromRGB(50, 140, 100), color2 = Color3.fromRGB(80, 180, 130) }, -- Frosted green
+	[2] = { image = "rbxassetid://110351804241564", title = "Off-Road", color1 = Color3.fromRGB(180, 160, 100), color2 = Color3.fromRGB(220, 200, 140) }, -- Glacial gold
+	[3] = { image = "rbxassetid://88233866393601", title = "2 Spins", color1 = Color3.fromRGB(100, 80, 160), color2 = Color3.fromRGB(150, 130, 200) }, -- Frosted violet
 	[4] = { image = "rbxassetid://138591455641847", title = "1 Troll", color1 = Color3.fromRGB(60, 130, 180), color2 = Color3.fromRGB(100, 170, 220) }, -- Icy blue
 	[5] = { image = "rbxassetid://116787931328566", title = "2 Revives", color1 = Color3.fromRGB(140, 80, 160), color2 = Color3.fromRGB(180, 130, 200) }, -- Frosted pink
 	[6] = { image = "rbxassetid://122606892160621", title = "$5K +3 Skip", color1 = Color3.fromRGB(80, 160, 200), color2 = Color3.fromRGB(120, 200, 240) }, -- Bright icy blue

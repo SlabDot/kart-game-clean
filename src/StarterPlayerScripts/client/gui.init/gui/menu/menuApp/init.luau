@@ -571,7 +571,7 @@ end
 local POPUP_PROMOTIONS = {
 	{
 		name = "BrainRot67",
-		price = "19",
+		price = "67",
 		image = karts.BrainRot67.image,
 		actionType = "gamepass",
 		productId = shopConfig.getItem("BrainRot67").productId,
@@ -579,7 +579,7 @@ local POPUP_PROMOTIONS = {
 	},
 	{
 		name = "VIP",
-		price = "399",
+		price = "499",
 		image = karts.gold_Snow_Mobile.image,
 		actionType = "gamepass",
 		productId = shopConfig.getItem("vip").productId,
@@ -1755,7 +1755,7 @@ function menuApp()
 			globals.editorSafe(nil, function()
 				pcall(function()
 					-- Check if already favorited
-					local alreadyFavorited = AvatarEditorService:GetFavorite(game.PlaceId, Enum.AvatarItemType.Asset)
+					local alreadyFavorited = AvatarEditorService:GetFavoriteAsync(game.PlaceId, Enum.AvatarItemType.Asset)
 					if not alreadyFavorited then
 						AvatarEditorService:PromptSetFavorite(game.PlaceId, Enum.AvatarItemType.Asset, true)
 					end

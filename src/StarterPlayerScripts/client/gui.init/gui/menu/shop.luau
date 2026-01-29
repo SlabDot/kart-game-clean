@@ -950,7 +950,7 @@ local function ShopApp(props: { onExit: () -> () })
 			React.createElement(CardRow, { height = ROW_HEIGHTS.gamepasses, layoutOrder = 6 }, {
 				React.createElement(ShopCard, {
 					item = doubleCashItem,
-					image = "rbxassetid://72742406209557",
+					image = "rbxassetid://87842017184245",
 					title = "2x Cash",
 					color1 = Color3.fromRGB(100, 220, 100),
 					color2 = Color3.fromRGB(50, 150, 80),

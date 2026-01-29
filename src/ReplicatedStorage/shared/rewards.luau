@@ -33,7 +33,7 @@ local dailyRewards = {
 		["Cash"] = 500;
 	};
 	[2] = {
-		["Car"] = "taxi";
+		["Car"] = "offRoad";
 	};
 	[3] = {
 		["Spin"] = 2;
@@ -101,7 +101,7 @@ local timedRewards = {
 	};
 	[12] = {
 		["Time"] = TIMED_REWARDS_CONFIG.times[12];
-		["Car"] = "magma";  -- Magma kart (final reward)
+		["Car"] = "Aqua";  -- Aqua kart (final reward)
 	};
 }
 

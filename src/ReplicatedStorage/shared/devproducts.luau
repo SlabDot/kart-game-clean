@@ -7,16 +7,16 @@
 
 return {
 	-- Developer Products (consumables)
-	revive = 3481188207,        -- 19 robux
-	skip = 3481187760,          -- 149 robux (skip stage)
-	savepoint = 3484246100,     -- 39 robux
-	spin = 3309920111,
-	troll = 3433232063,         -- 79 robux (push/fling - same product)
-	jumpscare = 3483586647,     -- 49 robux
-	push_player = 3433232063,   -- 79 robux (same as troll/fling)
+	revive = 3523480893,        -- 29 robux
+	skip = 3523476793,          -- 99 robux (skip stage)
+	savepoint = 3523485113,     -- 39 robux
+	spin = 3523485333,         -- 14
+	troll = 3523486413,         -- 59 robux (push/fling - same product)
+	jumpscare = 3523486137,     --  67 robux
+	push_player = 3523486413,   -- 79 robux (same as troll/fling)
 
 	-- Game Passes (permanent unlocks)
-	vip = 1540182487,
-	BrainRot67_kart = 1539622160,
-	nitro = 1539370233,
+	vip = 1688473853,
+	BrainRot67_kart = 1688323863,
+	nitro = 1688167949,
 }

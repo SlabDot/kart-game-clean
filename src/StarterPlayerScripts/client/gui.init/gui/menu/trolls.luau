@@ -147,7 +147,7 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 				AnchorPoint = Vector2.new(0.5, 0),
 				Text = 'Troll ' .. props.targetPlayer.DisplayName
 			}),
-
+               
 			-- Back button
 			back = React.createElement(StyledButton, {
 				SizeConstraint = Enum.SizeConstraint.RelativeYY,
@@ -155,7 +155,10 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 				Position = UDim2.fromScale(0, 0),
 				AnchorPoint = Vector2.new(.5, .5),
 				onClick = props.onBack
-			}, {
+			}, 
+			
+			
+			{
 				React.createElement(StyledFrame, {
 					Size = UDim2.fromScale(1, 1),
 					color1 = Color3.new(0.5, 0.5, 0.5),
@@ -228,16 +231,17 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 						innerCornerRadius = UDim.new(.1),
 						innerScale = .9
 					}, {
+						
 						React.createElement(StyledText, {
 							Size = UDim2.fromScale(.9, .4),
-							Position = UDim2.fromScale(.5, .25),
+							Position = UDim2.fromScale(.5, .02),
 							AnchorPoint = Vector2.new(.5, .5),
 							Text = 'FLING',
 							Thickness = UDim.new(.3)
 						}),
 						React.createElement(StyledText, {
 							Size = UDim2.fromScale(.9, .3),
-							Position = UDim2.fromScale(.5, .7),
+							Position = UDim2.fromScale(.5, .9),
 							AnchorPoint = Vector2.new(.5, .5),
 							Text = '(' .. flingCount .. ')',
 							Thickness = UDim.new(.25)
@@ -258,21 +262,32 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 						cornerRadius = UDim.new(.1),
 						innerCornerRadius = UDim.new(.1),
 						innerScale = .9
-					}, {
+					},
+					{ React.createElement('ImageLabel', {
+						Size = UDim2.fromScale(.9, .9),
+						Position = UDim2.fromScale(.5, .5),
+						AnchorPoint = Vector2.new(.5, .5),
+						Image = "rbxassetid://138591455641847",
+						BackgroundTransparency = 1,
+						ScaleType = Enum.ScaleType.Fit,
+					}),
+					
+					{
 						React.createElement(StyledText, {
 							Size = UDim2.fromScale(.9, .4),
-							Position = UDim2.fromScale(.5, .25),
+							Position = UDim2.fromScale(.5, .02),
 							AnchorPoint = Vector2.new(.5, .5),
 							Text = 'SCARE',
 							Thickness = UDim.new(.3)
 						}),
 						React.createElement(StyledText, {
 							Size = UDim2.fromScale(.9, .3),
-							Position = UDim2.fromScale(.5, .7),
+							Position = UDim2.fromScale(.5, .9),
 							AnchorPoint = Vector2.new(.5, .5),
 							Text = '(' .. jumpscareCount .. ')',
 							Thickness = UDim.new(.25)
 						}),
+					},
 					})
 				}),
 			}),
@@ -339,7 +354,7 @@ function TrollsApp(props: {onExit: () -> ()})
 				AnchorPoint = Vector2.new(0, .5),
 				Text = 'Select Player'
 			}),
-
+            
 			image = React.createElement('ImageLabel', {
 				BackgroundTransparency = 1,
 				SizeConstraint = Enum.SizeConstraint.RelativeYY,

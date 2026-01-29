@@ -948,7 +948,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				-- Snow themed reward card colors
 				day1 = React.createElement(SmallRewardItem, {
 					day = 1,
-					image = "rbxassetid://114438300745940",
+					image = "rbxassetid://138638742624684",
 					title = "$500",
 					color1 = Color3.fromRGB(50, 140, 100), -- Frosted green
 					color2 = Color3.fromRGB(80, 180, 130),
@@ -957,8 +957,8 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day2 = React.createElement(SmallRewardItem, {
 					day = 2,
-					image = "rbxassetid://121440812569810",
-					title = "CAR",
+					image = "rbxassetid://110351804241564",
+					title = "Car",
 					color1 = Color3.fromRGB(180, 160, 100), -- Glacial gold
 					color2 = Color3.fromRGB(220, 200, 140),
 					isClaimed = claimed2,
@@ -966,7 +966,7 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 				}),
 				day3 = React.createElement(SmallRewardItem, {
 					day = 3,
-					image = "rbxassetid://121493742335983",
+					image = "rbxassetid://88233866393601",
 					title = "+2 Spins",
 					color1 = Color3.fromRGB(100, 80, 160), -- Frosted violet
 					color2 = Color3.fromRGB(150, 130, 200),

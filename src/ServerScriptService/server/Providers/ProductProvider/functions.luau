@@ -22,7 +22,7 @@ local f: {[number]: ((player: Player) -> boolean)} = {}
 -- Spin is now handled via shopConfig (spin_1x)
 
 -- Troll (Developer Product)
-f[3315486083] = function(player)
+f[3523486137] = function(player)
 	if not troller.explode(player) then
 		dataService.addTroll(player)
 	end
@@ -30,7 +30,7 @@ f[3315486083] = function(player)
 end
 
 -- Push Player (Developer Product)
-f[3433232063] = function(player)
+f[3523486413] = function(player)
 	local targetName = player:GetAttribute("PushTarget")
 	if targetName then
 		local target = ps:FindFirstChild(targetName)
@@ -170,23 +170,23 @@ end
 -- (These override the shopConfig registration to ensure compatibility)
 -- ═══════════════════════════════════════════════════════════════
 
--- VIP Gamepass (1540182487)
-f[1540182487] = function(player)
+-- VIP Gamepass (1688473853)
+f[1688473853] = function(player)
 	dataService.unlockKart(player, "gold_Snow_Mobile")
 	player:SetAttribute("unlocked_karts_gold_Snow_Mobile", true)
 	dataService.setGamepass(player, "vip", true)
 	return true
 end
 
--- BrainRot67 Kart Gamepass (1539622160)
-f[1539622160] = function(player)
+-- BrainRot67 Kart Gamepass (1688323863)
+f[1688323863] = function(player)
 	dataService.unlockKart(player, "BrainRot67")
 	player:SetAttribute("unlocked_karts_BrainRot67", true)
 	return true
 end
 
--- Nitro Gamepass (1539370233)
-f[1539370233] = function(player)
+-- Nitro Gamepass (1688167949)
+f[1688167949] = function(player)
 	dataService.setGamepass(player, "nitro", true)
 	return true
 end

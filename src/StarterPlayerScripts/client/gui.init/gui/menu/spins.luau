@@ -691,9 +691,16 @@ function SpinsApp(props: {onExit: () -> ()})
 								style = Enum.EasingStyle.Quart,
 								direction = Enum.EasingDirection.Out
 							})
+						local SoundService = game:GetService("SoundService")
 
+						local sound = Instance.new("Sound")
+						sound.SoundId = "rbxassetid://9128579655"
+						sound.Volume = 1
+						sound.Parent = SoundService
+						sound:Play()
 						clean = rotatioMotion:onComplete(function(rot)
 							rotatioMotion:immediate(rot%360)
+							sound:Destroy()
 							-- Show the reward popup after spin completes
 							setShowReward(wonReward)
 						end)

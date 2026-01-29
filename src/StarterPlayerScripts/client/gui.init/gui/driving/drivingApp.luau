@@ -181,8 +181,8 @@ function SpawnCarButton(props: {onClick: () -> ()})
 			React.createElement(StyledText, {
 				Text = 'SNOWMOBILE',
 				Thickness = UDim.new(.25),
-				Position = UDim2.fromScale(0.55, 0.5),
-				Size = UDim2.fromScale(0.78, 0.7),
+				Position = UDim2.fromScale(0.6, 0.5),
+				Size = UDim2.fromScale(0.68, 0.7),
 				AnchorPoint = Vector2.new(.5, .5),
 				ZIndex = 3,
 			}),

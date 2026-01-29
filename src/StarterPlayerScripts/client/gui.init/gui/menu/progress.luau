@@ -31,13 +31,13 @@ local HEIGHT_RANGE = MAX_ALTITUDE - BASE_ALTITUDE
 -- Checkpoint positions per world
 local CHECKPOINT_POSITIONS_BY_WORLD = {
 	hill_climb = {
-		[1] = 0.141,
-		[2] = 0.241,
-		[3] = 0.378,
-		[4] = 0.444,
-		[5] = 0.514,
-		[6] = 0.724,
-		[7] = 0.869,
+		[1] = 0.83,
+		[2] = 0.78,
+		[3] = 0.6,
+		[4] = 0.42,
+		[5] = 0.3,
+		[6] = 0.17,
+		[7] = 0.1,
 	},
 	spiral = {
 		[1] = 0.115,

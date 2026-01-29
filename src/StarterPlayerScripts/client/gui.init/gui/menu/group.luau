@@ -205,7 +205,7 @@ function GroupApp(props: {onExit: () -> ()})
 					Position = UDim2.fromScale(0.5, 0.88),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
-					Text = 'Police Kart',
+					Text = 'Police Mobile',
 					TextColor3 = Color3.new(1, 0.85, 0),
 					TextScaled = true,
 					Font = Enum.Font.GothamBold,

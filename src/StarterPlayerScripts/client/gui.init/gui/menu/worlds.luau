@@ -8,583 +8,736 @@ local globals = require(rs.globals)
 local img = require(rs.img)
 local worldsConfig = require(rs.worlds)
 
-local useMotion = require('../react-hooks/useMotion')
-local useDead = require('../react-hooks/useDead')
-
-local UIStrokeScale = require('../components/uistrokescale')
 local StyledButton = require('../components/styled-button')
 local StyledFrame = require('../components/styled-frame')
 local StyledText = require('../components/styled-text')
-local SnowTheme = require('../components/snowTheme')
 
--- Check if this is the current world
 local currentWorld = worldsConfig.getCurrentWorld()
 local player = ps.LocalPlayer
 
--- Check if a world is unlocked
+-- Snowy Color Palette
+local Snow = {
+	-- Backgrounds
+	darkBlue = Color3.fromRGB(25, 35, 55),
+	mediumBlue = Color3.fromRGB(35, 50, 75),
+	lightBlue = Color3.fromRGB(50, 70, 100),
+
+	-- Accents
+	frost = Color3.fromRGB(180, 220, 240),
+	ice = Color3.fromRGB(140, 200, 230),
+	snow = Color3.fromRGB(235, 245, 255),
+	snowWhite = Color3.fromRGB(250, 253, 255),
+
+	-- Buttons
+	playGreen = Color3.fromRGB(90, 180, 130),
+	playGreenLight = Color3.fromRGB(130, 210, 165),
+	currentBlue = Color3.fromRGB(100, 160, 200),
+	currentBlueLight = Color3.fromRGB(140, 190, 225),
+
+	-- Special
+	upcoming = Color3.fromRGB(130, 140, 170),
+	upcomingLight = Color3.fromRGB(160, 175, 200),
+	closeRed = Color3.fromRGB(180, 100, 110),
+	closeRedLight = Color3.fromRGB(210, 140, 150),
+}
+
 local function isWorldUnlocked(worldId: string): boolean
-	-- Hill climb is always unlocked
 	if worldId == "hill_climb" then return true end
-	-- Check attribute set by server
 	return player:GetAttribute("unlocked_worlds_" .. worldId) == true
 end
 
--- Check if a world is newly unlocked (for shiny effect)
 local function isWorldNewlyUnlocked(worldId: string): boolean
 	local newWorldId = player:GetAttribute("new_world_unlocked")
 	return newWorldId == worldId
 end
 
--- Get the previous world name (for "Win X to unlock" message)
-local function getPreviousWorldName(worldId: string): string?
-	local worldsList = worldsConfig.getWorldsList()
-	for i, world in ipairs(worldsList) do
-		if world.id == worldId and i > 1 then
-			return worldsList[i - 1].name
-		end
+-- Snowflake particles
+local function Snowflakes()
+	local flakeRefs = {}
+	for i = 1, 10 do
+		flakeRefs[i] = React.useRef(nil) :: {current: Frame?}
 	end
-	return nil
-end
-
--- Animated shiny glow component for newly unlocked worlds (aurora themed)
-local function ShinyGlow(props: {})
-	local glowRef = React.useRef(nil) :: {current: UIStroke?}
-	local shimmerRef = React.useRef(nil) :: {current: Frame?}
-
-	-- Aurora colors for cycling
-	local auroraColors = {
-		Color3.fromRGB(100, 220, 180),  -- Teal
-		Color3.fromRGB(120, 200, 230),  -- Cyan
-		Color3.fromRGB(150, 180, 255),  -- Light blue
-		Color3.fromRGB(180, 150, 230),  -- Violet
-		Color3.fromRGB(200, 170, 255),  -- Light purple
-	}
 
 	React.useEffect(function()
-		-- Animate the glow pulsing
-		local connection
 		local startTime = tick()
-
-		connection = RunService.RenderStepped:Connect(function()
+		local connection = RunService.RenderStepped:Connect(function()
 			local elapsed = tick() - startTime
-
-			-- Pulse the glow thickness
-			if glowRef.current then
-				local pulse = math.sin(elapsed * 3) * 0.5 + 0.5 -- 0 to 1
-				glowRef.current.Thickness = 4 + pulse * 4 -- 4 to 8
-
-				-- Cycle through aurora colors
-				local colorIndex = math.floor((elapsed * 0.5) % #auroraColors) + 1
-				local nextIndex = (colorIndex % #auroraColors) + 1
-				local t = ((elapsed * 0.5) % 1)
-				local color = auroraColors[colorIndex]:Lerp(auroraColors[nextIndex], t)
-				glowRef.current.Color = color
-			end
-
-			-- Animate shimmer position
-			if shimmerRef.current then
-				local shimmerPos = (elapsed * 0.3) % 1.4 - 0.2
-				shimmerRef.current.Position = UDim2.new(shimmerPos, 0, 0, 0)
+			for i, ref in ipairs(flakeRefs) do
+				if ref.current then
+					local seed = i * 2.1
+					local x = 0.08 + ((i - 1) % 5) * 0.2 + math.sin(elapsed * 0.4 + seed) * 0.04
+					local y = (elapsed * 0.03 + seed * 0.1) % 1.2 - 0.1
+					local alpha = 1 - math.abs(y - 0.5) * 1.5
+					ref.current.Position = UDim2.fromScale(x, y)
+					ref.current.BackgroundTransparency = 0.5 + (1 - math.max(0, alpha)) * 0.5
+					ref.current.Rotation = elapsed * 30 + i * 45
+				end
 			end
 		end)
-
-		return function()
-			if connection then
-				connection:Disconnect()
-			end
-		end
+		return function() connection:Disconnect() end
 	end, {})
 
-	return React.createElement(React.Fragment, {}, {
-		-- Animated glowing stroke (aurora themed)
-		glow = React.createElement('UIStroke', {
-			ref = glowRef,
-			Color = SnowTheme.colors.icyBlue.light,
-			Thickness = 6,
-			Transparency = 0.2,
-		}),
-
-		-- Shimmer overlay
-		shimmerContainer = React.createElement('Frame', {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			ClipsDescendants = true,
-			ZIndex = 10,
+	local flakes = {}
+	for i = 1, 10 do
+		local size = 0.015 + (i % 3) * 0.008
+		flakes["f" .. i] = React.createElement('Frame', {
+			ref = flakeRefs[i],
+			Size = UDim2.fromScale(size, size * 1.2),
+			Position = UDim2.fromScale(0.1, 0.2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Snow.snowWhite,
+			BackgroundTransparency = 0.6,
+			ZIndex = 15,
 		}, {
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(.15)
-			}),
-			shimmer = React.createElement('Frame', {
-				ref = shimmerRef,
-				Size = UDim2.new(0.3, 0, 1, 0),
-				Position = UDim2.new(-0.2, 0, 0, 0),
-				BackgroundTransparency = 1,
-				ZIndex = 11,
-			}, {
-				React.createElement('UIGradient', {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, SnowTheme.colors.snow.soft),
-						ColorSequenceKeypoint.new(0.5, SnowTheme.colors.snow.soft),
-						ColorSequenceKeypoint.new(1, SnowTheme.colors.snow.soft),
-					}),
-					Transparency = NumberSequence.new({
-						NumberSequenceKeypoint.new(0, 1),
-						NumberSequenceKeypoint.new(0.4, 0.7),
-						NumberSequenceKeypoint.new(0.5, 0.5),
-						NumberSequenceKeypoint.new(0.6, 0.7),
-						NumberSequenceKeypoint.new(1, 1),
-					}),
-					Rotation = 15,
-				}),
-				React.createElement('Frame', {
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = SnowTheme.colors.snow.soft,
-				}),
-			}),
-		}),
-	})
+			React.createElement('UICorner', { CornerRadius = UDim.new(1, 0) }),
+		})
+	end
+	return React.createElement(React.Fragment, {}, flakes)
 end
 
-function World(props: {worldId: string, name: string, image: string?, isCurrent: boolean?, isNewlyUnlocked: boolean?, layoutOrder: number?})
-	local isCurrent = props.isCurrent or false
-	local isUnlocked = isWorldUnlocked(props.worldId)
-	local isLocked = not isUnlocked
-	local isNew = props.isNewlyUnlocked or false
+-- World Page
+local function WorldPage(props: {world: typeof(worldsConfig.getWorld("")), visible: boolean})
+	local world = props.world
+	local isCurrent = currentWorld and currentWorld.id == world.id
+	local isNew = isWorldNewlyUnlocked(world.id)
+	local isUnlocked = isWorldUnlocked(world.id)
+	local glowRef = React.useRef(nil) :: {current: UIStroke?}
+
+	React.useEffect(function()
+		local startTime = tick()
+		local connection = RunService.RenderStepped:Connect(function()
+			if glowRef.current then
+				local elapsed = tick() - startTime
+				local pulse = math.sin(elapsed * 2) * 0.5 + 0.5
+				glowRef.current.Transparency = 0.4 + pulse * 0.25
+			end
+		end)
+		return function() connection:Disconnect() end
+	end, {})
+
+	if not props.visible then return nil end
 
 	return React.createElement('Frame', {
-		Size = UDim2.fromScale(1, .32),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		LayoutOrder = props.layoutOrder or 0,
 	}, {
-		React.createElement('ImageLabel', {
-			Size = UDim2.fromScale(.9, .9),
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Image = props.image or 'rbxassetid://1834016689',
-			ImageColor3 = isLocked and Color3.new(0.4, 0.4, 0.4) or Color3.new(1, 1, 1),
+		card = React.createElement('Frame', {
+			Size = UDim2.fromScale(0.9, 0.95),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
-			ScaleType = Enum.ScaleType.Crop,
 		}, {
-			-- Use shiny glow for newly unlocked, otherwise normal stroke (snow themed)
-			isNew and React.createElement(ShinyGlow) or React.createElement(UIStrokeScale, {
-				Thickness = UDim.new(.2),
-				Color = isCurrent and SnowTheme.colors.icyTeal.medium or SnowTheme.strokes.dark
-			}),
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(.15)
-			}),
-
-			-- Dark overlay for locked worlds (icy tint)
-			isLocked and React.createElement('Frame', {
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = SnowTheme.colors.midnight.darker,
-				BackgroundTransparency = 0.4,
-				ZIndex = 2,
+			-- Image container
+			imageFrame = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.75),
+				Position = UDim2.fromScale(0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundColor3 = Snow.darkBlue,
 			}, {
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(.15)
-				}),
-			}) or nil,
+				React.createElement('UICorner', { CornerRadius = UDim.new(0.04, 0) }),
 
-			React.createElement('Frame', {
-				Size = UDim2.fromScale(.965, .91),
-				AnchorPoint = Vector2.new(.5, .5),
-				Position = UDim2.fromScale(.5, .5),
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-			}, {
-				React.createElement(UIStrokeScale, {
-					Thickness = UDim.new(.27),
-					Color = SnowTheme.strokes.dark,
-					Transparency = .7
+				-- Glow border
+				React.createElement('UIStroke', {
+					ref = glowRef,
+					Color = isCurrent and Snow.ice or Snow.frost,
+					Thickness = 2,
+					Transparency = 0.5,
 				}),
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(.12)
-				}),
-			}),
 
-			title = React.createElement(StyledText, {
-				Text = props.name or 'World',
-				Size = UDim2.fromScale(.4, .33),
-				Position = UDim2.fromScale(.06, .1),
-				Thickness = UDim.new(.4),
-				ZIndex = 4,
-			}),
-
-			-- "NEW!" badge for newly unlocked worlds (aurora themed)
-			newBadge = isNew and React.createElement('Frame', {
-				Size = UDim2.fromScale(.18, .13),
-				Position = UDim2.fromScale(.95, .05),
-				AnchorPoint = Vector2.new(1, 0),
-				BackgroundTransparency = 1,
-				ZIndex = 15,
-			}, {
-				React.createElement(StyledFrame, {
+				-- Image
+				image = React.createElement('ImageLabel', {
 					Size = UDim2.fromScale(1, 1),
-					color1 = SnowTheme.colors.icyBlue.light,
-					color2 = SnowTheme.colors.icyBlue.medium,
-					cornerRadius = UDim.new(.3),
-					innerCornerRadius = UDim.new(.25),
-					innerScale = .88,
-					thickness = UDim.new(.5),
+					Image = world.image or 'rbxassetid://1834016689',
+					ImageColor3 = isUnlocked and Color3.new(1, 1, 1) or Color3.new(0.5, 0.5, 0.5),
+					BackgroundTransparency = 1,
+					ScaleType = Enum.ScaleType.Crop,
 				}, {
-					React.createElement(StyledText, {
-						Text = 'NEW!',
-						Size = UDim2.fromScale(.9, .85),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.6),
-					}),
+					React.createElement('UICorner', { CornerRadius = UDim.new(0.04, 0) }),
 				}),
-			}) or nil,
 
-			-- Current world indicator (icy teal themed)
-			hereBadge = (isCurrent and not isNew) and React.createElement('Frame', {
-				Size = UDim2.fromScale(.25, .15),
-				Position = UDim2.fromScale(.95, .05),
-				AnchorPoint = Vector2.new(1, 0),
-				BackgroundTransparency = 1,
-				ZIndex = 4,
-			}, {
-				React.createElement(StyledFrame, {
-					Size = UDim2.fromScale(1, 1),
-					color1 = SnowTheme.colors.icyTeal.medium,
-					color2 = SnowTheme.colors.icyTeal.light,
-					cornerRadius = UDim.new(.3),
-					innerCornerRadius = UDim.new(.25),
-					innerScale = .9,
-					thickness = UDim.new(.4),
+				-- Bottom gradient
+				gradient = React.createElement('Frame', {
+					Size = UDim2.fromScale(1, 0.4),
+					Position = UDim2.fromScale(0, 1),
+					AnchorPoint = Vector2.new(0, 1),
+					BackgroundColor3 = Snow.darkBlue,
+					ZIndex = 2,
 				}, {
-					React.createElement(StyledText, {
-						Text = 'HERE',
-						Size = UDim2.fromScale(.9, .8),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.5),
-					}),
-				}),
-			}) or nil,
-
-			-- Button or Lock message (frosted blue themed)
-			isLocked and React.createElement('Frame', {
-				Size = UDim2.fromScale(.8, .5),
-				AnchorPoint = Vector2.new(.5, .5),
-				Position = UDim2.fromScale(.5, .5),
-				BackgroundTransparency = 1,
-				ZIndex = 5,
-			}, {
-				React.createElement(StyledFrame, {
-					Size = UDim2.fromScale(1, 1),
-					color1 = SnowTheme.colors.frosted.gray,
-					color2 = SnowTheme.colors.midnight.medium,
-					cornerRadius = UDim.new(.15),
-					innerCornerRadius = UDim.new(.12),
-					innerScale = .92,
-					thickness = UDim.new(.3),
-				}, {
-					React.createElement(StyledText, {
-						Text = "Win " .. (getPreviousWorldName(props.worldId) or "previous world") .. " to unlock!",
-						Size = UDim2.fromScale(.9, .7),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.5),
+					React.createElement('UICorner', { CornerRadius = UDim.new(0.04, 0) }),
+					React.createElement('UIGradient', {
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 1),
+							NumberSequenceKeypoint.new(0.5, 0.7),
+							NumberSequenceKeypoint.new(1, 0),
+						}),
+						Rotation = 90,
 					}),
 				}),
 
-				-- Lock icon decorations
-				lockLeft = React.createElement(StyledText, {
-					Text = '🔒',
-					Size = UDim2.fromScale(.2, .4),
-					Position = UDim2.fromScale(-.05, .5),
-					AnchorPoint = Vector2.new(.5, .5),
-					Rotation = -10,
-					Thickness = UDim.new(.5),
-					ZIndex = 6,
+				-- Snowflakes
+				snowflakes = React.createElement(Snowflakes),
+
+				-- Badge
+				badge = (isCurrent or isNew) and React.createElement('Frame', {
+					Size = UDim2.fromScale(0.26, 0.1),
+					Position = UDim2.fromScale(0.97, 0.03),
+					AnchorPoint = Vector2.new(1, 0),
+					BackgroundTransparency = 1,
+					ZIndex = 20,
+				}, {
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = isNew and Color3.fromRGB(220, 180, 100) or Snow.ice,
+						color2 = isNew and Color3.fromRGB(240, 210, 140) or Snow.frost,
+						cornerRadius = UDim.new(0.35),
+						innerCornerRadius = UDim.new(0.3),
+						innerScale = 0.88,
+						thickness = UDim.new(0.3),
+					}, {
+						React.createElement(StyledText, {
+							Text = isNew and 'NEW!' or 'HERE',
+							Size = UDim2.fromScale(0.9, 0.8),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}) or nil,
+
+				-- World number
+				worldNum = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.2, 0.1),
+					Position = UDim2.fromScale(0.03, 0.03),
+					BackgroundTransparency = 1,
+					ZIndex = 20,
+				}, {
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = Snow.mediumBlue,
+						color2 = Snow.lightBlue,
+						cornerRadius = UDim.new(0.35),
+						innerCornerRadius = UDim.new(0.3),
+						innerScale = 0.88,
+						thickness = UDim.new(0.3),
+					}, {
+						React.createElement(StyledText, {
+							Text = 'WORLD 1',
+							Size = UDim2.fromScale(0.88, 0.8),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.25),
+						}),
+					}),
 				}),
 
-				lockRight = React.createElement(StyledText, {
-					Text = '🔒',
-					Size = UDim2.fromScale(.2, .4),
-					Position = UDim2.fromScale(1.05, .5),
-					AnchorPoint = Vector2.new(.5, .5),
-					Rotation = 10,
-					Thickness = UDim.new(.5),
-					ZIndex = 6,
+				-- Title
+				titleContainer = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.94, 0.2),
+					Position = UDim2.fromScale(0.03, 0.88),
+					AnchorPoint = Vector2.new(0, 1),
+					BackgroundTransparency = 1,
+					ZIndex = 10,
+				}, {
+					title = React.createElement(StyledText, {
+						Text = world.name,
+						Size = UDim2.fromScale(1, 0.55),
+						Position = UDim2.fromScale(0, 0),
+						Thickness = UDim.new(0.25),
+					}),
+					desc = React.createElement(StyledText, {
+						Text = world.description,
+						Size = UDim2.fromScale(0.85, 0.4),
+						Position = UDim2.fromScale(0, 0.58),
+						Thickness = UDim.new(0.15),
+					}),
 				}),
-			}) or React.createElement(React.Fragment, {}, {
-				-- Teleport button (icy blue themed)
-				button = React.createElement(StyledButton, {
-					Size = UDim2.fromScale(.33, .36),
-					AnchorPoint = Vector2.new(.5, .5),
-					Position = UDim2.fromScale(.25, .7),
-					ZIndex = 4,
+			}),
+
+			-- Play button
+			bottomSection = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.2),
+				Position = UDim2.fromScale(0.5, 1),
+				AnchorPoint = Vector2.new(0.5, 1),
+				BackgroundTransparency = 1,
+			}, {
+				playButton = React.createElement(StyledButton, {
+					Size = UDim2.fromScale(0.5, 0.8),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
 					onClick = globals.editorSafe(nil, function()
 						return function()
-							if not isCurrent then
-								net.world_teleport:FireServer(props.worldId)
+							if isUnlocked and not isCurrent then
+								net.world_teleport:FireServer(world.id)
 							end
 						end
 					end)
 				}, {
 					React.createElement(StyledFrame, {
-						color1 = isCurrent and SnowTheme.colors.frosted.gray or SnowTheme.colors.icyBlue.medium,
-						color2 = isCurrent and SnowTheme.colors.frosted.grayLight or SnowTheme.colors.icyBlue.light,
 						Size = UDim2.fromScale(1, 1),
-						thickness = UDim.new(.45),
-						innerScale = .93,
-						AnchorPoint = Vector2.new(0, 0)
+						color1 = isCurrent and Snow.currentBlue or Snow.playGreen,
+						color2 = isCurrent and Snow.currentBlueLight or Snow.playGreenLight,
+						cornerRadius = UDim.new(0.2),
+						innerCornerRadius = UDim.new(0.15),
+						innerScale = 0.92,
+						thickness = UDim.new(0.25),
 					}, {
 						React.createElement(StyledText, {
-							Text = isCurrent and 'CURRENT' or 'TELEPORT',
-							Size = UDim2.fromScale(.95, .9),
+							Text = isCurrent and 'PLAYING' or 'PLAY',
+							Size = UDim2.fromScale(0.9, 0.65),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
 							TextXAlignment = Enum.TextXAlignment.Center,
-							AnchorPoint = Vector2.new(.5, .5),
-							Position = UDim2.fromScale(.5, .5),
-							Thickness = UDim.new(.4)
-						})
-					})
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
+			}),
+		}),
+	})
+end
+
+-- Upcoming Page
+local function UpcomingPage(props: {visible: boolean})
+	local questionRefs = {}
+	for i = 1, 5 do
+		questionRefs[i] = React.useRef(nil) :: {current: Frame?}
+	end
+	local glowRef = React.useRef(nil) :: {current: UIStroke?}
+
+	React.useEffect(function()
+		local startTime = tick()
+		local connection = RunService.RenderStepped:Connect(function()
+			local elapsed = tick() - startTime
+			local positions = {
+				{x = 0.2, y = 0.3}, {x = 0.5, y = 0.4}, {x = 0.8, y = 0.25},
+				{x = 0.35, y = 0.65}, {x = 0.7, y = 0.6}
+			}
+			for i, ref in ipairs(questionRefs) do
+				if ref.current then
+					local base = positions[i]
+					local floatX = math.sin(elapsed * 0.5 + i * 1.3) * 0.025
+					local floatY = math.cos(elapsed * 0.4 + i * 1.7) * 0.03
+					ref.current.Position = UDim2.fromScale(base.x + floatX, base.y + floatY)
+					ref.current.Rotation = math.sin(elapsed * 0.6 + i) * 8
+				end
+			end
+			if glowRef.current then
+				local pulse = math.sin(elapsed * 1.5) * 0.5 + 0.5
+				glowRef.current.Transparency = 0.5 + pulse * 0.2
+			end
+		end)
+		return function() connection:Disconnect() end
+	end, {})
+
+	if not props.visible then return nil end
+
+	local questionSizes = {0.18, 0.24, 0.16, 0.14, 0.2}
+
+	return React.createElement('Frame', {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	}, {
+		card = React.createElement('Frame', {
+			Size = UDim2.fromScale(0.9, 0.95),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+		}, {
+			-- Mystery container
+			mysteryFrame = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.75),
+				Position = UDim2.fromScale(0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundColor3 = Snow.darkBlue,
+			}, {
+				React.createElement('UICorner', { CornerRadius = UDim.new(0.04, 0) }),
+				React.createElement('UIStroke', {
+					ref = glowRef,
+					Color = Snow.upcoming,
+					Thickness = 2,
+					Transparency = 0.6,
 				}),
 
-				-- Arrow indicator pointing left (only for non-current worlds)
-				arrow = (not isCurrent) and React.createElement('Frame', {
-					Size = UDim2.new(1, 0, 1, 0),
-					Position = UDim2.new(0.4, 0, 0.5, 0),
-					AnchorPoint = Vector2.new(0, .5),
+				-- Gradient bg
+				bgGradient = React.createElement('Frame', {
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = Snow.mediumBlue,
+					ZIndex = 1,
+				}, {
+					React.createElement('UICorner', { CornerRadius = UDim.new(0.04, 0) }),
+					React.createElement('UIGradient', {
+						Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, Snow.lightBlue),
+							ColorSequenceKeypoint.new(0.5, Snow.mediumBlue),
+							ColorSequenceKeypoint.new(1, Snow.darkBlue),
+						}),
+						Rotation = 45,
+					}),
+				}),
+
+				-- Snowflakes
+				snowflakes = React.createElement(Snowflakes),
+
+				-- Question marks
+				q1 = React.createElement('Frame', {
+					ref = questionRefs[1],
+					Size = UDim2.fromScale(questionSizes[1], questionSizes[1] * 1.2),
+					Position = UDim2.fromScale(0.2, 0.3),
+					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
 					ZIndex = 5,
 				}, {
 					React.createElement(StyledText, {
-						Text = '←',
+						Text = '?',
 						Size = UDim2.fromScale(1, 1),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.5),
+						Thickness = UDim.new(0.2),
 					}),
-				}) or nil,
-			})
-		})
-	})
-end
-
--- Coming Soon world card (aurora/frosted themed)
-function ComingSoonWorld(props: {layoutOrder: number?}?)
-	props = props or {}
-	return React.createElement('Frame', {
-		Size = UDim2.fromScale(1, .32),
-		BackgroundTransparency = 1,
-		LayoutOrder = props.layoutOrder or 999,
-	}, {
-		React.createElement('ImageLabel', {
-			Size = UDim2.fromScale(.9, .9),
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Image = 'rbxassetid://1834016689',
-			BackgroundTransparency = 1,
-			ScaleType = Enum.ScaleType.Crop,
-			ImageColor3 = Color3.new(0.3, 0.3, 0.3),
-		}, {
-			React.createElement(UIStrokeScale, {
-				Thickness = UDim.new(.2),
-				Color = SnowTheme.strokes.dark
-			}),
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(.15)
-			}),
-
-			-- Dark overlay (icy tint)
-			overlay = React.createElement('Frame', {
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = SnowTheme.colors.midnight.darker,
-				BackgroundTransparency = 0.5,
-				ZIndex = 2,
-			}, {
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(.15)
 				}),
-			}),
-
-			-- Inner border frame
-			React.createElement('Frame', {
-				Size = UDim2.fromScale(.965, .91),
-				AnchorPoint = Vector2.new(.5, .5),
-				Position = UDim2.fromScale(.5, .5),
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-			}, {
-				React.createElement(UIStrokeScale, {
-					Thickness = UDim.new(.27),
-					Color = SnowTheme.strokes.dark,
-					Transparency = .7
-				}),
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(.12)
-				}),
-			}),
-
-			-- Big fancy "COMING SOON!" text (frosted violet themed)
-			title = React.createElement('Frame', {
-				Size = UDim2.fromScale(.8, .5),
-				Position = UDim2.fromScale(.5, .5),
-				AnchorPoint = Vector2.new(.5, .5),
-				BackgroundTransparency = 1,
-				ZIndex = 4,
-			}, {
-				React.createElement(StyledFrame, {
-					Size = UDim2.fromScale(1, 1),
-					color1 = SnowTheme.colors.frosted.violet,
-					color2 = SnowTheme.colors.frosted.violetLight,
-					cornerRadius = UDim.new(.15),
-					innerCornerRadius = UDim.new(.12),
-					innerScale = .92,
-					thickness = UDim.new(.3),
+				q2 = React.createElement('Frame', {
+					ref = questionRefs[2],
+					Size = UDim2.fromScale(questionSizes[2], questionSizes[2] * 1.2),
+					Position = UDim2.fromScale(0.5, 0.4),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					ZIndex = 5,
 				}, {
 					React.createElement(StyledText, {
-						Text = 'COMING SOON!',
-						Size = UDim2.fromScale(.95, .8),
-						Position = UDim2.fromScale(.5, .5),
-						AnchorPoint = Vector2.new(.5, .5),
-						TextXAlignment = Enum.TextXAlignment.Center,
-						Thickness = UDim.new(.5),
+						Text = '?',
+						Size = UDim2.fromScale(1, 1),
+						Thickness = UDim.new(0.2),
+					}),
+				}),
+				q3 = React.createElement('Frame', {
+					ref = questionRefs[3],
+					Size = UDim2.fromScale(questionSizes[3], questionSizes[3] * 1.2),
+					Position = UDim2.fromScale(0.8, 0.25),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					ZIndex = 5,
+				}, {
+					React.createElement(StyledText, {
+						Text = '?',
+						Size = UDim2.fromScale(1, 1),
+						Thickness = UDim.new(0.2),
+					}),
+				}),
+				q4 = React.createElement('Frame', {
+					ref = questionRefs[4],
+					Size = UDim2.fromScale(questionSizes[4], questionSizes[4] * 1.2),
+					Position = UDim2.fromScale(0.35, 0.65),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					ZIndex = 5,
+				}, {
+					React.createElement(StyledText, {
+						Text = '?',
+						Size = UDim2.fromScale(1, 1),
+						Thickness = UDim.new(0.2),
+					}),
+				}),
+				q5 = React.createElement('Frame', {
+					ref = questionRefs[5],
+					Size = UDim2.fromScale(questionSizes[5], questionSizes[5] * 1.2),
+					Position = UDim2.fromScale(0.7, 0.6),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					ZIndex = 5,
+				}, {
+					React.createElement(StyledText, {
+						Text = '?',
+						Size = UDim2.fromScale(1, 1),
+						Thickness = UDim.new(0.2),
+					}),
+				}),
+
+				-- World 2 badge
+				worldNum = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.2, 0.1),
+					Position = UDim2.fromScale(0.03, 0.03),
+					BackgroundTransparency = 1,
+					ZIndex = 20,
+				}, {
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = Snow.upcoming,
+						color2 = Snow.upcomingLight,
+						cornerRadius = UDim.new(0.35),
+						innerCornerRadius = UDim.new(0.3),
+						innerScale = 0.88,
+						thickness = UDim.new(0.3),
+					}, {
+						React.createElement(StyledText, {
+							Text = 'WORLD 2',
+							Size = UDim2.fromScale(0.88, 0.8),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
+
+				-- Mystery title
+				titleContainer = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.94, 0.18),
+					Position = UDim2.fromScale(0.03, 0.95),
+					AnchorPoint = Vector2.new(0, 1),
+					BackgroundTransparency = 1,
+					ZIndex = 10,
+				}, {
+					title = React.createElement(StyledText, {
+						Text = '??? Mystery World ???',
+						Size = UDim2.fromScale(1, 0.55),
+						Position = UDim2.fromScale(0, 0),
+						Thickness = UDim.new(0.2),
+					}),
+					desc = React.createElement(StyledText, {
+						Text = 'Something new is coming...',
+						Size = UDim2.fromScale(0.7, 0.4),
+						Position = UDim2.fromScale(0, 0.58),
+						Thickness = UDim.new(0.12),
 					}),
 				}),
 			}),
 
-			-- Snowflake decorations
-			snowflakeLeft = React.createElement(StyledText, {
-				Text = '❄',
-				Size = UDim2.fromScale(.15, .3),
-				Position = UDim2.fromScale(.08, .5),
-				AnchorPoint = Vector2.new(.5, .5),
-				Rotation = -15,
-				Thickness = UDim.new(.5),
-				ZIndex = 5,
+			-- Upcoming badge
+			bottomSection = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.2),
+				Position = UDim2.fromScale(0.5, 1),
+				AnchorPoint = Vector2.new(0.5, 1),
+				BackgroundTransparency = 1,
+			}, {
+				upcomingBadge = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.5, 0.8),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+				}, {
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = Snow.upcoming,
+						color2 = Snow.upcomingLight,
+						cornerRadius = UDim.new(0.2),
+						innerCornerRadius = UDim.new(0.15),
+						innerScale = 0.92,
+						thickness = UDim.new(0.25),
+					}, {
+						React.createElement(StyledText, {
+							Text = 'UPCOMING!',
+							Size = UDim2.fromScale(0.9, 0.65),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							TextXAlignment = Enum.TextXAlignment.Center,
+							Thickness = UDim.new(0.25),
+						}),
+					}),
+				}),
 			}),
-
-			snowflakeRight = React.createElement(StyledText, {
-				Text = '❄',
-				Size = UDim2.fromScale(.15, .3),
-				Position = UDim2.fromScale(.92, .5),
-				AnchorPoint = Vector2.new(.5, .5),
-				Rotation = 15,
-				Thickness = UDim.new(.5),
-				ZIndex = 5,
-			}),
-		})
+		}),
 	})
 end
 
-function WorldsApp(props: {onExit: () -> ()})
-	-- Get sorted list of worlds from config
-	local worldsList = worldsConfig.getWorldsList()
+-- Arrow Button
+local function ArrowButton(props: {direction: "left" | "right", onClick: () -> (), enabled: boolean})
+	local isLeft = props.direction == "left"
 
-	-- Build world elements
-	local worldElements = {}
+	return React.createElement(StyledButton, {
+		Size = UDim2.fromScale(0.08, 0.1),
+		Position = UDim2.fromScale(isLeft and 0.01 or 0.99, 0.48),
+		AnchorPoint = Vector2.new(isLeft and 0 or 1, 0.5),
+		onClick = props.enabled and props.onClick or nil,
+	}, {
+		React.createElement(StyledFrame, {
+			Size = UDim2.fromScale(1, 1),
+			color1 = props.enabled and Snow.ice or Snow.mediumBlue,
+			color2 = props.enabled and Snow.frost or Snow.lightBlue,
+			cornerRadius = UDim.new(0.25),
+			innerCornerRadius = UDim.new(0.2),
+			innerScale = 0.9,
+			thickness = UDim.new(0.25),
+		}, {
+			React.createElement(StyledText, {
+				Text = isLeft and '<' or '>',
+				Size = UDim2.fromScale(0.6, 0.6),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.25),
+			}),
+		}),
+	})
+end
 
-	-- Add UIListLayout first
-	worldElements.layout = React.createElement('UIListLayout', {
-		FillDirection = Enum.FillDirection.Vertical,
+-- Page Dots
+local function PageDots(props: {currentPage: number, totalPages: number})
+	local dots = {}
+
+	dots.layout = React.createElement('UIListLayout', {
+		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		Padding = UDim.new(0.05),
-		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0.02, 0),
 	})
 
-	-- Add each world from config (in order: Hill Climb = 1, Spiral = 2)
-	for i, world in ipairs(worldsList) do
-		local isCurrent = currentWorld and currentWorld.id == world.id
-		local isNew = isWorldNewlyUnlocked(world.id)
-		worldElements[world.id] = React.createElement(World, {
-			worldId = world.id,
-			name = world.name,
-			image = world.image,
-			isCurrent = isCurrent,
-			isNewlyUnlocked = isNew,
-			layoutOrder = world.order,
-			key = world.id,
+	for i = 1, props.totalPages do
+		local isActive = i == props.currentPage
+		dots["dot" .. i] = React.createElement('Frame', {
+			Size = UDim2.fromScale(isActive and 0.12 or 0.06, isActive and 0.5 or 0.35),
+			BackgroundColor3 = isActive and Snow.frost or Snow.lightBlue,
+			LayoutOrder = i,
+		}, {
+			React.createElement('UICorner', { CornerRadius = UDim.new(1, 0) }),
 		})
 	end
 
-	-- Add coming soon placeholder (last)
-	worldElements.comingSoon = React.createElement(ComingSoonWorld, {
-		layoutOrder = 999,
+	return React.createElement('Frame', {
+		Size = UDim2.fromScale(0.25, 0.04),
+		Position = UDim2.fromScale(0.5, 0.97),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundTransparency = 1,
+	}, dots)
+end
+
+function WorldsApp(props: {onExit: () -> ()})
+	local worldsList = worldsConfig.getWorldsList()
+	local totalPages = #worldsList + 1
+
+	local currentPage, setCurrentPage = React.useState(1)
+
+	local function goLeft()
+		if currentPage > 1 then
+			setCurrentPage(currentPage - 1)
+		end
+	end
+
+	local function goRight()
+		if currentPage < totalPages then
+			setCurrentPage(currentPage + 1)
+		end
+	end
+
+	local pages = {}
+	for i, world in ipairs(worldsList) do
+		pages["world_" .. world.id] = React.createElement(WorldPage, {
+			world = world,
+			visible = currentPage == i,
+			key = world.id,
+		})
+	end
+	pages.upcoming = React.createElement(UpcomingPage, {
+		visible = currentPage == totalPages,
+		key = "upcoming",
 	})
 
 	return React.createElement('Frame', {
 		key = 'root',
-		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		AnchorPoint = Vector2.new(.5, .5),
-		Size = UDim2.fromScale(.55, .65),
-		Position = UDim2.fromScale(.5, .5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromScale(0.75, 0.85),
+		Position = UDim2.fromScale(0.5, 0.5),
 		BackgroundTransparency = 1,
 	}, {
-		-- Main panel (icy blue themed)
-		React.createElement(StyledFrame, {
+		sizeConstraint = React.createElement('UISizeConstraint', {
+			MaxSize = Vector2.new(900, 600),
+		}),
+
+		-- Main panel
+		panel = React.createElement(StyledFrame, {
 			Size = UDim2.fromScale(1, 1),
-			color1 = SnowTheme.colors.midnight.light,
-			color2 = SnowTheme.colors.midnight.medium,
-			cornerRadius = UDim.new(.05),
-			innerCornerRadius = UDim.new(.05),
-			innerScale = 1,
-			thickness = UDim.new(.17)
+			color1 = Snow.darkBlue,
+			color2 = Snow.mediumBlue,
+			cornerRadius = UDim.new(0.03),
+			innerCornerRadius = UDim.new(0.025),
+			innerScale = 0.99,
+			thickness = UDim.new(0.06)
 		}, {
-			title = React.createElement(StyledText, {
-				Size = UDim2.fromScale(.5, .1),
-				Position = UDim2.fromScale(0.05, 0),
-				AnchorPoint = Vector2.new(0, .5),
-				Text = '❄ Worlds!'
-			}),
-
-			image = React.createElement('ImageLabel', {
+			-- Header
+			header = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.12),
 				BackgroundTransparency = 1,
-				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.1, .1),
-				Position = UDim2.fromScale(-0.01, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				Image = img.globe
+				ZIndex = 5,
+			}, {
+				icon = React.createElement('ImageLabel', {
+					BackgroundTransparency = 1,
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.75, 0.75),
+					Position = UDim2.fromScale(0.03, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Image = img.globe,
+				}),
+				title = React.createElement(StyledText, {
+					Size = UDim2.fromScale(0.3, 0.6),
+					Position = UDim2.fromScale(0.1, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Text = 'Worlds',
+					Thickness = UDim.new(0.25),
+				}),
+				line = React.createElement('Frame', {
+					Size = UDim2.new(0.94, 0, 0, 1),
+					Position = UDim2.fromScale(0.5, 1),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = Snow.frost,
+					BackgroundTransparency = 0.7,
+					BorderSizePixel = 0,
+				}),
 			}),
 
-			-- Close button (icy blue themed)
+			-- Close button
 			exit = React.createElement(StyledButton, {
 				SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				Size = UDim2.fromScale(.15, .15),
-				Position = UDim2.fromScale(1, 0),
-				AnchorPoint = Vector2.new(.5, .5),
-				Rotation = 45,
-				onClick = props.onExit
+				Size = UDim2.fromScale(0.1, 0.1),
+				Position = UDim2.fromScale(0.98, 0.01),
+				AnchorPoint = Vector2.new(1, 0),
+				onClick = props.onExit,
+				ZIndex = 10,
 			}, {
 				React.createElement(StyledFrame, {
 					Size = UDim2.fromScale(1, 1),
-					color1 = SnowTheme.colors.icyBlue.medium,
-					color2 = SnowTheme.colors.icyBlue.light,
-					thickness = UDim.new(1),
-					cornerRadius = UDim.new(.2),
-					innerCornerRadius = UDim.new(.2),
-					innerScale = .8
+					color1 = Snow.closeRed,
+					color2 = Snow.closeRedLight,
+					thickness = UDim.new(0.4),
+					cornerRadius = UDim.new(0.25),
+					innerCornerRadius = UDim.new(0.2),
+					innerScale = 0.9
 				}, {
 					React.createElement(StyledText, {
-						Size = UDim2.fromScale(1, 1),
+						Size = UDim2.fromScale(0.6, 0.6),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
 						Text = 'X',
-						Rotation = -45,
-						Thickness = UDim.new(.7)
+						Thickness = UDim.new(0.25)
 					})
 				})
 			}),
 
-			-- Scrolling content (icy scrollbar)
-			React.createElement('ScrollingFrame', {
-				Size = UDim2.fromScale(1, .9),
-				Position = UDim2.fromScale(0, .05),
+			-- Content
+			content = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.88, 0.84),
+				Position = UDim2.fromScale(0.5, 0.56),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollBarThickness = 6,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollBarImageColor3 = SnowTheme.colors.icyBlue.medium,
-				BorderSizePixel = 0,
-			}, worldElements)
-		})
+				ClipsDescendants = true,
+			}, pages),
+
+			-- Arrows
+			leftArrow = React.createElement(ArrowButton, {
+				direction = "left",
+				onClick = goLeft,
+				enabled = currentPage > 1,
+			}),
+			rightArrow = React.createElement(ArrowButton, {
+				direction = "right",
+				onClick = goRight,
+				enabled = currentPage < totalPages,
+			}),
+
+			-- Dots
+			pageDots = React.createElement(PageDots, {
+				currentPage = currentPage,
+				totalPages = totalPages,
+			}),
+		}),
 	})
 end
 

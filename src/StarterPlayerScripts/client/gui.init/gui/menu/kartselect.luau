@@ -79,19 +79,14 @@ export type UnlockRequirement = {
 }
 
 local UNLOCK_REQUIREMENTS: {[string]: UnlockRequirement} = {
-	offroad = {
+	
+	Aqua = {
 		type = "playtime",
 		value = 50,
-		description = "Play for 50 minutes",
-		icon = "⏱️",
-	},
-	magma = {
-		type = "playtime",
-		value = 100,
 		description = "Play for 100 minutes",
 		icon = "⏱️",
 	},
-	taxi = {
+	offRoad = {
 		type = "daily",
 		value = 2,
 		description = "Claim Day 2 reward",
@@ -103,13 +98,13 @@ local UNLOCK_REQUIREMENTS: {[string]: UnlockRequirement} = {
 		description = "Claim Day 7 reward",
 		icon = "📅",
 	},
-	lambo = {
+	Lambo = {
 		type = "wins",
 		value = 10,
 		description = "Win 10 races",
 		icon = "🏆",
 	},
-	cyber = {
+	Tesla = {
 		type = "wins",
 		value = 15,
 		description = "Win 15 races",
@@ -117,7 +112,7 @@ local UNLOCK_REQUIREMENTS: {[string]: UnlockRequirement} = {
 	},
 	police = {
 		type = "group",
-		value = 34720562,
+		value = 687975129,
 		description = "Join our Roblox group",
 		icon = "👥",
 	},
@@ -755,7 +750,7 @@ local function KartDetailPanel(props: {
 
 		-- Detail panel (responsive sizing, snow themed)
 		panel = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.85, 0.75),
+			Size = UDim2.fromScale(0.25, 0.75),
 			Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = Color3.fromRGB(60, 90, 120),
@@ -763,15 +758,8 @@ local function KartDetailPanel(props: {
 		}, {
 			React.createElement("UICorner", { CornerRadius = UDim.new(0.02, 8) }),
 			React.createElement("UIStroke", { Thickness = 3, Color = rarityColors.stroke }),
-			React.createElement("UISizeConstraint", {
-				MinSize = Vector2.new(280, 350),
-				MaxSize = Vector2.new(450, 520),
-			}),
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 0.85,
-				AspectType = Enum.AspectType.ScaleWithParentSize,
-				DominantAxis = Enum.DominantAxis.Height,
-			}),
+			
+			
 
 			-- Stop click propagation
 			blocker = React.createElement("TextButton", {
@@ -879,8 +867,8 @@ local function KartDetailPanel(props: {
 
 			-- Unlock requirement (for locked reward karts)
 			unlockInfo = unlockReq and not props.isOwned and React.createElement("Frame", {
-				Size = UDim2.fromScale(0.85, 0.22),
-				Position = UDim2.fromScale(0.5, 0.66),
+				Size = UDim2.fromScale(1.1, 0.65),
+				Position = UDim2.fromScale(1.6, 0.2),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundColor3 = Color3.fromRGB(70, 100, 130),
 				ZIndex = 102,
@@ -1198,9 +1186,11 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				cashItem = shopConfig.getItem("cash_5000")
 			elseif neededAmount <= 15000 then
 				cashItem = shopConfig.getItem("cash_15000")
-			else
-				cashItem = shopConfig.getItem("cash_30000")
-			end
+			elseif neededAmount <= 30000 then
+				cashItem = shopConfig.getItem("cash_30000")			
+          else
+                cashItem = shopConfig.getItem("cash_100000")
+	end
 
 			if cashItem then
 				mps:PromptProductPurchase(ps.LocalPlayer, cashItem.productId)

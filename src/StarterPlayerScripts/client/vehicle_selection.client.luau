@@ -23,11 +23,11 @@ local shopConfig = require(rs.shopConfig)
 
 -- Cash pack product IDs (hardcoded for reliability)
 local CASH_PACKS = {
-	{ threshold = 1000, productId = 3481202987 },   -- $1,000
-	{ threshold = 2500, productId = 3481203184 },   -- $2,500
-	{ threshold = 5000, productId = 3481203367 },   -- $5,000
-	{ threshold = 15000, productId = 3481203576 },  -- $15,000
-	{ threshold = 30000, productId = 3481203729 },  -- $30,000
+	{ threshold = 1000, productId = 3523489391 },   -- $1,000
+	{ threshold = 2500, productId = 3523489758 },   -- $2,500
+	{ threshold = 5000, productId = 3523490092 },   -- $5,000
+	{ threshold = 15000, productId = 3523490843 },  -- $15,000
+	{ threshold = 30000, productId = 3523491411 },  -- $30,000
 }
 
 -- Get appropriate cash pack based on how much more cash is needed

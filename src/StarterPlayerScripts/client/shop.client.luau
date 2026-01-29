@@ -46,20 +46,19 @@ local guiMapping = {
 	-- V2: Karts (Left = BrainRot67, Right = SUPER NewYearRocket)
 	BrainRot67 = { frame = "V2.Left", buyPath = "Buy", pricePath = "Buy.Price" },
 	NewYearRocket = { frame = "V2.Right", buyPath = "Buy", pricePath = "Buy.Price" },
-
 	-- V3: Game Passes (2xCash, 2xWins, Nitro)
 	double_cash = { frame = "V3.2xCash", buyPath = "Buy", pricePath = "Buy.Price" },
 	double_wins = { frame = "V3.2xWins", buyPath = "Buy", pricePath = "Buy.Price" },
 	nitro = { frame = "V3.Nitro", buyPath = "Buy", pricePath = "Buy.Price" },
-
 	-- V4: Cash Packs (Tier1=$1k, Tier2=$2.5k, Tier3=$5k)
 	cash_1000 = { frame = "V4.Tier1", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
 	cash_2500 = { frame = "V4.Tier2", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
 	cash_5000 = { frame = "V4.Tier3", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
-
+	
 	-- V5: Cash Packs (Tier4=$15k, Tier5=$30k)
-	cash_15000 = { frame = "V5.Tier4", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
-	cash_30000 = { frame = "V5.Tier5", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
+	cash_15000 = { frame = "V6.Tier4", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
+	cash_30000 = { frame = "V6.Tier5", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
+	cash_100000 = { frame = "V5", buyPath = "Buy", pricePath = "Buy.Price", cashPath = "Cash" },
 }
 
 -- ═══════════════════════════════════════════════════════════════

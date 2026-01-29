@@ -14,7 +14,7 @@ local dataService = require('./DataService')
 
 local Provider = {}
 
-local GROUP_ID = 34720562  -- ChiefGroup
+local GROUP_ID = 687975129 
 
 -- The reward for joining the group
 local GROUP_REWARD_KART = "police"
@@ -27,7 +27,7 @@ local function isInGroup(player: Player): boolean
 	end
 
 	local success, result = pcall(function()
-		return player:IsInGroup(GROUP_ID)
+		return player:IsInGroupAsync(GROUP_ID)
 	end)
 
 	if success then

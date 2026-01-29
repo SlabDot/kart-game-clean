@@ -20,29 +20,16 @@ export type WorldConfig = {
 local worlds: {[string]: WorldConfig} = {
 	hill_climb = {
 		id = "hill_climb",
-		name = "Hill Climb World",
+		name = "Snowy World",
 		placeId = 80152691411117,
-		image = "rbxassetid://116329212241230",  -- Hill climb background
-		description = "The starting world - climb your way up!",
+		image = "rbxassetid://107490982672054",  -- Snowy world background
+		description = "Race through the snow and climb to the top!",
 		order = 1,
 
 		-- Hill Climb altitude settings
 		baseAltitude = 113.6,    -- Starting point (shows as 0)
 		maxAltitude = 4152,      -- Ending point
 		checkpointCount = 8,     -- Final checkpoint triggers win
-	},
-	spiral = {
-		id = "spiral",
-		name = "Spiral World",
-		placeId = 114662699815952,
-		image = "rbxassetid://129592653420597",  -- Spiral background
-		description = "Spiral your way to victory!",
-		order = 2,
-
-		-- Spiral altitude settings
-		baseAltitude = 41,       -- Starting point (shows as 0)
-		maxAltitude = 4054,      -- Ending point
-		checkpointCount = 9,     -- Checkpoint 9 triggers win
 	},
 }
 
