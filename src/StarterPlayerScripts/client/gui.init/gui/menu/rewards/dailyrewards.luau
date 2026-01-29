@@ -1,6 +1,7 @@
 local rs = game:GetService('ReplicatedStorage').shared
 local ps = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
+local RunService = game:GetService("RunService")
 local React = require(rs.dependencies.ReactLua.React)
 local net = require(rs.network)
 local Trove = require(rs.dependencies.Trove)
@@ -13,98 +14,82 @@ local StyledFrame = require('../../components/styled-frame')
 local StyledText = require('../../components/styled-text')
 local useMotion = require('../../react-hooks/useMotion')
 
--- Timed reward times in minutes (for attribute lookup)
 local TIMED_REWARD_MINUTES = rewards.timedRewardsConfig.times
 
--- Pulsing notification badge showing count (snow themed - icy blue)
-local function NotificationBadge(props: {count: number?})
-	local count = props.count or 0
-	local scale, scaleMotion = useMotion(1)
-	local rotation, rotationMotion = useMotion(0)
+-- Snowy Color Palette
+local Snow = {
+	darkBlue = Color3.fromRGB(25, 35, 55),
+	mediumBlue = Color3.fromRGB(35, 50, 75),
+	lightBlue = Color3.fromRGB(50, 70, 100),
+	frost = Color3.fromRGB(180, 220, 240),
+	ice = Color3.fromRGB(140, 200, 230),
+	snow = Color3.fromRGB(235, 245, 255),
+	snowWhite = Color3.fromRGB(250, 253, 255),
+
+	-- Reward colors (muted, snowy)
+	green = Color3.fromRGB(70, 150, 110),
+	greenLight = Color3.fromRGB(100, 180, 140),
+	gold = Color3.fromRGB(180, 155, 90),
+	goldLight = Color3.fromRGB(210, 190, 130),
+	violet = Color3.fromRGB(110, 90, 160),
+	violetLight = Color3.fromRGB(145, 125, 195),
+	teal = Color3.fromRGB(70, 140, 160),
+	tealLight = Color3.fromRGB(100, 175, 195),
+	pink = Color3.fromRGB(150, 100, 140),
+	pinkLight = Color3.fromRGB(185, 135, 175),
+
+	-- UI
+	closeRed = Color3.fromRGB(180, 100, 110),
+	closeRedLight = Color3.fromRGB(210, 140, 150),
+	claimGreen = Color3.fromRGB(80, 170, 120),
+	claimGreenLight = Color3.fromRGB(115, 200, 155),
+	disabled = Color3.fromRGB(70, 80, 95),
+	disabledLight = Color3.fromRGB(95, 105, 120),
+}
+
+-- Snowflakes animation
+local function Snowflakes()
+	local flakeRefs = {}
+	for i = 1, 12 do
+		flakeRefs[i] = React.useRef(nil) :: {current: Frame?}
+	end
 
 	React.useEffect(function()
-		local running = true
-		local threads: {thread} = {}
-
-		local scaleThread = task.spawn(function()
-			while running do
-				scaleMotion:tween(1.3, { time = 0.4, style = Enum.EasingStyle.Sine })
-				task.wait(0.4)
-				scaleMotion:tween(1, { time = 0.4, style = Enum.EasingStyle.Sine })
-				task.wait(0.4)
+		local startTime = tick()
+		local connection = RunService.RenderStepped:Connect(function()
+			local elapsed = tick() - startTime
+			for i, ref in ipairs(flakeRefs) do
+				if ref.current then
+					local seed = i * 1.8
+					local x = 0.05 + ((i - 1) % 6) * 0.16 + math.sin(elapsed * 0.4 + seed) * 0.02
+					local y = (elapsed * 0.03 + seed * 0.08) % 1.15 - 0.05
+					local alpha = 1 - math.abs(y - 0.5) * 1.8
+					ref.current.Position = UDim2.fromScale(x, y)
+					ref.current.BackgroundTransparency = 0.65 + (1 - math.max(0, alpha)) * 0.35
+				end
 			end
 		end)
-		table.insert(threads, scaleThread)
-
-		local rotationThread = task.spawn(function()
-			while running do
-				rotationMotion:tween(10, { time = 0.15, style = Enum.EasingStyle.Sine })
-				task.wait(0.15)
-				rotationMotion:tween(-10, { time = 0.15, style = Enum.EasingStyle.Sine })
-				task.wait(0.15)
-				rotationMotion:tween(0, { time = 0.1, style = Enum.EasingStyle.Sine })
-				task.wait(0.6)
-			end
-		end)
-		table.insert(threads, rotationThread)
-
-		return function()
-			running = false
-			for _, thread in threads do
-				task.cancel(thread)
-			end
-		end
+		return function() connection:Disconnect() end
 	end, {})
 
-	if count <= 0 then return nil end
-
-	return React.createElement('Frame', {
-		Size = UDim2.fromScale(0.35, 0.7),
-		Position = UDim2.fromScale(1, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundTransparency = 1,
-		ZIndex = 10,
-		Rotation = rotation,
-	}, {
-		React.createElement('UIScale', {
-			Scale = scale,
-		}),
-		circle = React.createElement('Frame', {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(80, 160, 220),
-			ZIndex = 10,
+	local flakes = {}
+	for i = 1, 12 do
+		local size = 0.008 + (i % 3) * 0.004
+		flakes["f" .. i] = React.createElement('Frame', {
+			ref = flakeRefs[i],
+			Size = UDim2.fromScale(size, size * 1.8),
+			Position = UDim2.fromScale(0.1, 0.2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Snow.snowWhite,
+			BackgroundTransparency = 0.7,
+			ZIndex = 20,
 		}, {
-			React.createElement('UIAspectRatioConstraint'),
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(1, 0),
-			}),
-			React.createElement('UIGradient', {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 200)),
-				}),
-				Rotation = 90,
-			}),
-			React.createElement('UIStroke', {
-				Thickness = 2,
-				Color = Color3.fromRGB(200, 230, 255),
-			}),
-			React.createElement('TextLabel', {
-				Size = UDim2.fromScale(0.8, 0.8),
-				Position = UDim2.fromScale(0.5, 0.5),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundTransparency = 1,
-				Text = tostring(count),
-				TextColor3 = Color3.new(1, 1, 1),
-				TextScaled = true,
-				Font = Enum.Font.GothamBlack,
-				ZIndex = 11,
-			}),
-		}),
-	})
+			React.createElement('UICorner', { CornerRadius = UDim.new(1, 0) }),
+		})
+	end
+	return React.createElement(React.Fragment, {}, flakes)
 end
 
--- Play button click sound locally
 local function playClick()
 	local s = SoundService:FindFirstChild("buttonclick")
 	if s and s:IsA("Sound") then
@@ -121,7 +106,6 @@ local function useClaimableTimedRewardsCount()
 			globals.editorSafe(nil, function()
 				local player = ps.LocalPlayer
 				local sessionTime = player:GetAttribute('SessionTime') or 0
-
 				local claimableCount = 0
 				for _, requiredMinutes in TIMED_REWARD_MINUTES do
 					local requiredSeconds = requiredMinutes * 60
@@ -135,12 +119,10 @@ local function useClaimableTimedRewardsCount()
 		end
 
 		checkRewards()
-
 		local connections = {}
 		globals.editorSafe(nil, function()
 			local sessionCnc = ps.LocalPlayer:GetAttributeChangedSignal('SessionTime'):Connect(checkRewards)
 			table.insert(connections, sessionCnc)
-
 			for _, requiredMinutes in TIMED_REWARD_MINUTES do
 				local cnc = ps.LocalPlayer:GetAttributeChangedSignal('claimed_timed_rewards_' .. requiredMinutes):Connect(checkRewards)
 				table.insert(connections, cnc)
@@ -164,8 +146,32 @@ local function formatTime(seconds)
 	return string.format("%02d:%02d:%02d", hours, mins, secs)
 end
 
--- Small reward item (Days 1-5) - square aspect ratio 1
-local function SmallRewardItem(props: {
+-- Notification badge
+local function NotificationBadge(props: {count: number?})
+	local count = props.count or 0
+	if count <= 0 then return nil end
+
+	return React.createElement('Frame', {
+		Size = UDim2.fromScale(0.3, 0.5),
+		Position = UDim2.fromScale(0.95, 0.1),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Snow.ice,
+		ZIndex = 25,
+	}, {
+		React.createElement('UICorner', { CornerRadius = UDim.new(1, 0) }),
+		React.createElement('UIAspectRatioConstraint', { AspectRatio = 1 }),
+		React.createElement(StyledText, {
+			Text = tostring(count),
+			Size = UDim2.fromScale(0.7, 0.7),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Thickness = UDim.new(0.2),
+		}),
+	})
+end
+
+-- Reward Card (Days 1-5)
+local function RewardCard(props: {
 	day: number,
 	image: string,
 	title: string,
@@ -174,434 +180,197 @@ local function SmallRewardItem(props: {
 	isClaimed: boolean,
 	isReady: boolean,
 })
-	local strokeColor = Color3.fromRGB(100, 160, 200) -- Icy blue stroke
-
-	return React.createElement("TextButton", {
-		Size = UDim2.fromScale(0.188, 0.619),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
-		AutoButtonColor = false,
-		[React.Event.Activated] = not props.isClaimed and props.isReady and function()
+	return React.createElement(StyledButton, {
+		Size = UDim2.fromScale(0.17, 0.9),
+		onClick = not props.isClaimed and props.isReady and function()
 			playClick()
 			net.claim_daily_reward:FireServer(props.day)
 		end or nil,
 	}, {
-		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 1,
-		}),
+		React.createElement('UIAspectRatioConstraint', { AspectRatio = 0.85 }),
 
-		React.createElement("UICorner", {
-			CornerRadius = UDim.new(0, 8),
-		}),
-
-		React.createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, props.color1),
-				ColorSequenceKeypoint.new(1, props.color2),
-			}),
-			Rotation = 90,
-		}),
-
-		React.createElement("UIStroke", {
-			Color = strokeColor,
-			Thickness = 3.7,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		card = React.createElement(StyledFrame, {
+			Size = UDim2.fromScale(1, 1),
+			color1 = props.isClaimed and Snow.disabled or props.color1,
+			color2 = props.isClaimed and Snow.disabledLight or props.color2,
+			cornerRadius = UDim.new(0.1),
+			innerCornerRadius = UDim.new(0.08),
+			innerScale = 0.94,
+			thickness = UDim.new(0.15),
 		}, {
-			React.createElement("UIGradient", {
-				Rotation = 90,
+			-- Day label
+			dayLabel = React.createElement(StyledText, {
+				Text = props.isClaimed and "CLAIMED" or (props.isReady and "CLAIM!" or "Day " .. props.day),
+				Size = UDim2.fromScale(0.9, 0.18),
+				Position = UDim2.fromScale(0.5, 0.12),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.2),
 			}),
-		}),
 
-		-- Day label at top
-		dayLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.968, 0.389),
-			Position = UDim2.fromScale(0.499, 0.000),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = props.isClaimed and "CLAIMED" or (props.isReady and "CLAIM!" or "Day " .. props.day),
-			TextColor3 = props.isReady and not props.isClaimed and Color3.fromRGB(10, 255, 6) or (props.isClaimed and Color3.fromRGB(136, 136, 136) or Color3.new(1, 1, 1)),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
+			-- Reward image
+			image = React.createElement('ImageLabel', {
+				Size = UDim2.fromScale(0.7, 0.45),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Image = props.image,
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
 			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
 
-		-- Reward image
-		rewardImage = React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(0.872, 0.941),
-			Position = UDim2.fromScale(0.496, 0.478),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Image = props.image,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
+			-- Title
+			title = React.createElement(StyledText, {
+				Text = props.title,
+				Size = UDim2.fromScale(0.9, 0.16),
+				Position = UDim2.fromScale(0.5, 0.88),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.18),
 			}),
-			React.createElement("UICorner", {
-				CornerRadius = UDim.new(0.15, 0),
-			}),
-		}),
 
-		-- Reward title at bottom
-		titleLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.968, 0.389),
-			Position = UDim2.fromScale(0.499, 0.805),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = props.title,
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
+			-- Ready glow
+			props.isReady and not props.isClaimed and React.createElement('Frame', {
+				Size = UDim2.fromScale(1.05, 1.05),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				ZIndex = 0,
+			}, {
+				React.createElement('UICorner', { CornerRadius = UDim.new(0.1, 0) }),
+				React.createElement('UIStroke', {
+					Color = Snow.claimGreen,
+					Thickness = 2,
+					Transparency = 0.3,
+				}),
+			}) or nil,
 		}),
 	})
 end
 
--- Day 6 large item (aspect ratio 1.96) - Snow themed (frosted violet)
-local function Day6Item(props: {
+-- Large Reward Card (Days 6-7)
+local function LargeRewardCard(props: {
+	day: number,
 	isClaimed: boolean,
 	isReady: boolean,
+	isDay7: boolean,
 })
-	local strokeColor = Color3.fromRGB(140, 170, 210) -- Icy blue stroke
+	local color1 = props.isDay7 and Snow.teal or Snow.violet
+	local color2 = props.isDay7 and Snow.tealLight or Snow.violetLight
 
-	return React.createElement("TextButton", {
-		Size = UDim2.fromScale(0.485, 0.794),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
-		AutoButtonColor = false,
-		[React.Event.Activated] = not props.isClaimed and props.isReady and function()
+	return React.createElement(StyledButton, {
+		Size = UDim2.fromScale(0.35, 0.9),
+		onClick = not props.isClaimed and props.isReady and function()
 			playClick()
-			net.claim_daily_reward:FireServer(6)
+			net.claim_daily_reward:FireServer(props.day)
 		end or nil,
 	}, {
-		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 1.96,
-		}),
+		React.createElement('UIAspectRatioConstraint', { AspectRatio = 1.6 }),
 
-		React.createElement("UICorner", {
-			CornerRadius = UDim.new(0, 8),
-		}),
-
-		React.createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 80, 180)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 130, 220)),
-			}),
-			Rotation = 90,
-		}),
-
-		React.createElement("UIStroke", {
-			Color = strokeColor,
-			Thickness = 3.7,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		card = React.createElement(StyledFrame, {
+			Size = UDim2.fromScale(1, 1),
+			color1 = props.isClaimed and Snow.disabled or color1,
+			color2 = props.isClaimed and Snow.disabledLight or color2,
+			cornerRadius = UDim.new(0.08),
+			innerCornerRadius = UDim.new(0.06),
+			innerScale = 0.95,
+			thickness = UDim.new(0.1),
 		}, {
-			React.createElement("UIGradient", {
-				Rotation = 90,
+			-- Day label
+			dayLabel = React.createElement(StyledText, {
+				Text = props.isClaimed and "CLAIMED" or (props.isReady and "CLAIM!" or "Day " .. props.day),
+				Size = UDim2.fromScale(0.9, 0.2),
+				Position = UDim2.fromScale(0.5, 0.12),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.22),
 			}),
-		}),
 
-		-- Day label
-		dayLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.875, 0.616),
-			Position = UDim2.fromScale(0.500, 0.020),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = props.isClaimed and "CLAIMED" or (props.isReady and "CLAIM!" or "DAY 6"),
-			TextColor3 = props.isReady and not props.isClaimed and Color3.fromRGB(10, 255, 6) or Color3.fromRGB(136, 136, 136),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
-
-		-- Money image (left)
-		moneyImage = React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(0.474, 0.977),
-			Position = UDim2.fromScale(0.255, 0.441),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Image = "rbxassetid://75796066448245",
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-			React.createElement("UICorner", {
-				CornerRadius = UDim.new(0.15, 0),
-			}),
-		}),
-
-		-- Skip image (right)
-		skipImage = React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(0.312, 0.618),
-			Position = UDim2.fromScale(0.761, 0.456),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Image = "rbxassetid://130231962816306",
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-			React.createElement("UICorner", {
-				CornerRadius = UDim.new(0.15, 0),
-			}),
-			-- Second skip image
-			React.createElement("ImageLabel", {
-				Size = UDim2.fromScale(1, 1),
-				Position = UDim2.fromScale(0.742, 0.490),
+			-- Content for Day 6
+			not props.isDay7 and React.createElement('Frame', {
+				Size = UDim2.fromScale(0.9, 0.55),
+				Position = UDim2.fromScale(0.5, 0.52),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				ZIndex = 5,
-				Image = "rbxassetid://130231962816306",
 			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 1,
+				React.createElement('UIListLayout', {
+					FillDirection = Enum.FillDirection.Horizontal,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					Padding = UDim.new(0.05),
 				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0.15, 0),
+				moneyImg = React.createElement('ImageLabel', {
+					Size = UDim2.fromScale(0.4, 1),
+					Image = "rbxassetid://75796066448245",
+					BackgroundTransparency = 1,
+					ScaleType = Enum.ScaleType.Fit,
+					LayoutOrder = 1,
 				}),
-			}),
-		}),
+				plus = React.createElement(StyledText, {
+					Text = '+',
+					Size = UDim2.fromScale(0.15, 0.5),
+					Thickness = UDim.new(0.2),
+					LayoutOrder = 2,
+				}),
+				skipImg = React.createElement('ImageLabel', {
+					Size = UDim2.fromScale(0.3, 0.8),
+					Image = "rbxassetid://130231962816306",
+					BackgroundTransparency = 1,
+					ScaleType = Enum.ScaleType.Fit,
+					LayoutOrder = 3,
+				}),
+			}) or nil,
 
-		-- Plus sign
-		plusLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.614, 0.612),
-			Position = UDim2.fromScale(0.531, 0.422),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = "+",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
+			not props.isDay7 and React.createElement(StyledText, {
+				Text = '$5,000 + 3 Skips',
+				Size = UDim2.fromScale(0.9, 0.18),
+				Position = UDim2.fromScale(0.5, 0.88),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.18),
+			}) or nil,
 
-		-- Money label
-		moneyLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.416, 0.296),
-			Position = UDim2.fromScale(0.255, 0.758),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = "$5,000",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
+			-- Content for Day 7 (Mystery)
+			props.isDay7 and React.createElement('ImageLabel', {
+				Size = UDim2.fromScale(0.6, 0.55),
+				Position = UDim2.fromScale(0.5, 0.52),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Image = "rbxassetid://74226899409296",
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+			}, {
+				React.createElement(StyledText, {
+					Text = '???',
+					Size = UDim2.fromScale(0.6, 0.4),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Thickness = UDim.new(0.2),
+				}),
+			}) or nil,
 
-		-- Skips label
-		skipsLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.414, 0.344),
-			Position = UDim2.fromScale(0.759, 0.775),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = "+3 Skips",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
-	})
-end
+			props.isDay7 and React.createElement(StyledText, {
+				Text = props.isClaimed and 'Airplane!' or 'Mystery Reward',
+				Size = UDim2.fromScale(0.9, 0.18),
+				Position = UDim2.fromScale(0.5, 0.88),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Thickness = UDim.new(0.18),
+			}) or nil,
 
--- Day 7 mystery item (aurora borealis gradient - snow themed, aspect ratio 1.96)
-local function Day7Item(props: {
-	isClaimed: boolean,
-	isReady: boolean,
-})
-	-- Aurora borealis gradient for snow theme
-	local auroraGradient = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 180)),
-		ColorSequenceKeypoint.new(0.25, Color3.fromRGB(120, 200, 230)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 180, 255)),
-		ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 150, 230)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 170, 255)),
-	})
-
-	return React.createElement("TextButton", {
-		Size = UDim2.fromScale(0.485, 0.794),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
-		AutoButtonColor = false,
-		[React.Event.Activated] = not props.isClaimed and props.isReady and function()
-			playClick()
-			net.claim_daily_reward:FireServer(7)
-		end or nil,
-	}, {
-		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 1.96,
-		}),
-
-		React.createElement("UICorner", {
-			CornerRadius = UDim.new(0, 8),
-		}),
-
-		React.createElement("UIGradient", {
-			Color = auroraGradient,
-			Rotation = 24,
-		}),
-
-		React.createElement("UIStroke", {
-			Color = Color3.fromRGB(180, 210, 240),
-			Thickness = 3.7,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		}, {
-			React.createElement("UIGradient", {
-				Color = auroraGradient,
-				Rotation = 24,
-			}),
-		}),
-
-		-- Day label
-		dayLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.875, 0.616),
-			Position = UDim2.fromScale(0.500, 0.020),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = props.isClaimed and "CLAIMED" or (props.isReady and "CLAIM!" or "DAY 7"),
-			TextColor3 = props.isReady and not props.isClaimed and Color3.fromRGB(10, 255, 6) or Color3.fromRGB(136, 136, 136),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
-
-		-- Hidden reward image (only shown when claimed)
-		props.isClaimed and React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(1.012, 2.008),
-			Position = UDim2.fromScale(0.510, 0.529),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 0,
-			Image = "rbxassetid://88247360504590",
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-			React.createElement("UICorner", {
-				CornerRadius = UDim.new(0.15, 0),
-			}),
-		}),
-
-		-- Mystery box image
-		mysteryImage = React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(1.012, 2.008),
-			Position = UDim2.fromScale(0.510, 0.529),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Image = "rbxassetid://74226899409296",
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-			React.createElement("UICorner", {
-				CornerRadius = UDim.new(0.15, 0),
-			}),
-			-- ??? text
-			React.createElement("TextLabel", {
-				Size = UDim2.fromScale(0.551, 0.408),
-				Position = UDim2.fromScale(0.487, 0.509),
+			-- Ready glow
+			props.isReady and not props.isClaimed and React.createElement('Frame', {
+				Size = UDim2.fromScale(1.03, 1.03),
+				Position = UDim2.fromScale(0.5, 0.5),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				ZIndex = 7,
-				Text = "???",
-				TextColor3 = Color3.new(1, 1, 1),
-				TextScaled = true,
-				Font = Enum.Font.FredokaOne,
+				ZIndex = 0,
 			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 2.62,
+				React.createElement('UICorner', { CornerRadius = UDim.new(0.08, 0) }),
+				React.createElement('UIStroke', {
+					Color = Snow.claimGreen,
+					Thickness = 2,
+					Transparency = 0.3,
 				}),
-				React.createElement("UIGradient", {
-					Color = auroraGradient,
-					Rotation = 24,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(200, 230, 255),
-					Thickness = 1.2,
-				}, {
-					React.createElement("UIGradient", {
-						Rotation = -17,
-					}),
-				}),
-			}),
-		}),
-
-		-- Airplane label (hidden until claimed)
-		props.isClaimed and React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.773, 0.392),
-			Position = UDim2.fromScale(0.500, 0.910),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = "Airplane!",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 2.62,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
+			}) or nil,
 		}),
 	})
 end
@@ -610,13 +379,10 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 	local timedRewardsCount = useClaimableTimedRewardsCount()
 	local timeToNextDay, setTimeToNextDay = React.useState(0)
 	local streak, setStreak = React.useState(0)
-	local claimed1, setClaimed1 = React.useState(false)
-	local claimed2, setClaimed2 = React.useState(false)
-	local claimed3, setClaimed3 = React.useState(false)
-	local claimed4, setClaimed4 = React.useState(false)
-	local claimed5, setClaimed5 = React.useState(false)
-	local claimed6, setClaimed6 = React.useState(false)
-	local claimed7, setClaimed7 = React.useState(false)
+	local claimed = {}
+	for i = 1, 7 do
+		claimed[i], claimed["set" .. i] = React.useState(false)
+	end
 
 	React.useEffect(function()
 		local maid = Trove.new()
@@ -625,30 +391,13 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "current_join_streak", function(newStreak: number)
 				setStreak(newStreak or 0)
 			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_1", function(claimed: boolean)
-				setClaimed1(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_2", function(claimed: boolean)
-				setClaimed2(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_3", function(claimed: boolean)
-				setClaimed3(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_4", function(claimed: boolean)
-				setClaimed4(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_5", function(claimed: boolean)
-				setClaimed5(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_6", function(claimed: boolean)
-				setClaimed6(claimed == true)
-			end))
-			maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_7", function(claimed: boolean)
-				setClaimed7(claimed == true)
-			end))
+			for i = 1, 7 do
+				maid:Add(Observers.observeAttribute(ps.LocalPlayer, "claimed_daily_rewards_" .. i, function(claimedVal: boolean)
+					claimed["set" .. i](claimedVal == true)
+				end))
+			end
 		end)
 
-		-- Timer for next day countdown
 		local running = true
 		maid:Add(function() running = false end)
 		task.spawn(function()
@@ -659,571 +408,270 @@ local function DailyRewardsApp(props: {onExit: ()->(), onTimeButton: ()->()})
 					year = todayDate.year,
 					month = todayDate.month,
 					day = todayDate.day + 1,
-					hour = 0,
-					min = 0,
-					sec = 0,
+					hour = 0, min = 0, sec = 0,
 				})
 				setTimeToNextDay(math.max(0, tomorrowMidnight - now))
 				task.wait(1)
 			end
 		end)
 
-		return function()
-			maid:Destroy()
-		end
+		return function() maid:Destroy() end
 	end, {})
 
-	return React.createElement("Frame", {
-		Size = UDim2.fromScale(0.518, 0.477),
-		Position = UDim2.fromScale(0.5, 0.5),
+	return React.createElement('Frame', {
+		key = 'root',
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
+		Size = UDim2.fromScale(0.7, 0.65),
+		Position = UDim2.fromScale(0.5, 0.5),
+		BackgroundTransparency = 1,
 	}, {
-		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 1.67,
+		sizeConstraint = React.createElement('UISizeConstraint', {
+			MaxSize = Vector2.new(900, 550),
 		}),
 
-		React.createElement("UICorner", {
-			CornerRadius = UDim.new(0, 8),
-		}),
-
-		-- Snow themed icy blue gradient
-		React.createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 80, 120)),
-				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(40, 70, 110)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 55, 90)),
-			}),
-			Rotation = -90,
-		}),
-
-		React.createElement("UIStroke", {
-			Color = Color3.fromRGB(100, 160, 200),
-			Thickness = 5.1,
-		}),
-
-		-- Calendar icon
-		calendarIcon = React.createElement("ImageLabel", {
-			Size = UDim2.fromScale(0.102, 0.187),
-			Position = UDim2.fromScale(-0.046, -0.102),
-			BackgroundTransparency = 1,
-			Image = "rbxassetid://113553245769912",
+		-- Main panel
+		panel = React.createElement(StyledFrame, {
+			Size = UDim2.fromScale(1, 1),
+			color1 = Snow.darkBlue,
+			color2 = Snow.mediumBlue,
+			cornerRadius = UDim.new(0.025),
+			innerCornerRadius = UDim.new(0.02),
+			innerScale = 0.99,
+			thickness = UDim.new(0.05),
 		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-		}),
+			snowflakes = React.createElement(Snowflakes),
 
-		-- Title "Daily"
-		titleLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.308, 0.164),
-			Position = UDim2.fromScale(0.179, -0.020),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Text = "Daily",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 4,
-			}),
-		}),
-
-		-- Close button (snow themed - icy blue)
-		closeButton = React.createElement("TextButton", {
-			Size = UDim2.fromScale(0.200, 0.248),
-			Position = UDim2.fromScale(1.003, -0.010),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Rotation = 45,
-			Text = "",
-			[React.Event.Activated] = function()
-				playClick()
-				props.onExit()
-			end,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 1,
-			}),
-			React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.fromRGB(100, 160, 210),
+			-- Header
+			header = React.createElement('Frame', {
+				Size = UDim2.fromScale(1, 0.14),
+				BackgroundTransparency = 1,
+				ZIndex = 5,
 			}, {
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0.2, 0),
+				-- Calendar icon
+				icon = React.createElement('ImageLabel', {
+					BackgroundTransparency = 1,
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.75, 0.75),
+					Position = UDim2.fromScale(0.03, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Image = "rbxassetid://113553245769912",
 				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(200, 230, 255),
-					Thickness = 4,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+
+				-- Title
+				title = React.createElement(StyledText, {
+					Size = UDim2.fromScale(0.2, 0.6),
+					Position = UDim2.fromScale(0.1, 0.5),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Text = 'Daily Rewards',
+					Thickness = UDim.new(0.22),
 				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 180, 230)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 120, 170)),
-					}),
-					Rotation = 90,
-				}),
-				React.createElement("Frame", {
-					Size = UDim2.fromScale(0.8, 0.8),
-					Position = UDim2.fromScale(0.496, 0.503),
+
+				-- Tab buttons
+				tabs = React.createElement('Frame', {
+					Size = UDim2.fromScale(0.3, 0.7),
+					Position = UDim2.fromScale(0.65, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = Color3.fromRGB(70, 130, 180),
-					ZIndex = 10,
+					BackgroundTransparency = 1,
 				}, {
-					React.createElement("UICorner", {
-						CornerRadius = UDim.new(0.2, 0),
+					React.createElement('UIListLayout', {
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						Padding = UDim.new(0.03),
 					}),
-					React.createElement("UIGradient", {
-						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 160, 210)),
-							ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 100, 150)),
-						}),
-						Rotation = 90,
-					}),
-					React.createElement("TextLabel", {
-						Size = UDim2.fromScale(1.082, 1),
-						Position = UDim2.fromScale(-0.050, 0.009),
-						BackgroundTransparency = 1,
-						Rotation = -45,
-						Text = "X",
-						TextColor3 = Color3.new(1, 1, 1),
-						TextScaled = true,
-						Font = Enum.Font.FredokaOne,
+
+					-- Time tab
+					timeTab = React.createElement(StyledButton, {
+						Size = UDim2.fromScale(0.48, 1),
+						LayoutOrder = 1,
+						onClick = function()
+							playClick()
+							props.onTimeButton()
+						end,
 					}, {
-						React.createElement("UIStroke", {
-							Color = Color3.fromRGB(40, 80, 120),
-							Thickness = 2.24,
+						React.createElement(StyledFrame, {
+							Size = UDim2.fromScale(1, 1),
+							color1 = Snow.lightBlue,
+							color2 = Snow.mediumBlue,
+							cornerRadius = UDim.new(0.2),
+							innerCornerRadius = UDim.new(0.15),
+							innerScale = 0.9,
+							thickness = UDim.new(0.25),
+						}, {
+							React.createElement(StyledText, {
+								Text = 'Time',
+								Size = UDim2.fromScale(0.8, 0.6),
+								Position = UDim2.fromScale(0.5, 0.5),
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Thickness = UDim.new(0.2),
+							}),
+						}),
+						badge = React.createElement(NotificationBadge, { count = timedRewardsCount }),
+					}),
+
+					-- Daily tab (active)
+					dailyTab = React.createElement('Frame', {
+						Size = UDim2.fromScale(0.48, 1),
+						BackgroundTransparency = 1,
+						LayoutOrder = 2,
+					}, {
+						React.createElement(StyledFrame, {
+							Size = UDim2.fromScale(1, 1),
+							color1 = Snow.ice,
+							color2 = Snow.frost,
+							cornerRadius = UDim.new(0.2),
+							innerCornerRadius = UDim.new(0.15),
+							innerScale = 0.9,
+							thickness = UDim.new(0.25),
+						}, {
+							React.createElement(StyledText, {
+								Text = 'Daily',
+								Size = UDim2.fromScale(0.8, 0.6),
+								Position = UDim2.fromScale(0.5, 0.5),
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Thickness = UDim.new(0.2),
+							}),
 						}),
 					}),
 				}),
-			}),
-		}),
 
-		-- Tab buttons (Daily, Time)
-		tabButtons = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.533, 0.146),
-			Position = UDim2.fromScale(0.680, -0.019),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-		}, {
-			React.createElement("UIListLayout", {
-				FillDirection = Enum.FillDirection.Horizontal,
-				Padding = UDim.new(0.050, 0),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-
-			-- Time button (snow themed - inactive state)
-			timeButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.423, 1.346),
-				BackgroundColor3 = Color3.fromRGB(60, 90, 120),
-				BorderSizePixel = 0,
-				LayoutOrder = 1,
-				[React.Event.Activated] = function()
-					playClick()
-					props.onTimeButton()
-				end,
-			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 3.04,
-				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0, 8),
-				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 110, 140)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 75, 100)),
-					}),
-					Rotation = 90,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(100, 140, 180),
-					Thickness = 3.7,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.686, 0.842),
-					Position = UDim2.fromScale(0.493, 0.491),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
-					Text = "Time",
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.FredokaOne,
+				-- Close button
+				exit = React.createElement(StyledButton, {
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					Size = UDim2.fromScale(0.75, 0.75),
+					Position = UDim2.fromScale(0.97, 0.5),
+					AnchorPoint = Vector2.new(1, 0.5),
+					onClick = function()
+						playClick()
+						props.onExit()
+					end,
 				}, {
-					React.createElement("UIAspectRatioConstraint", {
-						AspectRatio = 2.74,
-					}),
-					React.createElement("UIStroke", {
-						Color = Color3.fromRGB(40, 70, 100),
-						Thickness = 3.1,
+					React.createElement(StyledFrame, {
+						Size = UDim2.fromScale(1, 1),
+						color1 = Snow.closeRed,
+						color2 = Snow.closeRedLight,
+						thickness = UDim.new(0.35),
+						cornerRadius = UDim.new(0.25),
+						innerCornerRadius = UDim.new(0.2),
+						innerScale = 0.9,
+					}, {
+						React.createElement(StyledText, {
+							Size = UDim2.fromScale(0.55, 0.55),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Text = 'X',
+							Thickness = UDim.new(0.25),
+						}),
 					}),
 				}),
-				React.createElement(NotificationBadge, {
-					count = timedRewardsCount
-				}),
-			}),
 
-			-- Daily button (active - snow themed icy blue)
-			dailyButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.423, 1.346),
-				BackgroundColor3 = Color3.fromRGB(80, 160, 220),
-				BorderSizePixel = 0,
-				LayoutOrder = 2,
-			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 3.04,
-				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0, 8),
-				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 200, 255)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 200)),
-					}),
-					Rotation = 90,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(180, 220, 255),
-					Thickness = 3.7,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.686, 0.842),
-					Position = UDim2.fromScale(0.493, 0.491),
+				-- Header line
+				line = React.createElement('Frame', {
+					Size = UDim2.new(0.94, 0, 0, 1),
+					Position = UDim2.fromScale(0.5, 1),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
-					Text = "Daily",
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.FredokaOne,
-				}, {
-					React.createElement("UIAspectRatioConstraint", {
-						AspectRatio = 2.74,
-					}),
-					React.createElement("UIStroke", {
-						Color = Color3.fromRGB(40, 80, 120),
-						Thickness = 3.1,
-					}),
+					BackgroundColor3 = Snow.frost,
+					BackgroundTransparency = 0.7,
+					BorderSizePixel = 0,
 				}),
 			}),
-		}),
 
-		-- Content area with reward items
-		contentArea = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.900, 0.871),
-			Position = UDim2.fromScale(0.500, 0.485),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = -1,
-		}, {
-			React.createElement("UIListLayout", {
-				Padding = UDim.new(-0.040, 0),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-
-			-- Top row (Days 1-5)
-			topRow = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 0.518),
+			-- Content area
+			content = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.94, 0.7),
+				Position = UDim2.fromScale(0.5, 0.52),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				LayoutOrder = 1,
 			}, {
-				React.createElement("UIListLayout", {
-					FillDirection = Enum.FillDirection.Horizontal,
-					Padding = UDim.new(0.030, 0),
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
+				React.createElement('UIListLayout', {
+					Padding = UDim.new(0.03),
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				}),
 
-				-- Snow themed reward card colors
-				day1 = React.createElement(SmallRewardItem, {
-					day = 1,
-					image = "rbxassetid://138638742624684",
-					title = "$500",
-					color1 = Color3.fromRGB(50, 140, 100), -- Frosted green
-					color2 = Color3.fromRGB(80, 180, 130),
-					isClaimed = claimed1,
-					isReady = streak >= 1,
+				-- Top row (Days 1-5)
+				topRow = React.createElement('Frame', {
+					Size = UDim2.fromScale(1, 0.48),
+					BackgroundTransparency = 1,
+					LayoutOrder = 1,
+				}, {
+					React.createElement('UIListLayout', {
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0.015),
+					}),
+
+					day1 = React.createElement(RewardCard, {
+						day = 1, image = "rbxassetid://138638742624684", title = "$500",
+						color1 = Snow.green, color2 = Snow.greenLight,
+						isClaimed = claimed[1], isReady = streak >= 1,
+					}),
+					day2 = React.createElement(RewardCard, {
+						day = 2, image = "rbxassetid://110351804241564", title = "Car",
+						color1 = Snow.gold, color2 = Snow.goldLight,
+						isClaimed = claimed[2], isReady = streak >= 2,
+					}),
+					day3 = React.createElement(RewardCard, {
+						day = 3, image = "rbxassetid://88233866393601", title = "+2 Spins",
+						color1 = Snow.violet, color2 = Snow.violetLight,
+						isClaimed = claimed[3], isReady = streak >= 3,
+					}),
+					day4 = React.createElement(RewardCard, {
+						day = 4, image = "rbxassetid://138591455641847", title = "Explode",
+						color1 = Snow.teal, color2 = Snow.tealLight,
+						isClaimed = claimed[4], isReady = streak >= 4,
+					}),
+					day5 = React.createElement(RewardCard, {
+						day = 5, image = "rbxassetid://116787931328566", title = "+2 Revive",
+						color1 = Snow.pink, color2 = Snow.pinkLight,
+						isClaimed = claimed[5], isReady = streak >= 5,
+					}),
 				}),
-				day2 = React.createElement(SmallRewardItem, {
-					day = 2,
-					image = "rbxassetid://110351804241564",
-					title = "Car",
-					color1 = Color3.fromRGB(180, 160, 100), -- Glacial gold
-					color2 = Color3.fromRGB(220, 200, 140),
-					isClaimed = claimed2,
-					isReady = streak >= 2,
-				}),
-				day3 = React.createElement(SmallRewardItem, {
-					day = 3,
-					image = "rbxassetid://88233866393601",
-					title = "+2 Spins",
-					color1 = Color3.fromRGB(100, 80, 160), -- Frosted violet
-					color2 = Color3.fromRGB(150, 130, 200),
-					isClaimed = claimed3,
-					isReady = streak >= 3,
-				}),
-				day4 = React.createElement(SmallRewardItem, {
-					day = 4,
-					image = "rbxassetid://138591455641847",
-					title = "Explode",
-					color1 = Color3.fromRGB(60, 130, 180), -- Icy blue
-					color2 = Color3.fromRGB(100, 170, 220),
-					isClaimed = claimed4,
-					isReady = streak >= 4,
-				}),
-				day5 = React.createElement(SmallRewardItem, {
-					day = 5,
-					image = "rbxassetid://116787931328566",
-					title = "+2 Revive",
-					color1 = Color3.fromRGB(140, 80, 160), -- Frosted pink
-					color2 = Color3.fromRGB(180, 130, 200),
-					isClaimed = claimed5,
-					isReady = streak >= 5,
+
+				-- Bottom row (Days 6-7)
+				bottomRow = React.createElement('Frame', {
+					Size = UDim2.fromScale(1, 0.48),
+					BackgroundTransparency = 1,
+					LayoutOrder = 2,
+				}, {
+					React.createElement('UIListLayout', {
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0.04),
+					}),
+
+					day6 = React.createElement(LargeRewardCard, {
+						day = 6, isClaimed = claimed[6], isReady = streak >= 6, isDay7 = false,
+					}),
+					day7 = React.createElement(LargeRewardCard, {
+						day = 7, isClaimed = claimed[7], isReady = streak >= 7, isDay7 = true,
+					}),
 				}),
 			}),
 
-			-- Bottom row (Days 6-7)
-			bottomRow = React.createElement("Frame", {
-				Size = UDim2.fromScale(1, 0.518),
+			-- Bottom timer
+			timer = React.createElement('Frame', {
+				Size = UDim2.fromScale(0.5, 0.1),
+				Position = UDim2.fromScale(0.5, 0.94),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
-				LayoutOrder = 2,
 			}, {
-				React.createElement("UIListLayout", {
-					FillDirection = Enum.FillDirection.Horizontal,
-					Padding = UDim.new(0.070, 0),
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-				}),
-
-				day6 = React.createElement(Day6Item, {
-					isClaimed = claimed6,
-					isReady = streak >= 6,
-				}),
-				day7 = React.createElement(Day7Item, {
-					isClaimed = claimed7,
-					isReady = streak >= 7,
-				}),
-			}),
-		}),
-
-		-- Left side buttons (Skip Day, Claim All)
-		leftButtons = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.233, 1),
-			Position = UDim2.fromScale(-0.176, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-		}, {
-			React.createElement("UIListLayout", {
-				Padding = UDim.new(0.050, 0),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-
-			-- Skip Day button (snow themed - frosted teal)
-			skipDayButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(1.113, 0.211),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderSizePixel = 0,
-				LayoutOrder = 1,
-				[React.Event.Activated] = function()
-					playClick()
-					-- Skip day logic here
-				end,
-			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 3.04,
-				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0, 8),
-				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 180, 160)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 130)),
-					}),
-					Rotation = 90,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(140, 200, 190),
-					Thickness = 3.7,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.837, 0.889),
-					Position = UDim2.fromScale(0.497, 0.487),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
-					Text = "SKIP DAY",
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.FredokaOne,
+				React.createElement(StyledFrame, {
+					Size = UDim2.fromScale(1, 1),
+					color1 = Snow.mediumBlue,
+					color2 = Snow.lightBlue,
+					cornerRadius = UDim.new(0.3),
+					innerCornerRadius = UDim.new(0.25),
+					innerScale = 0.92,
+					thickness = UDim.new(0.2),
 				}, {
-					React.createElement("UIAspectRatioConstraint", {
-						AspectRatio = 2.74,
-					}),
-					React.createElement("UIStroke", {
-						Color = Color3.fromRGB(30, 70, 60),
-						Thickness = 3.1,
-					}),
-				}),
-			}),
-
-			-- Claim All button (snow themed - aurora borealis)
-			claimAllButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(1.113, 0.211),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderSizePixel = 0,
-				LayoutOrder = 2,
-				[React.Event.Activated] = function()
-					playClick()
-					-- Claim all logic here
-				end,
-			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 3.04,
-				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0, 8),
-				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 220, 180)),
-						ColorSequenceKeypoint.new(0.25, Color3.fromRGB(120, 200, 230)),
-						ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 180, 255)),
-						ColorSequenceKeypoint.new(0.75, Color3.fromRGB(180, 150, 230)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 170, 255)),
-					}),
-					Rotation = 0,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(180, 210, 240),
-					Thickness = 3.7,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.987, 1.067),
-					Position = UDim2.fromScale(0.499, 0.517),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
-					Text = "CLAIM ALL",
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.FredokaOne,
-				}, {
-					React.createElement("UIAspectRatioConstraint", {
-						AspectRatio = 2.74,
-					}),
-					React.createElement("UIStroke", {
-						Color = Color3.fromRGB(40, 60, 80),
-						Thickness = 3.1,
-					}),
-				}),
-			}),
-		}),
-
-		-- Timer text at bottom
-		timerLabel = React.createElement("TextLabel", {
-			Size = UDim2.fromScale(0.745, 0.149),
-			Position = UDim2.fromScale(0.499, 0.996),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Text = "Next rewards in: " .. formatTime(timeToNextDay),
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Font = Enum.Font.FredokaOne,
-		}, {
-			React.createElement("UIAspectRatioConstraint", {
-				AspectRatio = 10,
-			}),
-			React.createElement("UIStroke", {
-				Color = Color3.new(0, 0, 0),
-				Thickness = 3.1,
-			}),
-		}),
-
-		-- Bottom claim buttons area
-		bottomButtons = React.createElement("Frame", {
-			Size = UDim2.fromScale(1.010, 0.216),
-			Position = UDim2.fromScale(0.504, 1.166),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-		}, {
-			React.createElement("UIListLayout", {
-				FillDirection = Enum.FillDirection.Horizontal,
-				Padding = UDim.new(0.050, 0),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-
-			-- Main Claim button (snow themed - bright icy blue)
-			claimButton = React.createElement("TextButton", {
-				Size = UDim2.fromScale(0.434, 1.025),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderSizePixel = 0,
-				[React.Event.Activated] = function()
-					playClick()
-					-- Claim current day logic
-					for day = 1, 7 do
-						local claimed = ({claimed1, claimed2, claimed3, claimed4, claimed5, claimed6, claimed7})[day]
-						if not claimed and streak >= day then
-							net.claim_daily_reward:FireServer(day)
-							break
-						end
-					end
-				end,
-			}, {
-				React.createElement("UIAspectRatioConstraint", {
-					AspectRatio = 3.04,
-				}),
-				React.createElement("UICorner", {
-					CornerRadius = UDim.new(0, 8),
-				}),
-				React.createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 255)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 150, 220)),
-					}),
-					Rotation = 90,
-				}),
-				React.createElement("UIStroke", {
-					Color = Color3.fromRGB(180, 230, 255),
-					Thickness = 3.7,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}),
-				React.createElement("TextLabel", {
-					Size = UDim2.fromScale(0.686, 0.842),
-					Position = UDim2.fromScale(0.493, 0.491),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 2,
-					Text = "CLAIM",
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.FredokaOne,
-				}, {
-					React.createElement("UIAspectRatioConstraint", {
-						AspectRatio = 2.74,
-					}),
-					React.createElement("UIStroke", {
-						Color = Color3.fromRGB(30, 70, 100),
-						Thickness = 3.1,
+					React.createElement(StyledText, {
+						Text = 'Next rewards: ' .. formatTime(timeToNextDay),
+						Size = UDim2.fromScale(0.9, 0.65),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						TextXAlignment = Enum.TextXAlignment.Center,
+						Thickness = UDim.new(0.18),
 					}),
 				}),
 			}),
