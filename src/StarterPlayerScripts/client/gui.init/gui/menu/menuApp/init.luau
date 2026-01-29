@@ -30,7 +30,8 @@ local FadingLabel = require('../components/fading-label')
 local WorldsApp = require('./worlds')
 local SpinsApp = require('./spins')
 local TrollsApp = require('./trolls')
-local ProgressApp = require('./progress')
+local Progress = require('./progress')
+local ProgressApp = Progress.App
 local KartSelectApp = require('./kartselect')
 -- DailyRewardsApp is now combined into TimeRewardsApp
 local TimeRewardsApp = require('./rewards/timerewards')
@@ -279,26 +280,26 @@ function NotificationBadge(props: {count: number?, text: string?})
 		local running = true
 		local threads: {thread} = {}
 
-		-- Pulsing animation loop (with proper thread tracking)
+		-- Pulsing animation loop (slower, more subtle)
 		local scaleThread = task.spawn(function()
 			while running do
-				scaleMotion:tween(1.3, { time = 0.4, style = Enum.EasingStyle.Sine })
-				task.wait(0.4)
-				scaleMotion:tween(1, { time = 0.4, style = Enum.EasingStyle.Sine })
-				task.wait(0.4)
+				scaleMotion:tween(1.15, { time = 0.8, style = Enum.EasingStyle.Sine })
+				task.wait(0.8)
+				scaleMotion:tween(1, { time = 0.8, style = Enum.EasingStyle.Sine })
+				task.wait(0.8)
 			end
 		end)
 		table.insert(threads, scaleThread)
 
-		-- Wobble animation (with proper thread tracking)
+		-- Wobble animation (slower, more subtle)
 		local rotationThread = task.spawn(function()
 			while running do
-				rotationMotion:tween(10, { time = 0.15, style = Enum.EasingStyle.Sine })
-				task.wait(0.15)
-				rotationMotion:tween(-10, { time = 0.15, style = Enum.EasingStyle.Sine })
-				task.wait(0.15)
-				rotationMotion:tween(0, { time = 0.1, style = Enum.EasingStyle.Sine })
-				task.wait(0.6)
+				rotationMotion:tween(5, { time = 0.3, style = Enum.EasingStyle.Sine })
+				task.wait(0.3)
+				rotationMotion:tween(-5, { time = 0.3, style = Enum.EasingStyle.Sine })
+				task.wait(0.3)
+				rotationMotion:tween(0, { time = 0.2, style = Enum.EasingStyle.Sine })
+				task.wait(1.2)
 			end
 		end)
 		table.insert(threads, rotationThread)
@@ -314,11 +315,11 @@ function NotificationBadge(props: {count: number?, text: string?})
 	if not shouldShow then return nil end
 
 	return React.createElement('Frame', {
-		Size = isWide and UDim2.fromScale(0.7, 0.35) or UDim2.fromScale(0.4, 0.4),
-		Position = UDim2.fromScale(0.95, 0.05),
+		Size = isWide and UDim2.fromScale(0.55, 0.28) or UDim2.fromScale(0.35, 0.35),
+		Position = UDim2.fromScale(0.75, 0.15),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
-		ZIndex = 10,
+		ZIndex = 100,
 		Rotation = rotation,
 	}, {
 		React.createElement('UIScale', {
@@ -328,7 +329,7 @@ function NotificationBadge(props: {count: number?, text: string?})
 		badge = React.createElement('Frame', {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = customText and Color3.fromRGB(255, 180, 0) or Color3.new(1, 0.2, 0.2),
-			ZIndex = 10,
+			ZIndex = 100,
 		}, {
 			React.createElement('UICorner', {
 				CornerRadius = isWide and UDim.new(0.5, 0) or UDim.new(1, 0),
@@ -347,7 +348,7 @@ function NotificationBadge(props: {count: number?, text: string?})
 				TextColor3 = Color3.new(1, 1, 1),
 				TextScaled = true,
 				Font = Enum.Font.GothamBlack,
-				ZIndex = 11,
+				ZIndex = 101,
 			}),
 		}),
 	})
@@ -732,7 +733,7 @@ function PopupButton(props: {
 
 	return React.createElement('Frame', {
 		Size = UDim2.new(0.2, 0, 1, 0),
-		Position = UDim2.new(0, 0, 0.20, 0),
+		Position = UDim2.new(0.01, 0, 0.20, 0),
 		AnchorPoint = Vector2.new(0, 0.5),
 		BackgroundTransparency = 1,
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
@@ -883,16 +884,11 @@ function LSideBar(
 	props: {
 		worlds_func: () -> (),
 		spins_func: () -> (),
-		rewards_func: () -> (),
+		trolls_func: () -> (),
 	}
 )
-	local dailyRewardsCount = useClaimableDailyRewardsCount()
-	local timedRewardsCount = useClaimableTimedRewardsCount()
 	local spinsCount = useSpinsCount()
 	local newWorldCount = useNewWorldUnlocked()
-
-	-- Total claimable rewards count (daily + timed)
-	local totalRewardsCount = dailyRewardsCount + timedRewardsCount
 
 	-- Wrap worlds_func to clear the notification when opening worlds menu
 	local function onWorldsClick()
@@ -905,19 +901,24 @@ function LSideBar(
 
 	return React.createElement('Frame', {
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		Size = UDim2.fromScale(.15, .5),
+		Size = UDim2.fromScale(.22, .23),
 		AnchorPoint = Vector2.new(0, 0),
-		Position = UDim2.fromScale(0, .32),
+		Position = UDim2.fromScale(.01, .35),
 		BackgroundTransparency = 1
 	}, {
-		React.createElement('UIListLayout', {
-			FillDirection = Enum.FillDirection.Vertical,
+		-- 2x2 Grid of buttons
+		React.createElement('UIGridLayout', {
+			CellSize = UDim2.fromScale(.48, .48),
+			CellPadding = UDim2.fromScale(.04, .04),
+			FillDirection = Enum.FillDirection.Horizontal,
 			HorizontalAlignment = Enum.HorizontalAlignment.Center,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(.07)
+			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 
+		-- Top-left: SHOP
 		React.createElement(SideBarButton, {
+			LayoutOrder = 1,
 			color1 = Color3.fromRGB(100, 180, 220),
 			color2 = Color3.fromRGB(180, 220, 245),
 			image = img.store,
@@ -925,55 +926,44 @@ function LSideBar(
 			onClick = openShop,
 		}, {
 			-- NEW badge (snow theme - icy blue)
-			React.createElement('Frame', {
-				Size = UDim2.fromScale(0.5, 0.22),
-				Position = UDim2.fromScale(1, 0),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = Color3.fromRGB(100, 180, 255),
-				ZIndex = 10,
-			}, {
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(0.3),
-				}),
-				React.createElement('UIStroke', {
-					Thickness = 1.5,
-					Color = Color3.fromRGB(60, 130, 200),
-				}),
-				React.createElement('TextLabel', {
-					Size = UDim2.fromScale(0.9, 0.9),
-					Position = UDim2.fromScale(0.5, 0.5),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					Text = 'NEW',
-					TextColor3 = Color3.new(1, 1, 1),
-					TextScaled = true,
-					Font = Enum.Font.GothamBlack,
-					ZIndex = 11,
-				}),
-			}),
+			React.createElement(NotificationBadge, {
+				text = "NEW"
+			})
 		}),
 
+		-- Top-right: WORLDS
 		React.createElement(SideBarButton, {
+			LayoutOrder = 2,
 			color1 = Color3.fromRGB(70, 140, 200),
 			color2 = Color3.fromRGB(150, 200, 235),
 			image = img.globe,
 			title = 'WORLDS',
 			onClick = onWorldsClick
 		}, {
-			-- Notification badge for newly unlocked world (shows "NEW" text)
 			React.createElement(NotificationBadge, {
 				text = newWorldCount > 0 and "NEW" or nil
 			})
 		}),
 
+		-- Bottom-left: TROLLS
 		React.createElement(SideBarButton, {
+			LayoutOrder = 3,
+			color1 = Color3.fromRGB(100, 150, 200),
+			color2 = Color3.fromRGB(180, 210, 240),
+			image = img.troll,
+			title = 'TROLLS',
+			onClick = props.trolls_func
+		}),
+
+		-- Bottom-right: SPINS
+		React.createElement(SideBarButton, {
+			LayoutOrder = 4,
 			color1 = Color3.fromRGB(200, 230, 255),
 			color2 = Color3.fromRGB(240, 248, 255),
 			image = img.spins,
 			title = 'SPINS',
 			onClick = props.spins_func
 		}, {
-			-- Notification badge showing available spins count
 			React.createElement(NotificationBadge, {
 				count = spinsCount
 			})
@@ -1133,7 +1123,7 @@ local function createTopbarButtons()
 	end
 end
 
-function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
+function RSideBar(props: {rewards_func: () -> ()})
 	local skips, setSkips = React.useState(0)
 	local saves, setSaves = React.useState(0)
 	local restartConfirm, setRestartConfirm = React.useState(false)
@@ -1180,13 +1170,13 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			task.cancel(thread)
 		end
 	end, {restartConfirm})
-	
-	
+
+
 	return React.createElement('Frame', {
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		Size = UDim2.fromScale(.30, .5),
+		Size = UDim2.fromScale(.22, .30),
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, .20),
+		Position = UDim2.fromScale(.99, .40),
 		BackgroundTransparency = 1
 	}, {
 		React.createElement('UIListLayout', {
@@ -1196,33 +1186,44 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 			Padding = UDim.new(.03)
 		}),
 
+		-- Money bar at top
+		React.createElement(MoneyBar),
+
+		-- 2x2 Grid of buttons
 		React.createElement('Frame', {
-			Size = UDim2.fromScale(1, .5),
-			BackgroundTransparency = 1
+			Size = UDim2.fromScale(1, .7),
+			BackgroundTransparency = 1,
 		}, {
-			React.createElement('UIListLayout', {
+			React.createElement('UIGridLayout', {
+				CellSize = UDim2.fromScale(.48, .48),
+				CellPadding = UDim2.fromScale(.04, .04),
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Top,
-				Padding = UDim.new(.06),
-				Wraps = true
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
 			}),
 
+			-- Top-left: REWARDS
 			React.createElement(SideBarButton, {
-				color1 = Color3.fromRGB(100, 150, 200),
-				color2 = Color3.fromRGB(180, 210, 240),
-				image = img.troll,
-				title = 'Trolls',
-				size = UDim2.fromScale(1, .4),
-				onClick = props.trolls_func
+				LayoutOrder = 1,
+				color1 = Color3.fromRGB(130, 180, 220),
+				color2 = Color3.fromRGB(190, 220, 250),
+				image = img.reward,
+				title = 'REWARDS',
+				onClick = props.rewards_func,
+			}, {
+				if totalRewardsCount > 0 then React.createElement(NotificationBadge, {
+					count = totalRewardsCount
+				}) else nil
 			}),
 
+			-- Top-right: RESTART
 			React.createElement(SideBarButton, {
+				LayoutOrder = 2,
 				color1 = if restartConfirm then Color3.fromRGB(200, 100, 100) else Color3.fromRGB(160, 200, 230),
 				color2 = if restartConfirm then Color3.fromRGB(255, 130, 130) else Color3.fromRGB(200, 225, 245),
 				image = img.reset,
-				title = if restartConfirm then 'Are you sure?' else 'RESTART',
-				size = UDim2.fromScale(1, .4),
+				title = if restartConfirm then 'CONFIRM?' else 'RESTART',
 				onClick = function()
 					if not restartConfirm then
 						setRestartConfirm(true)
@@ -1231,27 +1232,25 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 					setRestartConfirm(false)
 					globals.editorSafe(nil, function()
 						local char = ps.LocalPlayer.Character
-
 						local noChar = not char or not char.Parent
 						local humDead = char and char:FindFirstChildOfClass('Humanoid') and char.Humanoid.Health <= 10
-
 						if noChar or humDead then
 							net.respawn_from_start:FireServer()
 							return
 						end
-
 						local hum = char:FindFirstChildOfClass('Humanoid')
 						if hum then hum.Health = 0 end
 					end)
 				end,
 			}),
-			
+
+			-- Bottom-left: SAVEPOINT
 			React.createElement(SideBarButton, {
+				LayoutOrder = 3,
 				color1 = Color3.fromRGB(140, 190, 230),
 				color2 = Color3.fromRGB(190, 220, 250),
 				image = img.point,
 				title = 'SAVEPOINT',
-				size = UDim2.fromScale(1, .4),
 				onClick = function()
 					globals.editorSafe(nil, function()
 						net.set_savepoint:FireServer()
@@ -1269,13 +1268,14 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 					Thickness = UDim.new(.6),
 				}) else nil
 			}),
-			
+
+			-- Bottom-right: SKIP
 			React.createElement(SideBarButton, {
+				LayoutOrder = 4,
 				color1 = Color3.fromRGB(120, 175, 220),
 				color2 = Color3.fromRGB(180, 215, 245),
 				image = img.skips,
 				title = 'SKIP',
-				size = UDim2.fromScale(1, .4),
 				onClick = function()
 					globals.editorSafe(nil, function()
 						net.skip_current_node:FireServer()
@@ -1293,48 +1293,6 @@ function RSideBar(props: {trolls_func: () -> (), rewards_func: () -> ()})
 					Thickness = UDim.new(.6),
 				}) else nil
 			}),
-		}),
-
-		-- Money bar at bottom of sidebar
-		React.createElement(MoneyBar),
-
-		-- Rewards bar below money
-		React.createElement(StyledButton, {
-			Size = UDim2.fromScale(.84, .14),
-			onClick = props.rewards_func,
-		}, {
-			React.createElement(StyledFrame, {
-				color1 = Color3.fromRGB(130, 180, 220),
-				color2 = Color3.fromRGB(190, 220, 250),
-				Size = UDim2.fromScale(1, 1),
-				innerScale = .94,
-				lerpAlpha = .1,
-			}, {
-				React.createElement('ImageLabel', {
-					Image = img.reward,
-					BackgroundTransparency = 1,
-					ScaleType = Enum.ScaleType.Fit,
-					Size = UDim2.fromScale(0.75, 0.75),
-					SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					Position = UDim2.fromScale(0.03, .5),
-					AnchorPoint = Vector2.new(0, .5)
-				}),
-
-				React.createElement(StyledText, {
-					key = 'rewards-label',
-					AnchorPoint = Vector2.new(0, .5),
-					Size = UDim2.fromScale(.6, .75),
-					Position = UDim2.fromScale(.22, .5),
-					Text = 'REWARDS',
-					Thickness = UDim.new(.3),
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-
-				-- Notification badge (with aspect ratio constraint and pump animation)
-				if totalRewardsCount > 0 then React.createElement(RewardsBarBadge, {
-					count = totalRewardsCount
-				}) else nil
-			})
 		}),
 	})
 end
@@ -1444,7 +1402,7 @@ function MoneyBar()
 	return React.createElement(StyledFrame, {
 		color1 = Color3.fromRGB(100, 160, 210),
 		color2 = Color3.fromRGB(170, 210, 245),
-		Size = UDim2.fromScale(.84, .14),
+		Size = UDim2.fromScale(1, 0.2),
 		Position = UDim2.fromScale(0.5, -0.05),
 		AnchorPoint = Vector2.new(0.5, 0),
 		innerScale = .94,
@@ -1593,7 +1551,12 @@ function menuApp()
 			blur.Size = 0
 			fovMotion:linear(70, 280)
 			opacityMotion:linear(1, 6)
-			
+			Progress.show() -- Show progress bar when menus closed
+
+			-- Show topbar icons when menus closed
+			if groupIcon then groupIcon:setEnabled(true) end
+			if settingsMenuIcon then settingsMenuIcon:setEnabled(true) end
+
 			pcall(globals.editorSafe, nil, function()
 				startergui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)
 			end)
@@ -1601,7 +1564,12 @@ function menuApp()
 			blur.Size = 12
 			fovMotion:spring(40, {tension = 170, friction = 26})
 			opacityMotion:linear(.3, 4)
-			
+			Progress.hide() -- Hide progress bar when menus open
+
+			-- Hide topbar icons when menus open
+			if groupIcon then groupIcon:setEnabled(false) end
+			if settingsMenuIcon then settingsMenuIcon:setEnabled(false) end
+
 			pcall(globals.editorSafe, nil, function()
 				startergui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
 			end)
@@ -1793,11 +1761,10 @@ function menuApp()
 			React.createElement(LSideBar, {
 				worlds_func = toggleMenu(1),
 				spins_func = toggleMenu(2),
-				rewards_func = toggleMenu(5)
+				trolls_func = toggleMenu(3),
 			}),
 		(openMenu <= 0 and showSidebars) and
 			React.createElement(RSideBar, {
-				trolls_func = toggleMenu(3),
 				rewards_func = toggleMenu(5)
 			}),
 		-- Money labels overlay (rendered at root level with high ZIndex to appear above everything)
@@ -1805,7 +1772,7 @@ function menuApp()
 			React.createElement('Frame', {
 				key = 'moneyLabelsOverlay',
 				Size = UDim2.fromScale(0.15, 0.1),
-				Position = UDim2.fromScale(0.88, 0.52),
+				Position = UDim2.fromScale(0.89, 0.32),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 				ZIndex = 999,
