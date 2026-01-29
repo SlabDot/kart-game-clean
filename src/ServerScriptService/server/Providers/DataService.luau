@@ -34,7 +34,6 @@ local PROFILE_TEMPLATE = {
 	-- Per-world progress
 	world_progress = {
 		hill_climb = { stage = 0, checkpoint_node = 0 },
-		spiral = { stage = 0, checkpoint_node = 0 },
 	},
 
 	-- Legacy fields (kept for backwards compatibility)
@@ -942,9 +941,7 @@ local function playerAdded(player: Player)
 			-- Signal that data is fully loaded (CharacterLoader waits for this)
 			player:SetAttribute("data_loaded", true)
 
-			-- Unlock all karts and worlds for all players
-			Provider.unlockAllKarts(player)
-			Provider.unlockAllWorlds(player)
+		
 
 			-- Award badges on load
 			task.defer(function()

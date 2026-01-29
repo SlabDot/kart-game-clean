@@ -19,7 +19,7 @@ local shopConfig = require(rs.shopConfig)
 
 -- Get Nitro product ID from config
 local nitroItem = shopConfig.getItem("nitro")
-local NITRO_PASS_ID = nitroItem and nitroItem.productId or 1539370233
+local NITRO_PASS_ID = nitroItem and nitroItem.productId or 1688167949
 
 -- The kart's nitro input attribute name (from the kart's Constants module)
 local NITRO_INPUT_ATTRIBUTE = "nitroInput"  -- Must match Constants.NITRO_INPUT_ATTRIBUTE

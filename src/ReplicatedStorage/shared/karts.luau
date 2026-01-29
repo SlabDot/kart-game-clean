@@ -63,11 +63,10 @@ return {
 	-- Cash purchase karts ($)
 	HotRoad = kart('HotRoad', 'Hotrod', 2500, 0, "common", "rbxassetid://94073059526513", 32, 44),
 	race_mobile = kart('race_mobile', 'Race Car', 7500, 0, "common", "rbxassetid://124366120760472", 35, 48),
-	SantaMobile = kart('SantaMobile', 'Santa Mobile', 75000, 0, "rainbow", "rbxassetid://102234011808404", 65, 85),
-
+	SantaMobile = kart('SantaMobile', 'Santa Mobile', 75000, 799, "rainbow", "rbxassetid://102234011808404", 65, 85),
 	-- Paid karts (robux)
-	BrainRot67 = kart('BrainRot67', '6 7', 0, 19, "rare", "rbxassetid://75664974856674", 38, 52),
-	gold_Snow_Mobile= kart('gold_Snow_Mobile', 'Gold Snow Mobile', 0, 100, "legendary", "rbxassetid://128508302518125", 55, 72),
+	BrainRot67 = kart('BrainRot67', '6 7', 0, 67, "rare", "rbxassetid://75664974856674", 38, 52),
+	gold_Snow_Mobile= kart('gold_Snow_Mobile', 'VIP Gold Snow Mobile', 0, 499, "legendary", "rbxassetid://92801173476544", 55, 72),
 	NewYearRocket = kart('NewYearRocket', 'NewYearRocket', 0, 299, "legendary", "rbxassetid://89425340047594", 58, 75),
 
 	-- Reward karts (no price - earned through rewards)
@@ -77,5 +76,5 @@ return {
 	Airplane = kart('Airplane', 'Airplane', 0, 0, "legendary", "rbxassetid://88247360504590", 52, 70),
 	Lambo = kart('Lambo', 'Lambo', 0, 0, "legendary", "rbxassetid://98021680354045", 56, 73),
 	Tesla = kart('Tesla', 'Tesla Mobile', 0, 0, "legendary", "rbxassetid://117065797796349", 48, 65),
-	police = kart('police', 'Police', 0, 0, "epic", "rbxassetid://117065797796349", 50, 68),
+	police = kart('police', 'Police', 0, 0, "epic", "rbxassetid://113046270134666", 50, 68),
 }

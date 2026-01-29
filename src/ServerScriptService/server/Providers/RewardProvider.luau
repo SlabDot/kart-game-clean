@@ -65,8 +65,8 @@ function Provider:AxisStarted()
 
 		for rewardType, rewardValue in rewards.dailyRewards[day] do
 			if rewardType == "Car" then
-				data.unlockKart(player, rewardValue)
-				player:SetAttribute("unlocked_karts_" .. rewardValue, true)
+				data.unlockKart(player, "Off-Road")
+				player:SetAttribute("unlocked_karts_" .. "Off-Road", true)
 			else
 				data["add"..rewardType](player, rewardValue)
 			end

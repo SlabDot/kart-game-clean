@@ -24,7 +24,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- Assets
-local SPINNER_IMAGE = "rbxassetid://121493742335983"
+local SPINNER_IMAGE = "rbxassetid://88233866393601"
 
 -- UI Images to preload (from img.luau)
 local UI_IMAGES = {
@@ -32,13 +32,13 @@ local UI_IMAGES = {
 	"rbxassetid://71246787143802",  -- reset
 	"rbxassetid://133219077034741",  -- store
 	"rbxassetid://119225820298785",  -- globe
-	"rbxassetid://121493742335983",  -- spins
+	"rbxassetid://88233866393601",  -- spins
 	"rbxassetid://122606892160621",  -- skips
 	"rbxassetid://79093384484040",  -- point
 	"rbxassetid://138591455641847", -- troll
-	"rbxassetid://15402858705",  -- money
+	"rbxassetid://119638251917527",  -- money
 	"rbxassetid://15402944616",  -- flag
-	"rbxassetid://121493742335983", -- spinner
+	"rbxassetid://88233866393601", -- spinner
 	"rbxassetid://76877802735707", -- arrow
 	"rbxassetid://118714958195610", -- shock
 	"rbxassetid://133534232527108", -- trophy
@@ -61,9 +61,9 @@ local KART_IMAGES = {
 	"rbxassetid://120723066333562", -- BrainRot67
 	"rbxassetid://83462403212127",  -- gold_Snow_Mobile
 	"rbxassetid://120581265802797", -- NewYearRocket
-	"rbxassetid://130814003760549", -- offroad
-	"rbxassetid://92864429870238",  -- magma
-	"rbxassetid://106649131344690", -- taxi
+
+	"rbxassetid://70409968444247",  -- Aqua
+	"rbxassetid://110351804241564", -- OffRoad
 	"rbxassetid://106536642909793", -- Airplane
 	"rbxassetid://131147412180810", -- lambo
 	"rbxassetid://127035113912289", -- cyber
@@ -72,7 +72,7 @@ local KART_IMAGES = {
 
 -- Daily reward images to preload
 local REWARD_IMAGES = {
-	"rbxassetid://114438300745940", -- day 1
+	"rbxassetid://138638742624684", -- day 1
 	"rbxassetid://121440812569810",  -- day 2
 	"rbxassetid://103392558498498", -- day 3
 	"rbxassetid://111568011043498", -- day 4

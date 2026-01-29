@@ -31,26 +31,26 @@
 	═══════════════════════════════════════════════════════════════════════════════
 
 	GAMEPASSES:
-	[x] vip           - 1540182487 (399 Robux)
-	[x] BrainRot67_kart - 1539622160 (19 Robux)
-	[x] nitro         - 1539370233 (39 Robux)
+	[x] vip           - 1688473853 (399 Robux)
+	[x] BrainRot67_kart - 1688323863 (19 Robux)
+	[x] nitro         - 1688167949 (39 Robux)
 	[x] NewYearRocket_kart   - 1634687847 (299 Robux)
 	[x] double_cash   - 1634287874 (39 Robux)
 	[x] double_wins   - 1634475831 (99 Robux)
 	[x] revive        - 3225594363
 	[x] skip          - 3287941045
 	[x] savepoint     - 3287941289
-	[x] cash_1000     - 3481202987 (9 Robux)
-	[x] cash_2500     - 3481203184 (15 Robux)
-	[x] cash_5000     - 3481203367 (39 Robux)
-	[x] cash_15000    - 3481203576 (89 Robux)
-	[x] cash_30000    - 3481203729 (159 Robux)
-	[x] skip_day      - 3481189247 (49 Robux)
-	[x] skip_all      - 3481187760 (149 Robux)
-	[x] skip_all_time - 3481190339 (299 Robux)
-	[x] speed_2x      - 3481190607 (9 Robux)
-	[x] speed_5x      - 3481190702 (39 Robux)
-	[x] push          - 3433232063 (1 Robux)
+	[x] cash_1000     - 3523489391 (9 Robux)
+	[x] cash_2500     - 3523489758 (15 Robux)
+	[x] cash_5000     - 3523490092 (39 Robux)
+	[x] cash_15000    - 3523490843 (89 Robux)
+	[x] cash_30000    - 3523491411 (159 Robux)
+	[x] skip_day      - 3523491685 (49 Robux)
+	[x] skip_all      - 3523476793 (149 Robux)
+	[x] skip_all_time - 3523492909 (299 Robux)
+	[x] speed_2x      - 3523492130 (9 Robux)
+	[x] speed_5x      - 3523492373 (39 Robux)
+	[x] push          - 3523486413 (1 Robux)
 	[x] spin_1x       - 3483553416 (9 Robux)
 	[ ] jumpscare     - TODO: Create dev product in Roblox
 
@@ -86,9 +86,9 @@ local shopItems: {[string]: ShopItem} = {
 	vip = {
 		id = "vip",
 		displayName = "VIP",
-		productId = 1540182487,  -- Your VIP gamepass ID
+		productId = 1688473853,  -- Your VIP gamepass ID
 		productType = "gamepass",
-		price = 399,
+		price = 499,
 		originalPrice = 999,  -- Shows "75% SALE" strikethrough
 		rewards = {
 			type = "pass",
@@ -103,9 +103,9 @@ local shopItems: {[string]: ShopItem} = {
 	BrainRot67 = {
 		id = "BrainRot67",
 		displayName = "BrainRot67",
-		productId = 1539622160,  -- BrainRot67 gamepass ID
+		productId = 1688323863,  -- BrainRot67 gamepass ID
 		productType = "gamepass",
-		price = 19,
+		price = 67,
 		rewards = {
 			type = "kart",
 			value = "BrainRot67",
@@ -116,7 +116,7 @@ local shopItems: {[string]: ShopItem} = {
 	NewYearRocket = {
 		id = "NewYearRocket",
 		displayName = "SUPER NewYearRocket",
-		productId = 1634687847,
+		productId = 1692398835,
 		productType = "gamepass",
 		price = 299,
 		rewards = {
@@ -132,7 +132,7 @@ local shopItems: {[string]: ShopItem} = {
 	double_cash = {
 		id = "double_cash",
 		displayName = "2x Cash",
-		productId = 1634287874,
+		productId = 1691619058,
 		productType = "gamepass",
 		price = 39,
 		rewards = {
@@ -145,7 +145,7 @@ local shopItems: {[string]: ShopItem} = {
 	double_wins = {
 		id = "double_wins",
 		displayName = "2x Wins",
-		productId = 1634475831,
+		productId = 1690551339,
 		productType = "gamepass",
 		price = 99,
 		rewards = {
@@ -158,7 +158,7 @@ local shopItems: {[string]: ShopItem} = {
 	nitro = {
 		id = "nitro",
 		displayName = "NITRO",
-		productId = 1539370233,  -- Your Nitro gamepass ID
+		productId = 1688167949,  -- Your Nitro gamepass ID
 		productType = "gamepass",
 		price = 39,
 		rewards = {
@@ -174,7 +174,7 @@ local shopItems: {[string]: ShopItem} = {
 	cash_1000 = {
 		id = "cash_1000",
 		displayName = "$1,000",
-		productId = 3481202987,
+		productId = 3523489391,
 		productType = "devproduct",
 		price = 19,
 		rewards = {
@@ -187,7 +187,7 @@ local shopItems: {[string]: ShopItem} = {
 	cash_2500 = {
 		id = "cash_2500",
 		displayName = "$2,500",
-		productId = 3481203184,
+		productId = 3523489758,
 		productType = "devproduct",
 		price = 35,
 		rewards = {
@@ -200,7 +200,7 @@ local shopItems: {[string]: ShopItem} = {
 	cash_5000 = {
 		id = "cash_5000",
 		displayName = "$5,000",
-		productId = 3481203367,
+		productId = 3523490092,
 		productType = "devproduct",
 		price = 65,
 		rewards = {
@@ -216,27 +216,39 @@ local shopItems: {[string]: ShopItem} = {
 	cash_15000 = {
 		id = "cash_15000",
 		displayName = "$15,000",
-		productId = 3481203576,
+		productId = 3523490843,
 		productType = "devproduct",
-		price = 185,
+		price = 199,
 		rewards = {
 			type = "cash",
 			value = 15000,
 		},
-		guiPath = "V5.Tier4",
+		guiPath = "V6.Tier4",
 	},
 
 	cash_30000 = {
 		id = "cash_30000",
 		displayName = "$30,000",
-		productId = 3481203729,
+		productId = 3523491411,
 		productType = "devproduct",
-		price = 365,
+		price = 299,
 		rewards = {
 			type = "cash",
 			value = 30000,
 		},
-		guiPath = "V5.Tier5",
+		guiPath = "V6.Tier5",
+	},
+	cash_100000 = {
+		id = "cash_100000",
+		displayName = "$100,000",
+		productId = 3523936530,
+		productType = "devproduct",
+		price = 499,
+		rewards = {
+			type = "cash",
+			value = 100000,
+		},
+		guiPath = "V5",
 	},
 
 	-- ═══════════════════════════════════════════════════════════
@@ -245,7 +257,7 @@ local shopItems: {[string]: ShopItem} = {
 	skip_day = {
 		id = "skip_day",
 		displayName = "Skip 1 Day",
-		productId = 3481189247,
+		productId = 3523491685,
 		productType = "devproduct",
 		price = 49,
 		rewards = {
@@ -258,9 +270,9 @@ local shopItems: {[string]: ShopItem} = {
 	skip_all = {
 		id = "skip_all",
 		displayName = "Skip All Days",
-		productId = 3484678186,
+		productId = 3523491893,
 		productType = "devproduct",
-		price = 249,
+		price = 199,
 		rewards = {
 			type = "skip_all",
 			value = 7,
@@ -274,7 +286,7 @@ local shopItems: {[string]: ShopItem} = {
 	speed_2x = {
 		id = "speed_2x",
 		displayName = "2x Time Speed",
-		productId = 3481190607,
+		productId = 3523492130,
 		productType = "devproduct",
 		price = 9,
 		rewards = {
@@ -287,7 +299,7 @@ local shopItems: {[string]: ShopItem} = {
 	speed_5x = {
 		id = "speed_5x",
 		displayName = "5x Time Speed",
-		productId = 3481190702,
+		productId = 3523492373,
 		productType = "devproduct",
 		price = 39,
 		rewards = {
@@ -303,9 +315,9 @@ local shopItems: {[string]: ShopItem} = {
 	skip_all_time = {
 		id = "skip_all_time",
 		displayName = "Skip All Time",
-		productId = 3481190339,
+		productId = 3523492909,
 		productType = "devproduct",
-		price = 299,
+		price = 249,
 		rewards = {
 			type = "skip_all_time",
 			value = 110,  -- Max time in minutes (matches rewards.luau)
@@ -319,7 +331,7 @@ local shopItems: {[string]: ShopItem} = {
 	revive = {
 		id = "revive",
 		displayName = "Revive",
-		productId = 3481188207,
+		productId = 3523480893,
 		productType = "devproduct",
 		price = 19,
 		rewards = {
@@ -332,7 +344,7 @@ local shopItems: {[string]: ShopItem} = {
 	skip = {
 		id = "skip",
 		displayName = "Skip Stage",
-		productId = 3481187760,
+		productId = 3523476793,
 		productType = "devproduct",
 		price = 149,
 		rewards = {
@@ -345,7 +357,7 @@ local shopItems: {[string]: ShopItem} = {
 	savepoint = {
 		id = "savepoint",
 		displayName = "Savepoint",
-		productId = 3484246100,
+		productId = 3523485113,
 		productType = "devproduct",
 		price = 39,
 		rewards = {
@@ -361,7 +373,7 @@ local shopItems: {[string]: ShopItem} = {
 	troll = {
 		id = "troll",
 		displayName = "Fling/Push Troll",
-		productId = 3433232063,
+		productId = 3523486413,
 		productType = "devproduct",
 		price = 79,
 		rewards = {
@@ -374,7 +386,7 @@ local shopItems: {[string]: ShopItem} = {
 	push = {
 		id = "push",
 		displayName = "Push Troll",
-		productId = 3433232063,
+		productId = 3523486413,
 		productType = "devproduct",
 		price = 79,
 		rewards = {
@@ -387,9 +399,9 @@ local shopItems: {[string]: ShopItem} = {
 	jumpscare = {
 		id = "jumpscare",
 		displayName = "Jumpscare Troll",
-		productId = 3483586647,
+		productId = 3523486137,
 		productType = "devproduct",
-		price = 49,
+		price = 79,
 		rewards = {
 			type = "jumpscare",
 			value = 1,
@@ -403,7 +415,7 @@ local shopItems: {[string]: ShopItem} = {
 	spin_1x = {
 		id = "spin_1x",
 		displayName = "1x Spin",
-		productId = 3483553416,
+		productId = 3523485333,
 		productType = "devproduct",
 		price = 9,
 		rewards = {

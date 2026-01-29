@@ -31,13 +31,13 @@ local HEIGHT_RANGE = MAX_ALTITUDE - BASE_ALTITUDE
 -- Checkpoint positions per world
 local CHECKPOINT_POSITIONS_BY_WORLD = {
 	hill_climb = {
-		[1] = 0.141,
-		[2] = 0.241,
-		[3] = 0.378,
-		[4] = 0.444,
-		[5] = 0.514,
-		[6] = 0.724,
-		[7] = 0.869,
+		[1] = 0.83,
+		[2] = 0.78,
+		[3] = 0.6,
+		[4] = 0.42,
+		[5] = 0.3,
+		[6] = 0.17,
+		[7] = 0.1,
 	},
 	spiral = {
 		[1] = 0.115,
@@ -386,145 +386,94 @@ local function ProgressApp()
 	return React.createElement('Frame', {
 		Name = "ProgressBar",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10), -- 10px from top, centered
-		Size = UDim2.new(0.5, 0, 0, 32), -- 50% width, 32px height (fixed height)
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.new(0.5, 0, 0, 40),
 		BackgroundTransparency = 1,
 	}, {
-		-- Aspect ratio constraint to maintain bar proportions
+		-- Aspect ratio constraint
 		AspectRatio = React.createElement('UIAspectRatioConstraint', {
-			AspectRatio = 15, -- Wide bar (15:1 ratio)
+			AspectRatio = 12,
 			AspectType = Enum.AspectType.ScaleWithParentSize,
 			DominantAxis = Enum.DominantAxis.Width,
 		}),
 
-		-- Size constraint for max/min size
+		-- Size constraint
 		SizeConstraint = React.createElement('UISizeConstraint', {
-			MinSize = Vector2.new(300, 20), -- Minimum 300px wide, 20px tall
-			MaxSize = Vector2.new(800, 50), -- Maximum 800px wide, 50px tall
+			MinSize = Vector2.new(280, 28),
+			MaxSize = Vector2.new(750, 56),
 		}),
 
-		-- Outer glow (frost effect)
-		OuterGlow = React.createElement('Frame', {
-			Size = UDim2.fromScale(1.02, 1.3),
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Color3.fromRGB(200, 230, 255),
-			BackgroundTransparency = 0.8,
-			BorderSizePixel = 0,
-			ZIndex = 0,
-		}, {
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(0.5),
-			}),
-		}),
-
-		-- Background (frosted glass snow theme)
+		-- Boxy background bar
 		Background = React.createElement('Frame', {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(180, 210, 240),
-			BackgroundTransparency = 0.25,
+			BackgroundColor3 = Color3.fromRGB(25, 25, 30),
 			BorderSizePixel = 0,
 			ZIndex = 1,
 		}, {
-			React.createElement('UICorner', {
-				CornerRadius = UDim.new(0.5),
-			}),
+			-- Thick boxy border
 			React.createElement('UIStroke', {
 				Thickness = 3,
-				Color = Color3.fromRGB(220, 240, 255),
-			}),
-			React.createElement('UIGradient', {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 245, 255)),
-					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 210, 240)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 190, 230)),
-				}),
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0.4),
-					NumberSequenceKeypoint.new(1, 0.2),
-				}),
-				Rotation = 90,
+				Color = Color3.fromRGB(70, 130, 170),
 			}),
 
-			-- Fill bar (snow theme - icy blue with shimmer)
+			-- Fill bar - anchored RIGHT, fills from right to left (inverted: full at 0 height)
 			Fill = React.createElement('Frame', {
-				Size = fillRatio:map(function(r) return UDim2.fromScale(math.max(0.02, r), 1) end),
-				BackgroundColor3 = Color3.fromRGB(100, 180, 230),
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = fillRatio:map(function(r)
+					local inverted = 1 - r
+					return UDim2.fromScale(math.max(0.01, inverted), 1)
+				end),
+				BackgroundColor3 = Color3.fromRGB(0, 180, 240),
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				ZIndex = 2,
 			}, {
-				React.createElement('UICorner', {
-					CornerRadius = UDim.new(0.5),
-				}),
 				React.createElement('UIGradient', {
 					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 245, 255)),
-						ColorSequenceKeypoint.new(0.3, Color3.fromRGB(150, 210, 250)),
-						ColorSequenceKeypoint.new(0.7, Color3.fromRGB(100, 180, 240)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 150, 220)),
+						ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+						ColorSequenceKeypoint.new(0.5, Color3.new(0.85, 0.85, 0.85)),
+						ColorSequenceKeypoint.new(1, Color3.new(0.45, 0.45, 0.45)),
 					}),
 					Rotation = 90,
 				}),
-				-- Shimmer highlight
-				React.createElement('Frame', {
-					Size = UDim2.fromScale(1, 0.3),
-					Position = UDim2.fromScale(0, 0.1),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.6,
-					BorderSizePixel = 0,
-					ZIndex = 3,
-				}, {
-					React.createElement('UICorner', {
-						CornerRadius = UDim.new(0.5),
-					}),
-				}),
 			}),
 
-			-- Frost sparkles on bar
-			Sparkle1 = React.createElement('Frame', {
-				Size = UDim2.fromScale(0.015, 0.4),
-				Position = UDim2.fromScale(0.25, 0.3),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-				BackgroundTransparency = 0.5,
-				Rotation = 45,
-				ZIndex = 4,
-			}, {
-				React.createElement('UICorner', { CornerRadius = UDim.new(1) }),
-			}),
-			Sparkle2 = React.createElement('Frame', {
-				Size = UDim2.fromScale(0.012, 0.35),
-				Position = UDim2.fromScale(0.6, 0.7),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-				BackgroundTransparency = 0.6,
-				Rotation = -30,
-				ZIndex = 4,
-			}, {
-				React.createElement('UICorner', { CornerRadius = UDim.new(1) }),
-			}),
-		}),
+			-- Checkpoint markers
+			Checkpoints = React.createElement(React.Fragment, nil, checkpoints),
 
-		-- Height text
-		HeightText = React.createElement(StyledText, {
-			Size = UDim2.new(0, 120, 0, 24), -- Fixed size text
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 1, 5), -- 5px below bar
-			BackgroundTransparency = 1,
-			Text = formatNumber(displayHeight) .. " studs",
-			TextScaled = true,
-			Thickness = UDim.new(0.25),
+			-- Player icons
+			Players = React.createElement(React.Fragment, nil, playerIcons),
 		}),
 
 		-- Trophy
 		TrophyIcon = React.createElement(Trophy),
 
-		-- Checkpoints
-		Checkpoints = React.createElement(React.Fragment, nil, checkpoints),
-
-		-- Player icons
-		Players = React.createElement(React.Fragment, nil, playerIcons),
+		-- Height text - simple solid background
+		HeightText = React.createElement('TextLabel', {
+			Size = UDim2.new(0, 130, 0, 26),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 8),
+			BackgroundColor3 = Color3.fromRGB(25, 25, 30),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			Text = formatNumber(displayHeight) .. " STUDS",
+			TextColor3 = Color3.fromRGB(0, 210, 255),
+			TextScaled = true,
+			Font = Enum.Font.GothamBlack,
+			ZIndex = 10,
+		}, {
+			React.createElement('UIStroke', {
+				Thickness = 2,
+				Color = Color3.fromRGB(50, 90, 130),
+			}),
+			React.createElement('UIPadding', {
+				PaddingLeft = UDim.new(0, 8),
+				PaddingRight = UDim.new(0, 8),
+				PaddingTop = UDim.new(0, 4),
+				PaddingBottom = UDim.new(0, 4),
+			}),
+		}),
 	})
 end
 

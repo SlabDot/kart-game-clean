@@ -4,7 +4,7 @@ local Players = game:GetService("Players")
 local Constants = require(script.Parent.Parent.Parent.Constants)
 local CurrentCar = require(script.Parent.Parent.CurrentCar)
 
-local NITRO_GAMEPASS_ID = 1539370233
+local NITRO_GAMEPASS_ID = 1688167949
 local player = Players.LocalPlayer
 local ownsNitro = false
 
