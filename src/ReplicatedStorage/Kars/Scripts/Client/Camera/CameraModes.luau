@@ -7,8 +7,8 @@ local CameraModes = {
 	{
 		module = "ChaseCamera",
 		parameters = {
-			height = 8,
-			distance = 16,
+			height = 9,
+			distance = 28,
 		},
 	},
 	-- Far chase camera

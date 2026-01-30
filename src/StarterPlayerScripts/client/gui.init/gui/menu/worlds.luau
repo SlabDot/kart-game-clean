@@ -18,9 +18,9 @@ local player = ps.LocalPlayer
 -- Snowy Color Palette
 local Snow = {
 	-- Backgrounds
-	darkBlue = Color3.fromRGB(25, 35, 55),
-	mediumBlue = Color3.fromRGB(35, 50, 75),
-	lightBlue = Color3.fromRGB(50, 70, 100),
+	darkBlue = Color3.fromRGB(56, 214, 222),
+	mediumBlue = Color3.fromRGB(43, 70, 227),
+	lightBlue = Color3.fromRGB(32, 184, 218),
 
 	-- Accents
 	frost = Color3.fromRGB(180, 220, 240),
@@ -31,14 +31,14 @@ local Snow = {
 	-- Buttons
 	playGreen = Color3.fromRGB(90, 180, 130),
 	playGreenLight = Color3.fromRGB(130, 210, 165),
-	currentBlue = Color3.fromRGB(100, 160, 200),
-	currentBlueLight = Color3.fromRGB(140, 190, 225),
+	currentBlue = Color3.fromRGB(55, 212, 255),
+	currentBlueLight = Color3.fromRGB(53, 235, 255),
 
 	-- Special
 	upcoming = Color3.fromRGB(130, 140, 170),
 	upcomingLight = Color3.fromRGB(160, 175, 200),
-	closeRed = Color3.fromRGB(180, 100, 110),
-	closeRedLight = Color3.fromRGB(210, 140, 150),
+	closeRed = Color3.fromRGB(180, 16, 16),
+	closeRedLight = Color3.fromRGB(255, 0, 0),
 }
 
 local function isWorldUnlocked(worldId: string): boolean
@@ -128,6 +128,7 @@ local function WorldPage(props: {world: typeof(worldsConfig.getWorld("")), visib
 			BackgroundTransparency = 1,
 		}, {
 			-- Image container
+			
 			imageFrame = React.createElement('Frame', {
 				Size = UDim2.fromScale(1, 0.75),
 				Position = UDim2.fromScale(0.5, 0),
@@ -179,7 +180,7 @@ local function WorldPage(props: {world: typeof(worldsConfig.getWorld("")), visib
 
 				-- Badge
 				badge = (isCurrent or isNew) and React.createElement('Frame', {
-					Size = UDim2.fromScale(0.26, 0.1),
+					Size = UDim2.fromScale(0.2, 0.15), 
 					Position = UDim2.fromScale(0.97, 0.03),
 					AnchorPoint = Vector2.new(1, 0),
 					BackgroundTransparency = 1,
@@ -207,7 +208,7 @@ local function WorldPage(props: {world: typeof(worldsConfig.getWorld("")), visib
 
 				-- World number
 				worldNum = React.createElement('Frame', {
-					Size = UDim2.fromScale(0.2, 0.1),
+					Size = UDim2.fromScale(0.2, 0.15),
 					Position = UDim2.fromScale(0.03, 0.03),
 					BackgroundTransparency = 1,
 					ZIndex = 20,
@@ -454,7 +455,7 @@ local function UpcomingPage(props: {visible: boolean})
 
 				-- World 2 badge
 				worldNum = React.createElement('Frame', {
-					Size = UDim2.fromScale(0.2, 0.1),
+					Size = UDim2.fromScale(0.2, 0.15),
 					Position = UDim2.fromScale(0.03, 0.03),
 					BackgroundTransparency = 1,
 					ZIndex = 20,
@@ -594,7 +595,7 @@ local function PageDots(props: {currentPage: number, totalPages: number})
 
 	return React.createElement('Frame', {
 		Size = UDim2.fromScale(0.25, 0.04),
-		Position = UDim2.fromScale(0.5, 0.97),
+		Position = UDim2.fromScale(0.5, 1),
 		AnchorPoint = Vector2.new(0.5, 1),
 		BackgroundTransparency = 1,
 	}, dots)
@@ -641,7 +642,7 @@ function WorldsApp(props: {onExit: () -> ()})
 		sizeConstraint = React.createElement('UISizeConstraint', {
 			MaxSize = Vector2.new(900, 600),
 		}),
-
+	
 		-- Main panel
 		panel = React.createElement(StyledFrame, {
 			Size = UDim2.fromScale(1, 1),
@@ -661,14 +662,14 @@ function WorldsApp(props: {onExit: () -> ()})
 				icon = React.createElement('ImageLabel', {
 					BackgroundTransparency = 1,
 					SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					Size = UDim2.fromScale(0.75, 0.75),
-					Position = UDim2.fromScale(0.03, 0.5),
+					Size = UDim2.fromScale(1.5, 1.5),
+					Position = UDim2.fromScale(0.04, 0.25),
 					AnchorPoint = Vector2.new(0, 0.5),
 					Image = img.globe,
 				}),
 				title = React.createElement(StyledText, {
-					Size = UDim2.fromScale(0.3, 0.6),
-					Position = UDim2.fromScale(0.1, 0.5),
+					Size = UDim2.fromScale(0.2, 0.8),
+					Position = UDim2.fromScale(0.132, 0.5),
 					AnchorPoint = Vector2.new(0, 0.5),
 					Text = 'Worlds',
 					Thickness = UDim.new(0.25),
@@ -678,11 +679,26 @@ function WorldsApp(props: {onExit: () -> ()})
 					Position = UDim2.fromScale(0.5, 1),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundColor3 = Snow.frost,
-					BackgroundTransparency = 0.7,
+					BackgroundTransparency = 0,
 					BorderSizePixel = 0,
 				}),
 			}),
-
+			React.createElement("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(13, 159, 212)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 106, 198)),
+				}),
+				Rotation = 90,
+			}),
+			React.createElement("ImageLabel", {
+				Size = UDim2.fromScale(1,1),
+				Position = UDim2.fromScale(0.5, 0.5),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Image = "rbxassetid://96261029340087",
+				ScaleType = Enum.ScaleType.Stretch,
+				ZIndex = 0,
+			}),
 			-- Close button
 			exit = React.createElement(StyledButton, {
 				SizeConstraint = Enum.SizeConstraint.RelativeYY,

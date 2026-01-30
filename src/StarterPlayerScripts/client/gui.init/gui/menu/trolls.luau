@@ -22,7 +22,7 @@ local Snow = {
 	-- Backgrounds
 	darkBlue = Color3.fromRGB(25, 35, 55),
 	mediumBlue = Color3.fromRGB(35, 50, 75),
-	lightBlue = Color3.fromRGB(50, 70, 100),
+	lightBlue = Color3.fromRGB(14, 186, 213),
 
 	-- Accents
 	frost = Color3.fromRGB(180, 220, 240),

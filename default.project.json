@@ -61,15 +61,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-12507.7822, 3384.5317, -1029.2177, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -93,15 +93,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-12506.4082, 3384.5317, -1012.2732, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -125,15 +125,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-12505.0293, 3384.5317, -995.3286, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -157,15 +157,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-12503.6592, 3384.5317, -978.4409, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -198,15 +198,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-11465.8232, 3276.8391, -782.2079, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -230,15 +230,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-11464.4473, 3276.8391, -765.2635, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -262,15 +262,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-11463.0703, 3276.8391, -748.319, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -294,15 +294,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-11461.6992, 3276.8391, -731.431, -0.0809, 0, 0.9967, 0, 1, 0, -0.9967, 0, -0.0809],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -335,15 +335,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-10305.9375, 2458.8994, -896.2034, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -367,15 +367,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-10288.9375, 2458.8994, -896.1125, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -399,15 +399,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-10271.9375, 2458.8994, -896.0211, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -431,15 +431,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-10254.9941, 2458.8994, -895.9301, -1, 0, 0.0054, 0, 1, 0, -0.0054, 0, -1],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -472,15 +472,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-7376.3813, 1640.2579, -996.7291, -0.9085, 0, -0.4179, 0, 1, 0, 0.4179, 0, -0.9085],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -504,15 +504,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-7360.9375, 1640.2579, -1003.8348, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -536,15 +536,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-7345.4937, 1640.2579, -1010.9399, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -568,15 +568,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-7330.1011, 1640.2579, -1018.0213, -0.9085, 0, -0.418, 0, 1, 0, 0.418, 0, -0.9085],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -609,15 +609,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-5277.4092, 1256.2903, -710.6167, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -641,15 +641,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-5273.7954, 1256.2903, -694.0049, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -673,15 +673,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-5270.1821, 1256.2903, -677.3936, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -705,15 +705,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-5266.5811, 1256.2903, -660.8376, -0.2125, 0, 0.9772, 0, 1, 0, -0.9772, 0, -0.2125],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -724,6 +724,137 @@
         },
         "Checkpont6": {
           "$className": "Model",
+          "Spawn": {
+            "$className": "Folder",
+            "Spawn1": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "RunContext": "Client",
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n"
+                    }
+                  },
+                  "$properties": {
+                    "MaxActivationDistance": 25,
+                    "ActionText": "SPAWN CAR",
+                    "RequiresLineOfSight": false
+                  }
+                },
+                "$properties": {
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
+                  "CFrame": [-3692.6804, 772.1448, -336.8541, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "Anchored": true,
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
+                }
+              }
+            },
+            "Spawn2": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "RunContext": "Client",
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n"
+                    }
+                  },
+                  "$properties": {
+                    "MaxActivationDistance": 25,
+                    "ActionText": "SPAWN CAR",
+                    "RequiresLineOfSight": false
+                  }
+                },
+                "$properties": {
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
+                  "CFrame": [-3675.7563, 772.1448, -335.246, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "Anchored": true,
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
+                }
+              }
+            },
+            "Spawn3": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "RunContext": "Client",
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n"
+                    }
+                  },
+                  "$properties": {
+                    "MaxActivationDistance": 25,
+                    "ActionText": "SPAWN CAR",
+                    "RequiresLineOfSight": false
+                  }
+                },
+                "$properties": {
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
+                  "CFrame": [-3658.833, 772.1448, -333.6375, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "Anchored": true,
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
+                }
+              }
+            },
+            "Spawn4": {
+              "$className": "Model",
+              "Part": {
+                "$className": "Part",
+                "ProximityPrompt": {
+                  "$className": "ProximityPrompt",
+                  "zonetrigger": {
+                    "$className": "Script",
+                    "$properties": {
+                      "RunContext": "Client",
+                      "Source": "local net = require(game:GetService('ReplicatedStorage').shared.network)\n\n\nscript.Parent.Triggered:Connect(function()\n\tnet.client.kart_zone_enter:Fire()\nend) \n"
+                    }
+                  },
+                  "$properties": {
+                    "MaxActivationDistance": 25,
+                    "ActionText": "SPAWN CAR",
+                    "RequiresLineOfSight": false
+                  }
+                },
+                "$properties": {
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
+                  "CFrame": [-3641.9656, 772.1448, -332.0343, -0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, -0.9955],
+                  "Anchored": true,
+                  "Size": [11.8939, 0.1307, 20.6509],
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
+                }
+              }
+            }
+          },
           "$properties": {
             "ModelStreamingMode": "Persistent"
           }
@@ -752,15 +883,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-2697.2351, 600.9323, 18.1418, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -784,15 +915,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-2697.8022, 600.9323, 35.1324, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -816,15 +947,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-2698.3694, 600.9323, 52.1229, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             },
@@ -848,15 +979,15 @@
                   }
                 },
                 "$properties": {
-                  "BottomSurface": "Smooth",
+                  "TopSurface": "Smooth",
+                  "Color": [4, 175, 236],
+                  "CanCollide": false,
                   "CFrame": [-2698.9348, 600.9323, 69.0568, 0.0334, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0334],
                   "Anchored": true,
-                  "TopSurface": "Smooth",
-                  "CanCollide": false,
-                  "Transparency": 0.8,
                   "Size": [11.8939, 0.1307, 20.6509],
-                  "Material": "Neon",
-                  "Color": [4, 175, 236]
+                  "BottomSurface": "Smooth",
+                  "Transparency": 0.8,
+                  "Material": "Neon"
                 }
               }
             }
@@ -888,15 +1019,15 @@
               }
             },
             "$properties": {
-              "BottomSurface": "Smooth",
+              "TopSurface": "Smooth",
+              "Color": [4, 175, 236],
+              "CanCollide": false,
               "CFrame": [-13988.5391, 4148.4697, -835.1579, -0.003, 0.0581, -0.9983, -0.0518, 0.997, 0.0582, 0.9987, 0.0519, 0],
               "Anchored": true,
-              "TopSurface": "Smooth",
-              "CanCollide": false,
-              "Transparency": 0.8,
               "Size": [11.8939, 0.1307, 20.6509],
-              "Material": "Neon",
-              "Color": [4, 175, 236]
+              "BottomSurface": "Smooth",
+              "Transparency": 0.8,
+              "Material": "Neon"
             }
           },
           "$properties": {
@@ -923,15 +1054,15 @@
               }
             },
             "$properties": {
-              "BottomSurface": "Smooth",
+              "TopSurface": "Smooth",
+              "Color": [4, 175, 236],
+              "CanCollide": false,
               "CFrame": [-13986.8896, 4149.2866, -852.7349, -0.003, 0.0581, -0.9983, -0.0518, 0.997, 0.0582, 0.9987, 0.0519, 0],
               "Anchored": true,
-              "TopSurface": "Smooth",
-              "CanCollide": false,
-              "Transparency": 0.8,
               "Size": [11.8939, 0.1307, 20.6509],
-              "Material": "Neon",
-              "Color": [4, 175, 236]
+              "BottomSurface": "Smooth",
+              "Transparency": 0.8,
+              "Material": "Neon"
             }
           },
           "$properties": {
@@ -958,15 +1089,15 @@
               }
             },
             "$properties": {
-              "BottomSurface": "Smooth",
+              "TopSurface": "Smooth",
+              "Color": [4, 175, 236],
+              "CanCollide": false,
               "CFrame": [-13985.2432, 4150.0229, -868.7133, -0.003, 0.0581, -0.9983, -0.0518, 0.997, 0.0582, 0.9987, 0.0519, 0],
               "Anchored": true,
-              "TopSurface": "Smooth",
-              "CanCollide": false,
-              "Transparency": 0.8,
               "Size": [11.8939, 0.1307, 20.6509],
-              "Material": "Neon",
-              "Color": [4, 175, 236]
+              "BottomSurface": "Smooth",
+              "Transparency": 0.8,
+              "Material": "Neon"
             }
           },
           "$properties": {
@@ -993,15 +1124,15 @@
               }
             },
             "$properties": {
-              "BottomSurface": "Smooth",
+              "TopSurface": "Smooth",
+              "Color": [4, 175, 236],
+              "CanCollide": false,
               "CFrame": [-13984.833, 4150.8066, -884.2426, -0.003, 0.0581, -0.9983, -0.0518, 0.997, 0.0582, 0.9987, 0.0519, 0],
               "Anchored": true,
-              "TopSurface": "Smooth",
-              "CanCollide": false,
-              "Transparency": 0.8,
               "Size": [11.8939, 0.1307, 20.6509],
-              "Material": "Neon",
-              "Color": [4, 175, 236]
+              "BottomSurface": "Smooth",
+              "Transparency": 0.8,
+              "Material": "Neon"
             }
           },
           "$properties": {

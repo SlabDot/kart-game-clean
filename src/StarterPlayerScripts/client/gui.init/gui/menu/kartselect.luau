@@ -168,12 +168,14 @@ local function CloseButton(props: { onActivated: () -> () })
 		buttonScaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Quad })
 	end
 
-	local c1 = isHovered and Snow.closeRed:Lerp(Color3.new(1, 1, 1), 0.15) or Snow.closeRed
-	local c2 = isHovered and Snow.closeRedLight:Lerp(Color3.new(1, 1, 1), 0.15) or Snow.closeRedLight
+	local c1 = isHovered and Color3.new(1, 0.0431373, 0.0431373):Lerp(Color3.new(0.00392157, 0.533333, 1), 0.15) or Color3.new(1, 0.101961, 0.101961)
+	local c2 = isHovered and Color3.new(1, 0.137255, 0.137255):Lerp(Color3.new(0.00392157, 0.533333, 1), 0.15) or Color3.new(1, 0.054902, 0.054902)
 
 	return React.createElement("TextButton", {
-		Size = UDim2.fromScale(1, 1),
+		Size = UDim2.fromScale(1.3,1.3),
+		Position =  UDim2.fromScale(0.3, -0.5),
 		BackgroundColor3 = Color3.new(1, 1, 1),
+		
 		Text = "",
 		[React.Event.Activated] = function()
 			playClick()
@@ -182,7 +184,7 @@ local function CloseButton(props: { onActivated: () -> () })
 		[React.Event.MouseEnter] = onHoverStart,
 		[React.Event.MouseLeave] = onHoverEnd,
 	}, {
-		React.createElement("UIScale", { Scale = buttonScale }),
+		React.createElement("UIScale", { Scale = 1.5 }),
 		React.createElement("UIAspectRatioConstraint", { AspectRatio = 1 }),
 		React.createElement("UICorner", { CornerRadius = UDim.new(0.2, 0) }),
 		React.createElement("UIGradient", {
@@ -573,12 +575,12 @@ end
 -- Section header - styled like timer rewards (dark background, visible text)
 local function SectionHeader(props: {title: string, layoutOrder: number})
 	return React.createElement("Frame", {
-		Size = UDim2.fromScale(1, 0.055),
+		Size = UDim2.fromScale(0.7, 0.055),
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		LayoutOrder = props.layoutOrder,
 	}, {
 		React.createElement("UIAspectRatioConstraint", {
-			AspectRatio = 20,
+			AspectRatio = 12,
 			AspectType = Enum.AspectType.ScaleWithParentSize,
 			DominantAxis = Enum.DominantAxis.Width,
 		}),
@@ -1249,12 +1251,12 @@ local function KartSelectApp(props: {onExit: () -> ()})
 	return React.createElement(React.Fragment, nil, {
 		-- Main panel (dark blue like timer rewards)
 		mainPanel = React.createElement("Frame", {
-			Size = UDim2.fromScale(0.7, 0.8),
+			Size = UDim2.fromScale(0.875, 0.925),
 			Position = UDim2.fromScale(0.5, 0.53),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			BorderSizePixel = 0,
-			ClipsDescendants = true,
+			ClipsDescendants = false,
 		},
 		React.createElement("UIGradient", {
 			Color = ColorSequence.new({
@@ -1304,7 +1306,7 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				-- Title (centered)
 				title = React.createElement("TextLabel", {
 					Size = UDim2.fromScale(0.6, 0.6),
-					Position = UDim2.fromScale(0.5, 0.5),
+					Position = UDim2.fromScale(0.65, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					BackgroundTransparency = 1,
 					Text = "Choose Your Snowmobile",
@@ -1334,7 +1336,7 @@ local function KartSelectApp(props: {onExit: () -> ()})
 
 			-- Scrolling content
 			content = React.createElement("ScrollingFrame", {
-				Size = UDim2.fromScale(0.98, 0.8),
+				Size = UDim2.fromScale(0.98, 0.89),
 				Position = UDim2.fromScale(0.5, 0.11),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 1,
@@ -1383,13 +1385,14 @@ local function KartSelectApp(props: {onExit: () -> ()})
 				rewardGrid = #rewardKartsList > 0 and renderKartGrid(rewardKartsList, 8),
 			}),
 
-			-- Stats bar (bottom right, inside panel)
+			-- Stats bar (bottom right, inside panel){0.35, 0},{0.087, 0}
 			statsBar = React.createElement("Frame", {
 				Size = UDim2.fromScale(0.35, 0.08),
-				Position = UDim2.fromScale(0.99, 0.99),
+				Position = UDim2.fromScale(0.35, 0.087),
 				AnchorPoint = Vector2.new(1, 1),
 				BackgroundColor3 = Color3.new(1, 1, 1),
-				ZIndex = 10,
+				BackgroundTransparency = 1,
+				ZIndex = 35,
 			}, {
 				React.createElement("UICorner", { CornerRadius = UDim.new(0.3, 0) }),
 				React.createElement("UIGradient", {
