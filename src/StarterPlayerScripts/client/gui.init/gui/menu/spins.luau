@@ -481,8 +481,8 @@ function SpinsApp(props: {onExit: () -> ()})
 		-- Close button - icy blue diamond close to wheel for mobile accessibility
 		exit = React.createElement(StyledButton, {
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
-			Size = UDim2.fromScale(.09, .09),
-			Position = UDim2.fromScale(0.67, 0.1),
+			Size = UDim2.fromScale(.12, .12),
+			Position = UDim2.fromScale(0.67, 0.15),
 			AnchorPoint = Vector2.new(.5, .5),
 			Rotation = 45,
 			ZIndex = 50,
@@ -628,133 +628,263 @@ function SpinsApp(props: {onExit: () -> ()})
 			}),
 		}),
 
-			-- Center SPIN button only
-			spinBtn = React.createElement('Frame', {
-				Size = UDim2.fromScale(.4, .12),
-				AnchorPoint = Vector2.new(.5, 1),
-				Position = UDim2.fromScale(.5, 1),
-				BackgroundTransparency = 1,
-				ZIndex = 30,
-			}, {
-				React.createElement('UIScale', {
-					Scale = buttonScale,
+		-- Buttons container - 3 buttons in a row
+		buttonsContainer = React.createElement('Frame', {
+			Size = UDim2.fromScale(0.7, .12),
+			AnchorPoint = Vector2.new(.5, .5),
+			Position = UDim2.fromScale(.5, 0.92),
+			BackgroundTransparency = 1,
+			ZIndex = 30,
+		}, {
+				React.createElement('UIListLayout', {
+					FillDirection = Enum.FillDirection.Horizontal,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					Padding = UDim.new(0.02, 0),
 				}),
 
-				-- Main spin button - styled like reference image
-				mainButton = React.createElement(StyledButton, {
-					Size = UDim2.fromScale(1, 1),
-					AnchorPoint = Vector2.new(.5, .5),
-					Position = UDim2.fromScale(.5, .5),
-					ZIndex = 31,
-					onClick = function()
-						if not rotatioMotion:isComplete() then return end
-						if clean then clean() end
+				-- SPIN button (icy teal - main action)
+				spinBtn = React.createElement('Frame', {
+					Size = UDim2.fromScale(.32, 1),
+					AnchorPoint = Vector2.new(0, 0),
+					BackgroundTransparency = 1,
+					LayoutOrder = 1,
+				}, {
+					React.createElement('UIScale', { Scale = buttonScale }),
+					React.createElement(StyledButton, {
+						Size = UDim2.fromScale(1, 1),
+						ZIndex = 31,
+						onClick = function()
+							if not rotatioMotion:isComplete() then return end
+							if clean then clean() end
 
-						-- Button press animation
-						buttonScaleMotion:tween(0.9, { time = 0.1, style = Enum.EasingStyle.Quad })
-						task.delay(0.1, function()
-							buttonScaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
-						end)
+							buttonScaleMotion:tween(0.9, { time = 0.1, style = Enum.EasingStyle.Quad })
+							task.delay(0.1, function()
+								buttonScaleMotion:tween(1, { time = 0.15, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out })
+							end)
 
-						if spinsNum <= 0 then
-							if globals.editorSafe(false, function()
-									mps:PromptProductPurchase(ps.LocalPlayer, shopConfig.getItem("spin_1x").productId)
-									return true
-								end)
-							then
-								return
-							end
-						end
-
-						local result: FetchResult = globals.editorSafe(
-							{success = true, reward = rewards[math.random(1,#rewards)]},
-							function()
-								return net.request_spin:InvokeServer() :: FetchResult
-							end
-						)
-
-						if not result.success or not result.reward then return end
-
-						local wonReward = result.reward
-
-						local rewardpos = (function()
-							for i, r in rewards do
-								if r == wonReward then
-									return i
+							if spinsNum <= 0 then
+								if globals.editorSafe(false, function()
+										mps:PromptProductPurchase(ps.LocalPlayer, shopConfig.getItem("spin_1x").productId)
+										return true
+									end)
+								then
+									return
 								end
 							end
-						end)()
 
-						rotatioMotion:tween(
-							interval_spins(rewardpos, math.random(8, 10)), {
-								time = 5,
-								style = Enum.EasingStyle.Quart,
-								direction = Enum.EasingDirection.Out
-							})
-						local SoundService = game:GetService("SoundService")
+							local result: FetchResult = globals.editorSafe(
+								{success = true, reward = rewards[math.random(1,#rewards)]},
+								function()
+									return net.request_spin:InvokeServer() :: FetchResult
+								end
+							)
 
-						local sound = Instance.new("Sound")
-						sound.SoundId = "rbxassetid://9128579655"
-						sound.Volume = 1
-						sound.Parent = SoundService
-						sound:Play()
-						clean = rotatioMotion:onComplete(function(rot)
-							rotatioMotion:immediate(rot%360)
-							sound:Destroy()
-							-- Show the reward popup after spin completes
-							setShowReward(wonReward)
-						end)
-					end,
-				}, {
-					-- Outer frame (icy blue border)
-					React.createElement('Frame', {
-						Size = UDim2.fromScale(1, 1),
-						BackgroundColor3 = SnowTheme.colors.icyBlue.dark,
-						ZIndex = 31,
+							if not result.success or not result.reward then return end
+
+							local wonReward = result.reward
+
+							local rewardpos = (function()
+								for i, r in rewards do
+									if r == wonReward then
+										return i
+									end
+								end
+							end)()
+
+							rotatioMotion:tween(
+								interval_spins(rewardpos, math.random(8, 10)), {
+									time = 5,
+									style = Enum.EasingStyle.Quart,
+									direction = Enum.EasingDirection.Out
+								})
+							local SoundService = game:GetService("SoundService")
+
+							local sound = Instance.new("Sound")
+							sound.SoundId = "rbxassetid://9128579655"
+							sound.Volume = 1
+							sound.Parent = SoundService
+							sound:Play()
+							clean = rotatioMotion:onComplete(function(rot)
+								rotatioMotion:immediate(rot%360)
+								sound:Destroy()
+								setShowReward(wonReward)
+							end)
+						end,
 					}, {
-						React.createElement('UICorner', {
-							CornerRadius = UDim.new(0.3),
-						}),
-						React.createElement('UIStroke', {
-							Thickness = 4,
-							Color = SnowTheme.colors.icyBlue.darker,
-						}),
-
-						-- Inner bright icy blue frame
-						inner = React.createElement('Frame', {
-							Size = UDim2.fromScale(0.94, 0.82),
-							Position = UDim2.fromScale(0.5, 0.5),
-							AnchorPoint = Vector2.new(0.5, 0.5),
-							BackgroundColor3 = SnowTheme.colors.icyBlue.light,
-							ZIndex = 32,
+						React.createElement('Frame', {
+							Size = UDim2.fromScale(1, 1),
+							BackgroundColor3 = SnowTheme.colors.icyTeal.dark,
+							ZIndex = 31,
 						}, {
-							React.createElement('UICorner', {
-								CornerRadius = UDim.new(0.25),
+							React.createElement('UICorner', { CornerRadius = UDim.new(0.3) }),
+							React.createElement('UIStroke', {
+								Thickness = 4,
+								Color = SnowTheme.darken(SnowTheme.colors.icyTeal.dark, 0.3),
 							}),
-							React.createElement('UIGradient', {
-								Color = ColorSequence.new({
-									ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-									ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 0.98, 1)),
-									ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.8, 0.9)),
-								}),
-								Rotation = 90,
-							}),
-
-							-- Spin text with count or Buy prompt
-							text = React.createElement('TextLabel', {
-								Size = UDim2.fromScale(0.9, 0.8),
-								Position = UDim2.fromScale(0.5, 0.5),
-								AnchorPoint = Vector2.new(0.5, 0.5),
-								BackgroundTransparency = 1,
-								Text = spinsNum > 0 and `Spin ({spinsNum}x)` or 'Buy Spin!',
-								TextColor3 = Color3.new(1, 1, 1),
-								TextScaled = true,
-								Font = Enum.Font.GothamBlack,
-								ZIndex = 33,
+							inner = React.createElement('Frame', {
+								Size = UDim2.fromScale(0.94, 0.82),
+								Position = UDim2.fromScale(0.03, 0.09),
+								AnchorPoint = Vector2.new(0, 0),
+								BackgroundColor3 = SnowTheme.colors.icyTeal.light,
+								ZIndex = 32,
 							}, {
-								React.createElement('UIStroke', {
-									Thickness = 2,
-									Color = SnowTheme.colors.icyBlue.darker,
+								React.createElement('UICorner', { CornerRadius = UDim.new(0.25) }),
+								React.createElement('UIGradient', {
+									Color = ColorSequence.new({
+										ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+										ColorSequenceKeypoint.new(0.5, Color3.new(0.95, 1, 0.98)),
+										ColorSequenceKeypoint.new(1, Color3.new(0.7, 0.9, 0.8)),
+									}),
+									Rotation = 90,
+								}),
+								text = React.createElement('TextLabel', {
+									Size = UDim2.fromScale(0.9, 0.8),
+									Position = UDim2.fromScale(0.5, 0.5),
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									BackgroundTransparency = 1,
+									Text = spinsNum > 0 and `SPIN ({spinsNum})` or 'BUY 1x',
+									TextColor3 = Color3.new(1, 1, 1),
+									TextScaled = true,
+									Font = Enum.Font.GothamBlack,
+									ZIndex = 33,
+								}, {
+									React.createElement('UIStroke', {
+										Thickness = 2,
+										Color = SnowTheme.darken(SnowTheme.colors.icyTeal.dark, 0.4),
+									}),
+								}),
+							}),
+						}),
+					}),
+				}),
+
+				-- 3x button (glacial gold)
+				buy3x = React.createElement('Frame', {
+					Size = UDim2.fromScale(.32, 1),
+					AnchorPoint = Vector2.new(0, 0),
+					BackgroundTransparency = 1,
+					LayoutOrder = 2,
+				}, {
+					React.createElement(StyledButton, {
+						Size = UDim2.fromScale(1, 1),
+						ZIndex = 31,
+						onClick = function()
+							globals.editorSafe(nil, function()
+								local item = shopConfig.getItem("spin_3x")
+								if item and item.productId > 0 then
+									mps:PromptProductPurchase(ps.LocalPlayer, item.productId)
+								end
+							end)
+						end,
+					}, {
+						React.createElement('Frame', {
+							Size = UDim2.fromScale(1, 1),
+							BackgroundColor3 = SnowTheme.colors.glacial.gold,
+							ZIndex = 31,
+						}, {
+							React.createElement('UICorner', { CornerRadius = UDim.new(0.3) }),
+							React.createElement('UIStroke', {
+								Thickness = 4,
+								Color = SnowTheme.darken(SnowTheme.colors.glacial.gold, 0.3),
+							}),
+							inner = React.createElement('Frame', {
+								Size = UDim2.fromScale(0.94, 0.82),
+								Position = UDim2.fromScale(0.03, 0.09),
+								AnchorPoint = Vector2.new(0, 0),
+								BackgroundColor3 = SnowTheme.lighten(SnowTheme.colors.glacial.gold, 0.2),
+								ZIndex = 32,
+							}, {
+								React.createElement('UICorner', { CornerRadius = UDim.new(0.25) }),
+								React.createElement('UIGradient', {
+									Color = ColorSequence.new({
+										ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+										ColorSequenceKeypoint.new(0.5, Color3.new(1, 0.98, 0.9)),
+										ColorSequenceKeypoint.new(1, Color3.new(0.9, 0.8, 0.6)),
+									}),
+									Rotation = 90,
+								}),
+								text = React.createElement('TextLabel', {
+									Size = UDim2.fromScale(0.9, 0.8),
+									Position = UDim2.fromScale(0.5, 0.5),
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									BackgroundTransparency = 1,
+									Text = 'BUY 3x',
+									TextColor3 = Color3.new(1, 1, 1),
+									TextScaled = true,
+									Font = Enum.Font.GothamBlack,
+									ZIndex = 33,
+								}, {
+									React.createElement('UIStroke', {
+										Thickness = 2,
+										Color = SnowTheme.darken(SnowTheme.colors.glacial.gold, 0.5),
+									}),
+								}),
+							}),
+						}),
+					}),
+				}),
+
+				-- 5x button (frosted rose/purple)
+				buy5x = React.createElement('Frame', {
+					Size = UDim2.fromScale(.32, 1),
+					AnchorPoint = Vector2.new(0, 0),
+					BackgroundTransparency = 1,
+					LayoutOrder = 3,
+				}, {
+					React.createElement(StyledButton, {
+						Size = UDim2.fromScale(1, 1),
+						ZIndex = 31,
+						onClick = function()
+							globals.editorSafe(nil, function()
+								local item = shopConfig.getItem("spin_5x")
+								if item and item.productId > 0 then
+									mps:PromptProductPurchase(ps.LocalPlayer, item.productId)
+								end
+							end)
+						end,
+					}, {
+						React.createElement('Frame', {
+							Size = UDim2.fromScale(1, 1),
+							BackgroundColor3 = SnowTheme.colors.frosted.violet,
+							ZIndex = 31,
+						}, {
+							React.createElement('UICorner', { CornerRadius = UDim.new(0.3) }),
+							React.createElement('UIStroke', {
+								Thickness = 4,
+								Color = SnowTheme.darken(SnowTheme.colors.frosted.violet, 0.3),
+							}),
+							inner = React.createElement('Frame', {
+								Size = UDim2.fromScale(0.94, 0.82),
+								Position = UDim2.fromScale(0.03, 0.09),
+								AnchorPoint = Vector2.new(0, 0),
+								BackgroundColor3 = SnowTheme.lighten(SnowTheme.colors.frosted.violet, 0.2),
+								ZIndex = 32,
+							}, {
+								React.createElement('UICorner', { CornerRadius = UDim.new(0.25) }),
+								React.createElement('UIGradient', {
+									Color = ColorSequence.new({
+										ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+										ColorSequenceKeypoint.new(0.5, Color3.new(0.98, 0.95, 1)),
+										ColorSequenceKeypoint.new(1, Color3.new(0.8, 0.7, 0.9)),
+									}),
+									Rotation = 90,
+								}),
+								text = React.createElement('TextLabel', {
+									Size = UDim2.fromScale(0.9, 0.8),
+									Position = UDim2.fromScale(0.5, 0.5),
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									BackgroundTransparency = 1,
+									Text = 'BUY 5x',
+									TextColor3 = Color3.new(1, 1, 1),
+									TextScaled = true,
+									Font = Enum.Font.GothamBlack,
+									ZIndex = 33,
+								}, {
+									React.createElement('UIStroke', {
+										Thickness = 2,
+										Color = SnowTheme.darken(SnowTheme.colors.frosted.violet, 0.5),
+									}),
 								}),
 							}),
 						}),

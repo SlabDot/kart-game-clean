@@ -1,5 +1,6 @@
 local rs = game:GetService('ReplicatedStorage').shared
 local ps = game:GetService('Players')
+local mps = game:GetService('MarketplaceService')
 local profilestore = require(rs.dependencies.ProfileStore)
 local net = require(rs.network)
 local auth = require('./AuthProvider')
@@ -934,6 +935,29 @@ local function playerAdded(player: Player)
 			if profile.Data.gamepasses and profile.Data.gamepasses.nitro then
 				player:SetAttribute("has_nitro", true)
 			end
+
+			-- Verify VIP ownership via Roblox API (backup check)
+			task.spawn(function()
+				local VIP_GAMEPASS_ID = 1688473853
+				print("[DataService] Checking VIP ownership for", player.Name, "UserId:", player.UserId)
+				local success, result = pcall(function()
+					return mps:UserOwnsGamePassAsync(player.UserId, VIP_GAMEPASS_ID)
+				end)
+				print("[DataService] VIP check result - success:", success, "ownsVIP:", result)
+				if success and result then
+					print("[DataService] Player owns VIP! Setting attributes...")
+					profile.Data.gamepasses = profile.Data.gamepasses or {}
+					profile.Data.gamepasses.vip = true
+					player:SetAttribute("gamepasses_vip", true)
+					-- Also unlock gold_Snow_Mobile for VIP
+					profile.Data.unlocked_karts = profile.Data.unlocked_karts or {}
+					profile.Data.unlocked_karts["gold_Snow_Mobile"] = true
+					player:SetAttribute("unlocked_karts_gold_Snow_Mobile", true)
+					print("[DataService] VIP attributes set!")
+				elseif not success then
+					warn("[DataService] VIP check failed:", result)
+				end
+			end)
 
 			-- Initialize SessionTime for timed rewards (client increments this)
 			player:SetAttribute("SessionTime", 0)

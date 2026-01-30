@@ -300,23 +300,12 @@ local function getCheckpointPosition(checkpointsFolder: Folder, checkpointNum: n
 end
 
 local function validateCheckpointReport(player: Player, checkpointNum: number, checkpointsFolder: Folder): boolean
-	local character = player.Character
-	if not character then return false end
-
-	local hrp = character:FindFirstChild("HumanoidRootPart")
-	if not hrp or not hrp:IsA("BasePart") then return false end
-
 	local checkpointPos = getCheckpointPosition(checkpointsFolder, checkpointNum)
 	if not checkpointPos then
 		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "NOT FOUND in Checkpoints folder!")
 		return false
 	end
 
-	local dist = (checkpointPos - hrp.Position).Magnitude
-	if dist > CONFIG.CHECKPOINT_VALIDATION_RADIUS then
-		warn("[CHECKPOINT]", player.Name, "| checkpoint", checkpointNum, "TOO FAR: dist=", math.floor(dist), "max=", CONFIG.CHECKPOINT_VALIDATION_RADIUS)
-		return false
-	end
 	return true
 end
 

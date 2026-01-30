@@ -20,8 +20,8 @@ type PlayerInfo = getPlayerInfo.PlayerInfo
 -- Snowy Color Palette (matching worlds menu)
 local Snow = {
 	-- Backgrounds
-	darkBlue = Color3.fromRGB(25, 35, 55),
-	mediumBlue = Color3.fromRGB(35, 50, 75),
+	darkBlue = Color3.fromRGB(93, 35, 218),
+	mediumBlue = Color3.fromRGB(21, 126, 195),
 	lightBlue = Color3.fromRGB(14, 186, 213),
 
 	-- Accents
@@ -39,8 +39,8 @@ local Snow = {
 	-- UI
 	disabled = Color3.fromRGB(70, 80, 95),
 	disabledLight = Color3.fromRGB(90, 100, 115),
-	closeRed = Color3.fromRGB(180, 100, 110),
-	closeRedLight = Color3.fromRGB(210, 140, 150),
+	closeRed = Color3.fromRGB(180, 12, 12),
+	closeRedLight = Color3.fromRGB(210, 16, 16),
 	backGray = Color3.fromRGB(100, 115, 140),
 	backGrayLight = Color3.fromRGB(130, 145, 170),
 }
@@ -390,9 +390,19 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 							Size = UDim2.fromScale(0.9, 0.35),
 							Position = UDim2.fromScale(0.5, 0.3),
 							AnchorPoint = Vector2.new(0.5, 0.5),
-							Text = 'SCARE',
+							Text = '67 JUMPSCARE',
 							TextXAlignment = Enum.TextXAlignment.Center,
 							Thickness = UDim.new(0.22),
+							ZIndex = 2,
+						}),
+						icon = React.createElement('ImageLabel', {
+							BackgroundTransparency = 1,
+							SizeConstraint = Enum.SizeConstraint.RelativeYY,
+							Size = UDim2.fromScale(1.5,1),
+							Position = UDim2.fromScale(0.125,0.5),
+							AnchorPoint = Vector2.new(0, 0.5),
+							Image = img.troll,
+							ZIndex = 1,
 						}),
 						count = React.createElement(StyledText, {
 							Size = UDim2.fromScale(0.9, 0.28),
@@ -401,6 +411,7 @@ function TrollTypeMenu(props: {targetPlayer: PlayerInfo, onBack: () -> (), onExi
 							Text = 'x' .. jumpscareCount,
 							TextXAlignment = Enum.TextXAlignment.Center,
 							Thickness = UDim.new(0.18),
+							ZIndex = 2,
 						}),
 					}),
 				}),
@@ -475,26 +486,26 @@ function TrollsApp(props: {onExit: () -> ()})
 				icon = React.createElement('ImageLabel', {
 					BackgroundTransparency = 1,
 					SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					Size = UDim2.fromScale(0.75, 0.75),
-					Position = UDim2.fromScale(0.03, 0.5),
+					Size = UDim2.fromScale(2.25, 2.25),
+					Position = UDim2.fromScale(-0.025, 0.45),
 					AnchorPoint = Vector2.new(0, 0.5),
 					Image = img.troll,
 				}),
 
 				-- Title
 				title = React.createElement(StyledText, {
-					Size = UDim2.fromScale(0.35, 0.6),
-					Position = UDim2.fromScale(0.1, 0.5),
+					Size = UDim2.fromScale(0.4, 0.75),
+					Position = UDim2.fromScale(0.125, 0.5),
 					AnchorPoint = Vector2.new(0, 0.5),
-					Text = 'Select Player',
+					Text = 'TROLL  Player',
 					Thickness = UDim.new(0.25),
 				}),
 
 				-- Close button
 				exit = React.createElement(StyledButton, {
 					SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					Size = UDim2.fromScale(0.8, 0.8),
-					Position = UDim2.fromScale(0.98, 0.5),
+					Size = UDim2.fromScale(1.2, 1.2),
+					Position = UDim2.fromScale(1.01, 0.5),
 					AnchorPoint = Vector2.new(1, 0.5),
 					onClick = props.onExit,
 				}, {
