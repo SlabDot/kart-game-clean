@@ -65,7 +65,7 @@ local function updateAllDoors()
 
 	local vip = isVIP()
 	for _, child in vipFolder:GetDescendants() do
-		if child:IsA("BasePart") and child.Name:find("Door") then
+		if child:IsA("BasePart") and (child.Name:find("Door") or child.Name:find("Vip") or child.Name:find("Unlock")) then
 			setDoorCollision(child, not vip)
 		end
 	end
@@ -93,7 +93,7 @@ local function initializeVIPDoors()
 	-- Set up all doors
 	local doorCount = 0
 	for _, child in vipFolder:GetDescendants() do
-		if child:IsA("BasePart") and child.Name:find("Door") then
+		if child:IsA("BasePart") and (child.Name:find("Door") or child.Name:find("Vip") or child.Name:find("Unlock")) then
 			setupVIPDoor(child)
 			doorCount += 1
 		end
@@ -103,7 +103,7 @@ local function initializeVIPDoors()
 
 	-- Watch for new doors
 	vipFolder.DescendantAdded:Connect(function(child)
-		if child:IsA("BasePart") and child.Name:find("Door") then
+		if child:IsA("BasePart") and (child.Name:find("Door") or child.Name:find("Vip") or child.Name:find("Unlock")) then
 			setupVIPDoor(child)
 		end
 	end)
@@ -117,5 +117,15 @@ end)
 
 -- Initialize
 initializeVIPDoors()
+
+-- Update doors once data is fully loaded
+if player:GetAttribute("data_loaded") then
+	updateAllDoors()
+else
+	player:GetAttributeChangedSignal("data_loaded"):Once(function()
+		print("[VIPDoors] Data loaded, updating doors...")
+		updateAllDoors()
+	end)
+end
 
 print("[VIPDoors] Client script initialized")

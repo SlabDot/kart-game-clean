@@ -75,6 +75,8 @@ function Provider:AxisPrepare()
 	-- Watch for karts spawning in workspace
 	workspace.ChildAdded:Connect(function(child)
 		if child.Name:match('^kart_') then
+			-- Ensure child is in game hierarchy before attaching
+			if not child:IsDescendantOf(game) then return end
 			setCollisionGroup(child, KARTS_GROUP)
 			-- Handle parts added later with auto-cleanup when kart is destroyed
 			local kartTrove = Trove.new()

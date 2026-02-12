@@ -298,7 +298,6 @@ local function waitForLeaderboards(timeout: number?): boolean
 	if not leaderboardsFolder then
 		leaderboardsFolder = workspace:WaitForChild("Leaderboards", maxWait)
 	end
-       warn("AAAALEADERBOARDS3")
 	if not leaderboardsFolder then
 		warn("[LeaderboardProvider] Leaderboards folder not found after", maxWait, "seconds")
 		return false
