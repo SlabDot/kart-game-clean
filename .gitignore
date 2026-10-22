@@ -4,15 +4,24 @@
 *.rbxm
 *.rbxmx
 
-# Dependencies
+# Tooling
+*.lock
+sourcemap.json
+.argon/
 node_modules/
 
-# Argon
-.argon/
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
 
 # Don't sync Workspace
 src/Workspace/
 
-# OS files
+# OS and editor files
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
