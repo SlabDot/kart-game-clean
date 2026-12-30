@@ -1,47 +1,4 @@
---local ps = game:GetService('Players')
---local rs = game:GetService('ReplicatedStorage').shared
-
---local React = require(rs.dependencies.ReactLua.React)
---local globals = require(rs.globals)
-
---local deadContext = require('./index').dead
-
---local function verifyIsDead(player: Player)
---	local char = player.Character
---	if not char or not char.Parent then return true end
-
---	local hum = char:WaitForChild('Humanoid', 1)
---	if not hum then return true end
---	return hum:GetState() == Enum.HumanoidStateType.Dead or hum.Health <= 0
---end
-
---local function DeadProvider(props)
---	local dead, setDead = React.useState(false)
---	React.useEffect(function()
---		globals.editorSafe(nil, function()
---			local player = ps.LocalPlayer
---			local update = function()
---				setDead(verifyIsDead(player))
---			end
-
---			player.CharacterAdded:Connect(function(char)
---				update()
-
---				local humanoid: Humanoid? = char:WaitForChild('Humanoid', 5)
---				if not humanoid then update() return end
---				humanoid.Died:Once(function()
---					print'test2'
---					update()
---				end)
---			end)
---		end)
---	end, {})
-	
---	return React.createElement(deadContext.Provider, {value = dead}, props.children)
---end
-
---return DeadProvider
-
+-- Context that tells the interface whether the local player is dead
 local ps = game:GetService("Players")
 local rs = game:GetService("ReplicatedStorage").shared
 

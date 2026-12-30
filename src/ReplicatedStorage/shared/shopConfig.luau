@@ -4,57 +4,10 @@
 	Central configuration for all shop items.
 	This module is in ReplicatedStorage so both client and server can access it.
 
-	═══════════════════════════════════════════════════════════════════════════════
-	HOW TO ADD NEW PRODUCTS:
-	═══════════════════════════════════════════════════════════════════════════════
+	productId is the id of a game pass or of a developer product, depending on
+	productType. price is only what the menu shows; Roblox charges the real one.
 
-	STEP 1: Go to Roblox Creator Dashboard
-	        https://create.roblox.com/dashboard/creations
-
-	STEP 2: Select your game
-
-	STEP 3: For GAMEPASSES (permanent items like karts, VIP, multipliers):
-	        - Go to: Monetization → Passes → Create a Pass
-	        - Set the name, icon (512x512), and PRICE
-	        - After creating, copy the Pass ID from the URL
-
-	STEP 4: For DEV PRODUCTS (consumables like cash packs):
-	        - Go to: Monetization → Developer Products → Create
-	        - Set the name, icon, and PRICE
-	        - After creating, copy the Product ID
-
-	STEP 5: Paste the ID below where it says "productId = 0"
-	        Example: productId = 123456789,
-
-	═══════════════════════════════════════════════════════════════════════════════
-	TODO LIST - Create these and replace "productId = 0" with the real ID:
-	═══════════════════════════════════════════════════════════════════════════════
-
-	GAMEPASSES:
-	[x] vip           - 1688473853 (399 Robux)
-	[x] BrainRot67_kart - 1688323863 (19 Robux)
-	[x] nitro         - 1688167949 (39 Robux)
-	[x] NewYearRocket_kart   - 1634687847 (299 Robux)
-	[x] double_cash   - 1634287874 (39 Robux)
-	[x] double_wins   - 1634475831 (99 Robux)
-	[x] revive        - 3225594363
-	[x] skip          - 3287941045
-	[x] savepoint     - 3287941289
-	[x] cash_1000     - 3523489391 (9 Robux)
-	[x] cash_2500     - 3523489758 (15 Robux)
-	[x] cash_5000     - 3523490092 (39 Robux)
-	[x] cash_15000    - 3523490843 (89 Robux)
-	[x] cash_30000    - 3523491411 (159 Robux)
-	[x] skip_day      - 3523491685 (49 Robux)
-	[x] skip_all      - 3523476793 (149 Robux)
-	[x] skip_all_time - 3523492909 (299 Robux)
-	[x] speed_2x      - 3523492130 (9 Robux)
-	[x] speed_5x      - 3523492373 (39 Robux)
-	[x] push          - 3523486413 (1 Robux)
-	[x] spin_1x       - 3483553416 (9 Robux)
-	[ ] jumpscare     - TODO: Create dev product in Roblox
-
-	═══════════════════════════════════════════════════════════════════════════════
+	"jumpscare" has no product of its own yet and uses the id of the troll.
 ]]
 
 export type ProductType = "gamepass" | "devproduct"

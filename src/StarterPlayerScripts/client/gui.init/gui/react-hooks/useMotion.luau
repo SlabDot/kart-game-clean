@@ -1,6 +1,6 @@
 --[[
-	THIS IS A CUSTOM MODULE FOR USE WITH REACT LUA
-	BASED OFF THE IMPLEMENTATION IN roblox-ts https://github.com/littensy/ripple
+	React Lua hook for ripple motions.
+	Based on the roblox-ts version in https://github.com/littensy/ripple
 ]]
 local rs = game:GetService('ReplicatedStorage').shared
 local React = require(rs.dependencies.ReactLua.React)
